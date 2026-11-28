@@ -1,4 +1,5 @@
-const CACHE_NAME='telechat-shell-v233-gift-week-b';
+const CACHE_NAME='telechat-shell-v233-download-nav';
+const appBasePath=new URL('./',self.location.href).pathname;
 const APP_SHELL=[
   './acrylic-surfaces-v231.css?v=231',
   './mesh-art-v229.js?v=229',
@@ -275,11 +276,11 @@ self.addEventListener('fetch',event=>{
   if(url.pathname.endsWith('/desktop-update.json')){event.respondWith(fetch(request,{cache:'no-store'}));return;}
 
   if(request.mode==='navigate'){
+    if(url.pathname!==appBasePath&&url.pathname!==appBasePath+'index.html')return;
     event.respondWith(
       fetch(request)
         .then(response=>{
-          const copy=response.clone();
-          caches.open(CACHE_NAME).then(cache=>cache.put('./index.html',copy));
+          if(response.ok){const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put('./index.html',copy));}
           return response;
         })
         .catch(()=>caches.match('./index.html'))
