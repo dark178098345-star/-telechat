@@ -6,3 +6,29 @@ html body .auto-photo-v179{position:relative;box-sizing:border-box;width:300px;m
 html body .auto-photo-load-v179{display:flex;position:absolute;inset:0;align-items:center;justify-content:center;flex-direction:column;gap:10px;width:100%;padding:18px;border:0;border-radius:inherit;background:transparent;color:var(--text2);font:inherit;cursor:pointer}.auto-photo-load-v179 svg{width:30px;height:30px;color:var(--accent3)}.auto-photo-load-v179 strong{font-size:13px;font-weight:600}.auto-photo-load-v179 small{font-size:11px;line-height:1.5;color:var(--text3);text-align:center}.auto-photo-load-v179:disabled{cursor:progress}
 html body .auto-photo-v179>img.chat-photo{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;display:block;border-radius:inherit;cursor:zoom-in;margin:0}.auto-photo-v179 [hidden]{display:none!important}.auto-photo-v179 [aria-busy=true]{cursor:progress}.sm-photo-v152:has(.auto-photo-v179){padding:0;border:0;background:transparent;aspect-ratio:4/3}.sm-photo-v152>.auto-photo-v179{width:100%}
 @media(max-width:600px){html body .auto-photo-v179{width:260px}html body #shared-media-list-v152 .auto-photo-v179{width:100%}.auto-photo-load-v179{gap:7px;padding:12px}.auto-photo-load-v179 small{font-size:10px}}
+.auto-photo-v179 {
+ --speckles-v241:radial-gradient(circle at 13% 31%,#e9dcff99 .65px,transparent 1.3px),radial-gradient(circle at 57% 65%,#c3aafa80 .7px,transparent 1.4px),radial-gradient(circle at 82% 20%,#fff9 .55px,transparent 1.25px);
+ --speckles-size-v241:17px 23px,23px 29px,31px 17px;
+}
+html body .auto-photo-v179 .auto-photo-load-v179 {background:var(--speckles-v241),radial-gradient(ellipse at 51% 43%,#34314e,#181821);background-size:var(--speckles-size-v241),auto;color:#f6f0ff}
+html body .auto-photo-load-v179 small {color:#dfd4f0}
+.media-glyph-v241 {display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;color:#fff;background:#242031db;border:1px solid #e6d5ff52}
+.media-glyph-v241 svg,.auto-photo-load-v179 .media-glyph-v241 svg {width:22px;height:22px;color:inherit}
+.auto-photo-v179[aria-busy=true] .media-glyph-v241,.auto-video-v241[aria-busy=true] .media-glyph-v241 {outline:2px solid #d8c5fc85;outline-offset:2px}
+.photo-dust-v241 {position:absolute;z-index:2;inset:-14%;pointer-events:none;background-image:var(--speckles-v241);background-size:var(--speckles-size-v241);animation:photo-dust-v241 .61s cubic-bezier(.16,.8,.26,1) both}
+@keyframes photo-dust-v241 {from{opacity:1;transform:scale(.82)}to{opacity:0;transform:scale(1.62) rotate(9deg)}}
+.auto-video-v241 {width:338px;max-width:100%;min-width:0;margin:0;border-radius:12px;overflow:hidden;background:var(--bg3);color:var(--text)}
+.video-screen-v241 {position:relative;aspect-ratio:16/9;background:#12111a}
+.video-screen-v241>video {position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.video-play-v241 {display:flex;position:absolute;inset:0;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100%;border:0;padding:8px;color:#f6f0ff;background:radial-gradient(ellipse at 50% 40%,#3a2b56,#171424);font:inherit;cursor:pointer}
+.video-play-v241 strong {width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;text-align:center;font-size:12px}
+.video-play-v241 small {color:#ddd1f1;font-size:11px;text-align:center}
+.auto-video-v241 [hidden] {display:none!important}
+.video-save-v241,.chat-site-open-v241 {display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:6px 10px;border:0;font:650 12px/1.35 system-ui,sans-serif;cursor:pointer}
+.video-save-v241 {width:100%;background:transparent;color:inherit}
+.video-save-v241 svg,.chat-site-open-v241 svg {width:17px;height:17px;flex:none}
+.chat-site-actions-v241 {display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.chat-site-open-v241 {border:1px solid currentColor;border-radius:10px;color:inherit;background:#10102029;text-decoration:none;min-width:0}
+.chat-site-open-v241 span {min-width:0;overflow-wrap:anywhere}
+.chat-site-open-v241:hover,.video-save-v241:hover {background:#8883}
+@media(prefers-reduced-motion:reduce){.photo-dust-v241{display:none}}

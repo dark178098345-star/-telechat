@@ -1,4 +1,4 @@
-const CACHE_NAME='telechat-shell-v233-download-nav';
+const CACHE_NAME='telechat-shell-v241-media-links';
 const appBasePath=new URL('./',self.location.href).pathname;
 const APP_SHELL=[
   './acrylic-surfaces-v231.css?v=231',
@@ -13,7 +13,7 @@ const APP_SHELL=[
   './desktop-update-v204.js?v=209',
   './file-drop-v203.js?v=203',
   './file-drop-v203.css?v=203',
-  './browser-entry-v202.js?v=202',
+  './browser-entry-v202.js?v=241',
   './rounded-interface-v200.css?v=200',
   './interface-style-v200.js?v=200',
   './interface-doodles-v200.svg',
@@ -63,8 +63,8 @@ const APP_SHELL=[
   './whats-new-v181.js?v=233',
   './app-restart-v216.js?v=216',
   './media-policy-v179.js?v=179',
-  './media-auto-v179.js?v=231',
-  './media-auto-v179.css?v=179',
+  './media-auto-v179.js?v=241',
+  './media-auto-v179.css?v=241',
   './branding-v178.css?v=178',
   './branding/logo-v178-128.webp',
   './branding/logo-v178-256.webp',
@@ -98,7 +98,7 @@ const APP_SHELL=[
   './quick-jump-v154.js?v=219',
   './social-v152.css?v=152',
   './call-design-v152.css?v=152',
-  './shared-media-v152.js?v=231',
+  './shared-media-v152.js?v=241',
   './story-replies-v152.js?v=152',
   './call-chat-v152.js?v=152',
   './game-status-v151.css?v=151',
@@ -113,7 +113,7 @@ const APP_SHELL=[
   './light-theme-v147.css?v=167',
   './listening-v145.css?v=145',
   './profile-card-v143.css?v=211',
-  './attachments-v141.js?v=203',
+  './attachments-v141.js?v=241',
   './attachments-v141.css?v=141',
   './mobile-interface-v138.css?v=138',
   './mobile-interface-v138.js?v=159',
