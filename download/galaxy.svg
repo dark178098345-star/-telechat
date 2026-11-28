@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 620" aria-hidden="true">
+ <defs>
+  <radialGradient id="halo"><stop stop-color="#8d54f7" stop-opacity=".32"/><stop offset=".53" stop-color="#5826a0" stop-opacity=".28"/><stop offset="1" stop-color="#230942" stop-opacity="0"/></radialGradient>
+  <radialGradient id="core"><stop stop-color="#fff6ff"/><stop offset=".12" stop-color="#efc8ff"/><stop offset=".36" stop-color="#bd76ff" stop-opacity=".58"/><stop offset="1" stop-color="#8347fa" stop-opacity="0"/></radialGradient>
+  <linearGradient id="arm" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#8958ff" stop-opacity="0"/><stop offset=".35" stop-color="#8c5bff" stop-opacity=".73"/><stop offset=".65" stop-color="#9e83ff" stop-opacity=".85"/><stop offset="1" stop-color="#feccff"/></linearGradient>
+  <pattern id="stars" width="82" height="98" patternUnits="userSpaceOnUse"><g fill="#e5dfff"><circle cx="8" cy="31" r=".9"/><circle cx="34" cy="13" r=".65"/><circle cx="63" cy="56" r="1"/><circle cx="21" cy="73" r=".6"/><circle cx="76" cy="87" r=".8"/><circle cx="45" cy="45" r=".4"/></g></pattern>
+  <path id="spiral" d="M66 425C9 274 111 106 265 83C398 63 512 145 512 255C512 356 425 426 343 406C270 388 244 320 277 283C294 264 329 264 345 286C356 303 348 328 328 333"/>
+  <filter id="glow" x="0" y="0" width="620" height="620" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="13"/></filter>
+  <mask id="fade"><circle cx="310" cy="310" r="305" fill="url(#maskGrad)"/></mask>
+  <radialGradient id="maskGrad"><stop stop-color="#fff"/><stop offset=".74" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>
+ </defs>
+ <circle cx="310" cy="310" r="302" fill="url(#halo)"/>
+ <g fill="none" stroke-linecap="round" stroke="url(#arm)">
+  <g stroke-width="38" opacity=".7" filter="url(#glow)"><use href="#spiral"/><use href="#spiral" transform="rotate(180 310 310)"/></g>
+  <g opacity=".3" stroke-width="12"><use href="#spiral"/><use href="#spiral" transform="rotate(180 310 310)"/></g>
+  <g stroke-width="4" stroke-dasharray="1 7" opacity=".62"><use href="#spiral" transform="rotate(5 310 310)"/><use href="#spiral" transform="rotate(185 310 310)"/></g>
+  <g stroke-width="2" stroke-dasharray="2 11" opacity=".62"><use href="#spiral" transform="rotate(-6 310 310)"/><use href="#spiral" transform="rotate(174 310 310)"/></g>
+ </g>
+ <circle cx="310" cy="310" r="270" fill="url(#stars)" opacity=".4" mask="url(#fade)"/>
+ <ellipse cx="310" cy="310" rx="79" ry="65" fill="url(#core)" transform="rotate(-21 310 310)"/>
+</svg>
