@@ -1,0 +1,50 @@
+.exstra-quick-dialog-v243{
+ box-sizing:border-box;position:fixed;width:min(410px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);
+ padding:0;margin:auto;border:1px solid var(--border);border-radius:22px;overflow:auto;overscroll-behavior:contain;
+ color:var(--text);background:var(--bg2);box-shadow:0 14px 48px #0006;font:14px/1.45 system-ui,-apple-system,sans-serif
+}
+.exstra-quick-dialog-v243::backdrop{background:#080912a6}
+.exstra-quick-dialog-v243 *{box-sizing:border-box}
+.exstra-quick-dialog-v243>header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 16px 12px}
+.exstra-quick-dialog-v243>header div{min-width:0}
+.exstra-quick-dialog-v243>header small{display:block;color:var(--accent3);font-size:9px;font-weight:750;letter-spacing:.14em}
+.exstra-quick-dialog-v243 h2{font-size:21px;line-height:1.2;margin:4px 0 0;overflow-wrap:anywhere}
+.exstra-quick-dialog-v243 button{
+ min-height:44px;padding:8px 12px;border:1px solid var(--border);border-radius:12px;background:var(--bg3);
+ color:var(--text);font:650 13px/1.25 system-ui,sans-serif;cursor:pointer
+}
+.exstra-quick-dialog-v243>header button{display:grid;place-items:center;width:44px;flex:none;padding:0}
+.exstra-quick-dialog-v243 svg{width:20px;height:20px;flex:none}
+.exstra-quick-dialog-v243 footer{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px 16px}
+.exstra-quick-dialog-v243 :is([data-peek-open],[data-nav-save]){border-color:transparent;color:#17132a;background:#c9bbf7}
+.exstra-quick-dialog-v243 button:focus-visible{outline:2px solid var(--accent3);outline-offset:2px}
+.exstra-quick-dialog-v243 button:hover{border-color:var(--accent3)}
+.theme-light .exstra-quick-dialog-v243>header small{color:#5b3b94}
+.exstra-peek-note-v243{display:flex;align-items:center;gap:7px;margin:0 16px 13px;color:var(--text2);font-size:11px}
+.exstra-peek-note-v243 svg{width:15px;height:15px}
+.exstra-peek-state-v243,.exstra-nav-help-v243,.exstra-nav-status-v243{margin:8px 16px 14px;color:var(--text2);font-size:12px}
+.exstra-peek-state-v243:empty,.exstra-nav-status-v243:empty,.exstra-peek-messages-v243:empty{display:none}
+.exstra-peek-messages-v243{
+ display:flex;flex-direction:column;align-items:flex-start;gap:7px;max-height:min(370px,46dvh);
+ min-height:0;padding:13px 14px;margin:0 12px;overflow:auto;background:var(--bg);border-radius:15px;overscroll-behavior:contain
+}
+.exstra-peek-message-v243{flex:none;width:fit-content;max-width:92%;border-radius:12px 12px 12px 4px;padding:7px 10px;background:var(--bg3);overflow-wrap:anywhere}
+.exstra-peek-message-v243[data-mine=true]{align-self:flex-end;border-radius:12px 12px 4px 12px;background:color-mix(in srgb,var(--accent) 22%,var(--bg3))}
+.exstra-peek-message-v243>div{display:flex;align-items:baseline;gap:10px;justify-content:space-between;font-size:10px;color:var(--text2)}
+.exstra-peek-message-v243 time{white-space:nowrap;flex:none}
+.exstra-peek-message-v243 p{margin:3px 0 0;line-height:1.4;white-space:pre-line;font-size:13px}
+.exstra-nav-options-v243{display:grid;gap:6px;margin:0 16px}
+.exstra-nav-options-v243 button{display:flex;align-items:center;gap:10px;text-align:left}
+.exstra-nav-options-v243 button[aria-pressed=true]{border-color:var(--accent3);background:color-mix(in srgb,var(--accent) 14%,var(--bg3))}
+.exstra-nav-options-v243 [data-shortcut-mark]{margin-left:auto;min-width:22px;text-align:center}
+[data-action=peek][hidden],#phone-nav-v159>[data-exstra-phone-slot][hidden],
+#phone-nav-v159[data-custom-shortcut-v243=true]>[data-phone-tab=music],
+.section-rail-v109[data-custom-shortcuts-v243=true] :is(.music-entry-v96,.qr-entry-v131,.browser-entry-v202){display:none!important}
+.exstra-rail-shortcuts-v243{display:flex;flex:none;flex-direction:column;gap:7px}
+.exstra-rail-shortcuts-v243:empty,.exstra-phone-shortcuts-v243:empty{display:none}
+.exstra-phone-shortcuts-v243{display:grid;gap:inherit}
+[data-peek-glyph-v243] svg{width:17px;height:17px}
+body.telechat-phone-v159 #contacts-list .contact[data-chat-key]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+@media(max-width:720px){
+ .exstra-quick-dialog-v243{inset:auto 0 0;margin:0 auto max(8px,env(safe-area-inset-bottom));max-height:calc(100dvh - 24px - env(safe-area-inset-bottom))}
+}

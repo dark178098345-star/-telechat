@@ -123,7 +123,7 @@
       if (reaction) {
         const message = ctxMsg;
         if (message?.id && !reaction.disabled) {
-          toggleMessageReactionV36(message.id, reaction.dataset.reactionV36);
+          toggleMessageReactionV36(message.id, reaction.dataset.reactionV36,window.exstraMotionEventsV244?.point(reaction,event));
         }
         return;
       }
@@ -589,7 +589,7 @@
         button.dataset.emojiV36 = emoji;
         button.addEventListener('click', event => {
           event.stopPropagation();
-          toggleMessageReactionV36(message.id, emoji);
+          toggleMessageReactionV36(message.id, emoji,window.exstraMotionEventsV244?.point(button,event));
         });
         container.appendChild(button);
       }
@@ -681,7 +681,7 @@
     if (String(typeof ctxMsg !== 'undefined' ? ctxMsg?.id : '') === String(id)) syncReactionPickerV126(id);
   }
 
-  async function toggleMessageReactionV36(messageId, emoji) {
+  async function toggleMessageReactionV36(messageId, emoji, origin) {
     const ctx=reactionContextV213(),id=String(messageId),owner=ctx.owner,key=ctx.key;emoji=reactionTokenV213(emoji);
     if (!reactionIdV213(messageId) || !owner || !key || !validReactionV213(emoji) || pendingReactionsV126.has(id)) return;
     const rows = reactionRowsV36.get(id) || [];
@@ -698,6 +698,7 @@
       const button = [...(reactionElementV126(id)?.querySelectorAll('.message-reaction-v36') || [])]
         .find(el => el.dataset.emojiV36 === selected);
       window.telechatReactionArtV126?.animate(button);
+      window.exstraMotionEventsV244?.reaction(button,origin);
     }
     try {
       const query = selected === null

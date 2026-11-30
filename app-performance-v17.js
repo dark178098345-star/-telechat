@@ -68,11 +68,13 @@
     const unreadEmpty=sidebarFilter==='unread'&&list.querySelector('#unread-empty-v174');
     const layout=JSON.stringify([sidebarFilter,desired.map(row=>row.dataset.chatKey||row.textContent)]);
     if(layout!==sidebarLayoutV105||desired.some(row=>(row.dataset.chatKey||row.dataset.emptyFilterV218)&&row.parentNode!==list)){
+      const before=window.exstraMotionEventsV244?.beforeList(list);
       const keep=new Set(desired);
       if(unreadEmpty)keep.add(unreadEmpty);
       [...list.children].forEach(row=>{if(!keep.has(row))row.remove();});
       desired.forEach((row,index)=>{if(list.children[index]!==row){if(list.moveBefore&&row.parentNode===list)list.moveBefore(row,list.children[index]||null);else list.insertBefore(row,list.children[index]||null);}});
       sidebarLayoutV105=layout;
+      window.exstraMotionEventsV244?.afterList(list,before);
     }
   }
   const SIDEBAR_SNAPSHOT_TTL_V18=7*24*60*60*1000;

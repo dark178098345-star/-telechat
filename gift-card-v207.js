@@ -141,8 +141,9 @@
   if(view.limited&&!(view.until>Date.now())){view.ended=true;const b=dialog.querySelector('[data-gift-card-action]');b.disabled=true;b.textContent='Коллекция закрыта';return;}
   if(!view.recipient){close(false);view.onChoose?.();return;}
   const button=dialog.querySelector('[data-gift-card-action]'),status=dialog.querySelector('[data-gift-card-status]');
+  const origin=window.exstraMotionEventsV244?.point(button);
   view.working=true;button.disabled=true;status.textContent='';
-  try{const result=await view.onSend?.(value=>{if(current===view&&view.account===owner())status.textContent=value;});if(current!==view||view.account!==owner())return;if(result?.ok)close();else if(!result?.cancelled)status.textContent=result?.error||'Подарок не отправлен. Попробуй ещё раз.';}
+  try{const result=await view.onSend?.(value=>{if(current===view&&view.account===owner())status.textContent=value;});if(current!==view||view.account!==owner())return;if(result?.ok){close();window.exstraMotionEventsV244?.gift(view.artId,view.recipient,origin,view.host);}else if(!result?.cancelled)status.textContent=result?.error||'Подарок не отправлен. Попробуй ещё раз.';}
   catch(error){if(current===view&&view.account===owner())status.textContent=error?.message||'Не удалось отправить подарок';}
   finally{view.working=false;if(current===view)button.disabled=view.ended;}
  }
@@ -170,6 +171,7 @@
   const button=get('[data-gift-card-action]');button.disabled=view.ended;button.textContent=view.owned?'Готово':view.ended?'Коллекция закрыта':view.recipient?'Подарить за '+price(gift.price):'Выбрать получателя';
   get('[data-gift-card-status]').textContent='';get('[data-gift-card-footnote]').textContent=view.owned?'Сохранён в коллекции владельца':'Списание Лун — только после подтверждения';
   dialog.scrollTop=0;if(!dialog.open)dialog.showModal();if(artwork?.view)play(view);
+  if(view.owned)window.exstraMotionEventsV244?.giftOpen(get('.ex-gift-stage-v207'));
  }
  window.addEventListener('telechat-account-ready-v175',()=>{if(current&&current.account!==owner())close(false);});
  window.exstraGiftCardV207=Object.freeze({open,close});

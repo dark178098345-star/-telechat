@@ -76,7 +76,9 @@
     setStatusV44('Загружаем сообщения…');
     loader.classList.remove('is-leaving');
     loader.setAttribute('aria-hidden', 'false');
-    requestAnimationFrame(() => loader.classList.add('is-visible'));
+    requestAnimationFrame(() => {
+      if(token===openTokenV44&&loader.getAttribute('aria-hidden')==='false')loader.classList.add('is-visible');
+    });
 
     clearTimeout(slowTimerV44);
     clearTimeout(verySlowTimerV44);
@@ -87,7 +89,7 @@
       if (token === openTokenV44) setStatusV44('Ещё немного — загружаем историю');
     }, 7000);
 
-    if (window.innerWidth <= 640) document.getElementById('sidebar')?.classList.add('hidden');
+    if (window.innerWidth <= 640 || document.body.classList.contains('telechat-phone-v159')) document.getElementById('sidebar')?.classList.add('hidden');
   }
 
   async function hideLoaderV44(token) {
@@ -96,9 +98,14 @@
     clearTimeout(verySlowTimerV44);
     const loader = document.getElementById('chat-open-loader-v44');
     if (!loader) return;
+    if(document.body.classList.contains('telechat-phone-v159')||!loader.classList.contains('is-visible')||window.exstraMotionV184?.policy?.()!=='full'){
+      loader.classList.remove('is-leaving','is-visible');
+      loader.setAttribute('aria-hidden','true');
+      return;
+    }
     loader.classList.add('is-leaving');
     loader.classList.remove('is-visible');
-    await waitV44(190);
+    await waitV44(155);
     if (token !== openTokenV44) return;
     loader.classList.remove('is-leaving');
     loader.setAttribute('aria-hidden', 'true');
@@ -109,16 +116,9 @@
     if (typeof previous !== 'function' || previous.__chatLoaderV44) return;
     const wrapped = async function(value, ...rest) {
       const token = ++openTokenV44;
-      const started = performance.now();
       showLoaderV44(token, kind, value);
       try {
         const result = await previous.call(this, value, ...rest);
-        const minimum = Math.max(0, 180 - (performance.now() - started));
-        if (minimum) await waitV44(minimum);
-        if (token === openTokenV44) {
-          setStatusV44('Чат готов ✦');
-          await waitV44(45);
-        }
         return result;
       } catch (error) {
         if (token === openTokenV44) {

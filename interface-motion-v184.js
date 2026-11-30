@@ -32,11 +32,15 @@
     menu:[.74,0,5,.985,165],strip:[.81,0,4,1,145],section:[.81,0,6,1,185],screen:[.89,0,0,1,190],photo:[.64,0,0,1,200]
   };
   const stats = { started: 0, skipped: 0, peak: 0, surfaceChanges: 0 };
+  const duration = Object.freeze({fast:150,normal:250,smooth:400});
+  const curves = Object.freeze({smooth:'cubic-bezier(.22,.8,.23,1)',spring:'cubic-bezier(.22,1,.35,1)',out:'ease-out'});
+  const modes = ['auto','full','lite','off'];
   let mode = 'auto', owner = '', nativeHidden = false, pressed = null, pointer = null, control, clickAnimation = null;
   const self = () => { try { return String(me?.nick || 'guest'); } catch (_) { return 'guest'; } };
   const key = () => 'exstrachat.interface-motion.v184.' + self();
   function policy() {
     if (reduce.matches || mode === 'off') return 'off';
+    if (mode === 'lite') return 'lite';
     const constrained = (Number(navigator.deviceMemory) || 8) <= 2 || (Number(navigator.hardwareConcurrency) || 8) <= 2 || navigator.connection?.saveData;
     return mode === 'auto' && constrained ? 'lite' : 'full';
   }
@@ -45,25 +49,26 @@
   function stop() { for (const animation of active.values()) animation.cancel(); active.clear(); clickAnimation?.cancel(); clickAnimation = null; release(); }
   function sync() {
     const next = self(); if (owner !== next) { owner = next; try { mode = localStorage.getItem(key()) || 'auto'; } catch (_) { mode = 'auto'; } }
-    if (!['auto', 'full', 'off'].includes(mode)) mode = 'auto';
+    if (!modes.includes(mode)) mode = 'auto';
     document.body.dataset.uiMotionV184 = policy(); if (control) control.value = mode;
     stop();
     window.dispatchEvent(new Event('exstra-motion-policy-v184'));
   }
   function set(value) {
-    if (!['auto', 'full', 'off'].includes(value)) return;
+    if (!modes.includes(value)) return;
     try { localStorage.setItem(key(), value); } catch (_) { window.showToast?.('Не удалось сохранить настройку'); if (control) control.value = mode; return; }
     mode = value; sync();
   }
-  function play(node, frames, duration = 180) {
+  function play(node, frames, time = duration.normal, {easing=curves.smooth,delay=0,opacityOnly=true}={}) {
     if (!node?.isConnected || typeof node.animate !== 'function' || !enabled()) { stats.skipped++; return null; }
     const current = active.get(node); if (current) { current.cancel(); active.delete(node); }
     const lite = policy() === 'lite', limit = lite ? 1 : coarse.matches ? 3 : 4;
     if (active.size >= limit) { stats.skipped++; return null; }
     const rect = node.getBoundingClientRect();
     if (!rect.width || !rect.height || rect.bottom <= 0 || rect.top >= innerHeight || rect.right <= 0 || rect.left >= innerWidth) { stats.skipped++; return null; }
+    if(lite&&!opacityOnly)return null;
     const animation = node.animate(lite ? [{ opacity: .9 }, { opacity: 1 }] : typeof frames === 'function' ? frames(rect) : frames, {
-      duration: lite ? 105 : duration, easing: 'cubic-bezier(.22,.8,.23,1)', fill: 'none'
+      duration: lite ? 105 : time, easing, delay:lite?0:delay, fill:delay&&!lite?'backwards':'none'
     });
     active.set(node, animation); stats.started++; stats.peak = Math.max(stats.peak, active.size);
     const finish = () => { if (active.get(node) === animation) active.delete(node); };
@@ -109,7 +114,13 @@
       const item=rule[3]?.(node)||node;
       if(now){
         // Opening a whole dialog and its initial tab are one visual entrance.
-        if(!item.closest('[inert]')&&![...active.keys()].some(parent=>parent!==item&&parent.contains(item)))reveal(item,rule[2]);
+        if(!item.closest('[inert]')&&![...active.keys()].some(parent=>parent!==item&&parent.contains(item))){
+          reveal(item,rule[2]);
+          if(rule[2]==='dialog'&&policy()==='full'){
+            const blocks=item.matches('.user-profile-card')?item.querySelectorAll('.user-profile-name,.user-profile-bio,.user-profile-actions'):item.querySelectorAll(':scope > header,:scope > footer');
+            [...blocks].slice(0,2).forEach((block,i)=>play(block,[{opacity:.62,transform:'translateY(4px)'},{opacity:1,transform:'none'}],duration.fast,{delay:38+i*34,opacityOnly:false}));
+          }
+        }
       }
       else cancelWithin(item);
     });
@@ -162,6 +173,12 @@
     const content=details.querySelector(':scope > :not(summary)');
     if(details.open)reveal(content,'strip');else cancelWithin(details);
   },true);
+  document.addEventListener('change',event=>{
+    if(!event.isTrusted||policy()!=='full')return;
+    const node=event.target;
+    if(node.matches?.('input[type=checkbox],button[role=switch]'))
+      play(node,[{transform:'scale(.88)'},{transform:'scale(1.06)',offset:.67},{transform:'none'}],duration.fast,{opacityOnly:false});
+  });
   document.addEventListener('exstra-settings-view-v184', event => { reveal(event.detail?.target, 'section'); if (event.detail?.content) reveal(event.detail.content, 'section'); });
   let phoneView=document.body.dataset.phonePage;
   const phone = new MutationObserver(() => {
@@ -173,7 +190,7 @@
   const settings = document.getElementById('settings-panel');
   if (settings) {
     const section = document.createElement('section'); section.className = 'panel-section'; section.id = 'interface-motion-settings-v184';
-    section.innerHTML = '<div class="panel-section-title">Интерфейс и плавность</div><label class="motion-field-v184">Анимации интерфейса<select aria-label="Анимации интерфейса"><option value="auto">Автоматически</option><option value="full">Плавные</option><option value="off">Без эффектов</option></select></label><p>Отклик кнопок и плавное открытие окон, меню и разделов. Автоматический режим упрощает эффекты на слабых устройствах и при экономии трафика. Системное уменьшение движения учитывается всегда. Анимации глазок и смайликов настраиваются отдельно.</p>';
+    section.innerHTML = '<div class="panel-section-title">Интерфейс и плавность</div><label class="motion-field-v184">Анимации<select aria-label="Анимации интерфейса"><option value="full">Полные</option><option value="lite">Сокращённые</option><option value="off">Выключены</option><option value="auto">Автоматически</option></select></label><p>В сокращённом режиме остаются мягкие появления без перелётов. Автоматический учитывает возможности устройства. Системное уменьшение движения всегда имеет приоритет.</p>';
     settings.append(section); control = section.querySelector('select'); control.onchange = () => set(control.value);
   }
   document.body.classList.add('exstra-motion-v184');
@@ -183,6 +200,6 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
   window.addEventListener('pagehide', stop);
   window.addEventListener('telechat-native-visibility', event => { nativeHidden = !!event.detail?.background; if (nativeHidden) stop(); });
-  window.exstraMotionV184 = Object.freeze({ reveal, reorder, enabled, stop, set, getState: () => ({ mode, policy: policy(), active: active.size, feedback:!!clickAnimation, surfaces: surfaces.size, ...stats }) });
+  window.exstraMotionV184 = Object.freeze({ play, duration, curves, policy, reveal, reorder, enabled, stop, set, getState: () => ({ mode, policy: policy(), active: active.size, feedback:!!clickAnimation, surfaces: surfaces.size, ...stats }) });
   sync();
 })();

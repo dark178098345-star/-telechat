@@ -491,6 +491,12 @@
 
     const state = getStateV51(key);
     const normalized = { ...message, chat_key: key, _type: 'msg' };
+    const list=document.getElementById('messages');
+    const actor=me?.nick,incoming=key===activeKeyV51()&&message.id&&message.from_nick!==actor&&!message.deleted&&list&&list.scrollHeight-list.clientHeight-list.scrollTop<120;
+    const announce=element=>{
+      if(incoming&&actor===me?.nick&&key===activeKeyV51()&&element?.matches('#messages>.msg.them'))
+        window.dispatchEvent(new CustomEvent('exstra-message-arrival-v244',{detail:{element,key,owner:actor}}));
+    };
     const normalizedKey = itemKeyV51(normalized);
     const existed = state.items.some(item => itemKeyV51(item) === normalizedKey) || !!messageElementV51(normalized);
     const previousLast = state.items[state.items.length - 1] || null;
@@ -499,7 +505,7 @@
     schedulePersistentV72(state);
     if(state.painting&&key===activeKeyV51()){
       await paintStateV51(state,{keepScroll:false});
-      return messageElementV51(normalized);
+      const row=messageElementV51(normalized);if(!existed)announce(row);return row;
     }
     if (existed) {
       syncReadReceiptsV51(state.items);
@@ -508,6 +514,7 @@
 
     if (key === activeKeyV51() && previousLast && compareItemsV51(normalized, previousLast) < 0) {
       await paintStateV51(state, { keepScroll: false });
+      announce(messageElementV51(normalized));
       return null;
     }
 
@@ -518,6 +525,7 @@
     if(element?.classList?.contains('msg')){element.dataset.messageKeyV105=normalizedKey;element._messageSourceV136=message;renderedRowsV105.set(element,stateMarkV51([normalized]));}
     window.telechatReadReceiptV109?.(element, normalized);
     window.telechatMessageLayoutV150?.sync(document.getElementById('messages'),element);
+    announce(element);
     return value;
   };
 

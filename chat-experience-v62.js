@@ -174,7 +174,8 @@
         if (entry?.count) {
           if (!badge) { badge = document.createElement('span');badge.className = 'chat-unread-v62';time.appendChild(badge); }
           badge.classList.toggle('is-mention', Boolean(entry.mentions));
-          badge.textContent = `${entry.mentions ? '@ ' : ''}${entry.count > 99 ? '99+' : entry.count}`;
+          const label=`${entry.mentions ? '@ ' : ''}${entry.count > 99 ? '99+' : entry.count}`;
+          if(badge.textContent!==label){badge.textContent=label;window.exstraMotionEventsV244?.badge(key,badge,label);}
           badge.title = entry.mentions ? `${entry.mentions} упоминаний` : `${entry.count} непрочитанных`;
           row.classList.add('has-unread-v62');
         } else {

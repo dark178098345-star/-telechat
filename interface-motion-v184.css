@@ -1,5 +1,6 @@
 /* Only visual feedback. Click handlers, focus, layouts and hit areas stay native. */
-body.exstra-motion-v184 :is(button,[role="button"],[role="tab"],[role="menuitem"],summary,input:is([type="button"],[type="submit"],[type="reset"]),.contact[data-chat-key],.search-result-item){transition:scale 145ms cubic-bezier(.22,.8,.23,1),background-color 140ms ease,color 140ms ease,border-color 140ms ease!important}
+:root{--motion-fast:150ms;--motion-normal:250ms;--motion-smooth:400ms;--motion-spring:cubic-bezier(.22,1,.35,1);--motion-out:ease-out}
+body.exstra-motion-v184 :is(button,[role="button"],[role="tab"],[role="menuitem"],summary,input:is([type="button"],[type="submit"],[type="reset"]),.contact[data-chat-key],.search-result-item){transition:scale var(--motion-fast) var(--motion-spring),opacity var(--motion-fast) var(--motion-out)!important}
 body.exstra-motion-v184 .is-pressing-v184:not(:disabled),
 html body.exstra-motion-v184 :is(#voice-call-overlay,#profile-quick-v91) .is-pressing-v184:not(:disabled){scale:.965!important;transition-duration:80ms!important}
 body.exstra-motion-v184 :is(.auth-btn,.modal-btn.primary,.install-app-btn,.sidebar-tab,.send-btn,.telechat-nav-btn,.account-logout-btn-v76,.logout-dialog-actions-v76 button):active{transform:none!important}
@@ -22,3 +23,47 @@ body[data-ui-motion-v184="off"] .is-pressing-v184{scale:1!important}
 body[data-ui-motion-v184="off"] :is(.telechat-nav-icon,.contact:active){transition:none!important;transform:none!important}
 html body.telechat-phone-v159[data-ui-motion-v184="off"] #chat-screen>:is(#sidebar,.chat-main){transition:none!important}
 @media(prefers-reduced-motion:reduce){body.exstra-motion-v184 :is(button,[role="button"],[role="tab"],[role="menuitem"],summary,input:is([type="button"],[type="submit"],[type="reset"]),.contact,.search-result-item){transition:none!important}body.exstra-motion-v184 .is-pressing-v184{scale:1!important}}
+body.exstra-motion-v184 .typing-dots>span{animation:v244-typing-dot 940ms ease-in-out infinite}
+body.exstra-motion-v184 .typing-dots>span:nth-child(2){animation-delay:120ms}
+body.exstra-motion-v184 .typing-dots>span:nth-child(3){animation-delay:240ms}
+@keyframes v244-typing-dot{0%,65%,100%{opacity:.48;transform:none}33%{opacity:1;transform:translateY(-2px) scale(1.12)}}
+body.exstra-motion-v184[data-ui-motion-v184]:not([data-ui-motion-v184=full]) .typing-dots>span{animation:none}
+@media(prefers-reduced-motion:reduce){body.exstra-motion-v184 .typing-dots>span{animation:none}}
+.exstra-fx-v244{position:fixed;inset:0;z-index:20000;pointer-events:none!important;overflow:hidden}
+.exstra-fx-local-v244{position:absolute;z-index:1}
+.exstra-fx-bit-v244{position:absolute;width:var(--fx-size);height:var(--fx-size);translate:-50% -50%;display:grid;place-items:center}
+.exstra-fx-bit-v244>span,.exstra-fx-bit-v244 svg{display:block;width:100%;height:100%}
+.exstra-fx-spark-v244{background:#f0bcff;border-radius:2px}
+.exstra-fx-spark-v244:nth-child(3n){background:#c6ebff}
+.exstra-fx-spark-v244:nth-child(3n+1){background:#ffe1a6}
+.exstra-fx-glow-v244{border-radius:50%;background:radial-gradient(circle,#fff7d5c9,transparent 70%)}
+.section-rail-v109 .rail-selection-v244{position:absolute;left:1px;top:0;width:3px;height:28px;pointer-events:none;border-radius:4px;background:var(--accent);transform:translateY(var(--rail-choice-y,0));transition:transform var(--motion-normal) var(--motion-spring)}
+.section-rail-v109:has(.rail-selection-v244:not([hidden])) [data-rail-filter].active::before{display:none}
+body:not([data-ui-motion-v184=full]) .rail-selection-v244{transition:none}
+/* Keep the close visual briefly without extending the interactive lifetime. */
+@supports (transition-behavior:allow-discrete){
+ body[data-ui-motion-v184=full] :is(dialog.ex-wallet-dialog-v197,dialog.exstra-quick-dialog-v243):not([open]){
+  opacity:0;scale:.985;pointer-events:none!important;
+  transition:display var(--motion-fast) allow-discrete,overlay var(--motion-fast) allow-discrete,opacity var(--motion-fast) var(--motion-out),scale var(--motion-fast) var(--motion-out)
+ }
+ body[data-ui-motion-v184=full] :is(dialog.ex-wallet-dialog-v197,dialog.exstra-quick-dialog-v243):not([open])::backdrop{pointer-events:none}
+ html body[data-ui-motion-v184=full] #user-profile-modal:not(.show){
+  opacity:0;pointer-events:none!important;transition:display var(--motion-fast) allow-discrete,opacity var(--motion-fast) var(--motion-out)
+ }
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ html body[data-ui-motion-v184=full] #user-profile-modal.show{backdrop-filter:blur(3px)!important;-webkit-backdrop-filter:blur(3px)!important}
+ body[data-ui-motion-v184=full] :is(.modal-btn.primary,[data-peek-open],[data-nav-save]):hover:not(:disabled){scale:1.025}
+}
+.exstra-fx-cleared-v244{height:36px;background:var(--bg3);border-radius:14px}
+html body.exstra-motion-v184 #chat-open-loader-v44{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transition:opacity var(--motion-fast) var(--motion-out),visibility var(--motion-fast)}
+html body.exstra-motion-v184 #chat-open-loader-v44.is-visible{pointer-events:none}
+html body.exstra-motion-v184 #chat-open-loader-v44.is-visible .chat-open-bubble-v44,
+html body.exstra-motion-v184 #profile-load .profile-skeleton-line-v191{animation:v244-skeleton 1200ms ease-in-out 3}
+@keyframes v244-skeleton{0%,100%{opacity:.54}48%{opacity:1}}
+body[data-ui-motion-v184=full] :is(#chat-av,#profile-quick-v91 .av).av-online::after,
+body[data-ui-motion-v184=full] #user-profile-modal.show .user-profile-avatar.av-online::after{animation:v244-dot-in 1300ms var(--motion-out) 2}
+body[data-ui-motion-v184=full] #user-profile-modal.show .nickname-badge-v197{animation:v244-dot-in 1250ms var(--motion-out) 2}
+@keyframes v244-dot-in{0%,100%{opacity:1;transform:none}45%{opacity:.63;transform:scale(.79)}}
+html body.exstra-motion-v184[data-ui-motion-v184]:not([data-ui-motion-v184=full]) :is(.chat-open-avatar-ring-v44,.chat-open-progress-v44 span,.chat-open-bubble-v44,.profile-skeleton-line-v191){animation:none!important}
+body[data-ui-motion-v184=off] :is(#chat-open-loader-v44,.chat-open-card-v44){transition:none!important}

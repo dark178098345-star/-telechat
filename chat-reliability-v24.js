@@ -100,11 +100,15 @@
     item.state=state;window.dispatchEvent(new Event('exstra-delivery-change-v176'));const element=item.element;if(!element?.isConnected)return;
     const holder=document.createElement('span');holder.innerHTML=deliveryMarkup(state);const next=holder.firstElementChild;
     const old=element.querySelector('.v72-delivery');if(old)old.replaceWith(next);else element.querySelector('.msg-meta')?.append(next);
-    if(state==='failed')next.onclick=()=>retryMessage(item.clientId);
+    if(state==='failed'){
+      next.onclick=()=>retryMessage(item.clientId);
+      if(!old?.classList.contains('v72-failed'))window.dispatchEvent(new CustomEvent('exstra-send-failed-v244',{detail:{element,owner:item.row.from_nick,key:item.row.chat_key}}));
+    }
   }
-  async function renderOptimistic(item,animate=false){
+  async function renderOptimistic(item,animate=false,origin=null,kind='text'){
     if(!isMine(item)||item.row.chat_key!==conversationKey())return;
     const box=document.getElementById('messages');box?.querySelector('.v51-empty-chat')?.remove();
+    const layout=animate&&window.exstraSendMotionV244?.before();
     const result=await appendMessage({...item.row});
     if(!isMine(item)){if(result?.classList?.contains('msg')&&!result.dataset.id)result.remove();return;}
     if(item.row.chat_key!==conversationKey())return;
@@ -112,7 +116,7 @@
     const element=result?.classList?.contains('msg')?result:[...(box?.querySelectorAll('.msg')||[])].find(row=>row.dataset.messageKeyV105===key);if(!element)return;
     item.element=element;element.dataset.clientId=item.clientId;element.classList.add('v72-pending-message');element.querySelector('.msg-check')?.remove();
     element.querySelector('.msg-meta')?.insertAdjacentHTML('beforeend',deliveryMarkup('sending'));liveRows.set(item.clientId,item);
-    if(animate)window.dispatchEvent(new CustomEvent('telechat-message-sent-v164',{detail:{element,owner:item.row.from_nick,key:item.row.chat_key}}));
+    if(animate)window.dispatchEvent(new CustomEvent('telechat-message-sent-v164',{detail:{element,owner:item.row.from_nick,key:item.row.chat_key,origin,layout,kind}}));
   }
   function deliver(item,options){if(deliveries.has(item.clientId))return deliveries.get(item.clientId);const job=Promise.resolve().then(()=>deliverOnce(item,options)).finally(()=>deliveries.delete(item.clientId));deliveries.set(item.clientId,job);return job;}
   async function deliverOnce(item,{silent=false}={}){
@@ -154,12 +158,14 @@
     const input=document.getElementById('msg-input'),caption=String(pendingMedia?._dropDirectV203?'':pendingMedia?._captionSnapshotV182??window.exstraEmojiComposerV182?.serialize(input.value)??input.value).trim(),key=conversationKey();
     if(!key||(!caption&&!pendingMedia))return;if(!canWriteCurrent()){showToast('Писать в канал может только владелец');return;}
     const media=pendingMedia,direct=!!media?._dropDirectV203,reply=direct?null:replyTo,text=media?packMedia(media.kind,media.data,caption,media.duration):caption;
+    const origin=direct?null:window.exstraSendMotionV244?.launch(document.querySelector('.send-btn'));
+    const motionKind=media?.kind||(/^(?:__telechat_emoji_|\p{Extended_Pictographic}\uFE0F?$)/u.test(caption)?'sticker':'text');
     const clientId=crypto.randomUUID?.()||('m-'+Date.now()+'-'+Math.random().toString(16).slice(2));
     const item={clientId,state:'sending',createdAt:Date.now(),row:{chat_key:key,from_nick:me.nick,text,ts:nextTimestamp(),reply_text:reply?reply.text:null,read_by:[],deleted:false,client_id_v172:clientId}};
     if(!direct){input.value='';input.style.height='';cancelReply();}cancelPendingMedia();
     window.dispatchEvent(new CustomEvent('telechat-chat-action-v155',{detail:{action:'send',owner:me.nick,key,text}}));
     try{sb.from('typing').delete().eq('chat_key',key).eq('nick',me.nick).then(()=>{}).catch(()=>{});}catch(error){}
-    optimisticQueue=optimisticQueue.then(()=>renderOptimistic(item,true)).catch(()=>{});
+    optimisticQueue=optimisticQueue.then(()=>renderOptimistic(item,true,origin,motionKind)).catch(()=>{});
     await optimisticQueue;Promise.resolve(renderContacts()).catch(()=>{});deliver(item).catch(error=>{setDeliveryState(item,'failed');outboxWrite({...item,state:'failed'});showToast(friendlyError(error));});
   };
   const previousLogin=doLogin;

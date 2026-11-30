@@ -1,3 +1,9 @@
 /* The message keeps its actual size; only its inner bubble is animated. */
-html body #messages>.msg.me.send-enter-v164 .msg-bubble{transform-origin:100% 100%}
+html body #messages>.msg.me.send-enter-v164 .msg-bubble{transform-origin:50% 50%}
 html body .send-btn svg{transform-origin:center}
+.exstra-send-ghost-v244{
+ position:fixed;z-index:90;box-sizing:border-box;display:flex;align-items:center;justify-content:center;
+ padding:6px 10px;border-radius:18px;background:var(--accent);color:#fff;overflow:hidden;
+ pointer-events:none!important;font:inherit;line-height:1.2
+}
+.exstra-send-ghost-v244 svg{width:21px;height:21px}

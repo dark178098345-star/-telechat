@@ -42,11 +42,11 @@
     extras.id='rail-extras-v194';extras.className='rail-extras-v194';extras.hidden=true;extras.inert=true;extras.setAttribute('aria-hidden','true');extraList.className='rail-extra-list-v194';extras.append(extraList);rail.append(extras);
     const reduce=matchMedia('(prefers-reduced-motion: reduce)');let expanded=false,animation=null;
     function more(next){
-      const from=extras.hidden?0:extras.getBoundingClientRect().height;animation?.cancel();animation=null;expanded=!!next;brand.setAttribute('aria-expanded',String(expanded));rail.dataset.moreV194=String(expanded);extras.inert=!expanded;extras.setAttribute('aria-hidden',String(!expanded));
+      animation?.cancel();animation=null;expanded=!!next;brand.setAttribute('aria-expanded',String(expanded));rail.dataset.moreV194=String(expanded);extras.inert=!expanded;extras.setAttribute('aria-hidden',String(!expanded));
       if(!expanded&&extras.contains(document.activeElement))brand.focus({preventScroll:true});
       const motion=!reduce.matches&&!['off','lite'].includes(document.body.dataset.uiMotionV184)&&!document.hidden&&typeof extras.animate==='function';
       if(!motion){extras.hidden=!expanded;return;}if(!expanded&&extras.hidden)return;extras.hidden=false;
-      const to=expanded?extraList.getBoundingClientRect().height:0,job=extras.animate([{height:from+'px',opacity:expanded ? .25 : 1,transform:expanded?'translateY(-6px)':'translateY(0)'},{height:to+'px',opacity:expanded?1:0,transform:expanded?'translateY(0)':'translateY(-6px)'}],{duration:200,easing:'cubic-bezier(.2,.8,.2,1)'});animation=job;
+      const job=extras.animate([{opacity:expanded ? .25 : 1,transform:expanded?'translateY(-6px)':'translateY(0)'},{opacity:expanded?1:0,transform:expanded?'translateY(0)':'translateY(-6px)'}],{duration:150,easing:'cubic-bezier(.2,.8,.2,1)'});animation=job;
       const done=()=>{if(animation!==job)return;animation=null;extras.hidden=!expanded;};job.finished.then(done,()=>{});
     }
     function collect(){for(const node of [...rail.children])if(node.tagName==='BUTTON'&&node!==brand&&!node.matches('[data-rail-filter="all"],[data-rail-filter="group"],[data-rail-filter="channel"],.music-entry-v96,.browser-entry-v202'))extraList.append(node);}
@@ -56,16 +56,19 @@
     desktop.addEventListener?.('change',()=>more(false));window.addEventListener('telechat-account-ready-v175',()=>more(false));
     window.addEventListener('telechat-native-visibility',event=>{if(event.detail?.background===true)more(false);});
     window.exstraRailV194=Object.freeze({setExpanded:more,getState:()=>({expanded,animating:!!animation,extras:extraList.children.length})});
+    const marker=document.createElement('span');marker.className='rail-selection-v244';marker.hidden=true;marker.setAttribute('aria-hidden','true');rail.append(marker);
     const sync = () => {
       const selected = sidebar.querySelector('.sidebar-tab.active')?.dataset.filter || 'all';
       rail.querySelectorAll('[data-rail-filter]').forEach(button => {
         const active = button.dataset.railFilter === selected;
         button.classList.toggle('active', active);button.setAttribute('aria-pressed', String(active));
+        if(active&&button.offsetHeight){marker.style.setProperty('--rail-choice-y',(button.offsetTop+(button.offsetHeight-28)/2)+'px');marker.hidden=false;}
       });
     };
     const observer = new MutationObserver(sync);
     sidebar.querySelectorAll('.sidebar-tab').forEach(tab => observer.observe(tab, { attributes:true, attributeFilter:['class'] }));
     sync();
+    window.addEventListener('resize',sync,{passive:true});
   }
 
   // Only missing reader profiles are fetched, once per nick and shared by rows.

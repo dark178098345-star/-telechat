@@ -398,7 +398,7 @@ body[data-ui-motion-v184=off] #startup-loader{transition:none}
 <link rel="stylesheet" href="./moderation-v19.css">
 <link rel="stylesheet" href="./chat-reliability-v24.css">
 <link rel="stylesheet" href="./delivery-v72.css?v=72">
-<link rel="stylesheet" href="./message-send-animation-v35.css?v=164">
+<link rel="stylesheet" href="./message-send-animation-v35.css?v=244">
 <link rel="stylesheet" href="./voice-calls-v32.css?v=72">
 <link rel="stylesheet" href="./glass-context-v36.css?v=36">
 <link rel="stylesheet" href="./chat-boot-v41.css?v=201">
@@ -1910,9 +1910,11 @@ sendMsg=async function(){
   const {error}=await sb.from('messages').insert({chat_key:key,from_nick:me.nick,text,ts,reply_text,read_by:[],deleted:false});if(error)showToast('Не удалось отправить сообщение');else {playSendSound();window.telechatChatSpeedV51?.refreshActive?.();}
 };
 clearChat=async function(){
-  const key=conversationKey();if(!key)return;if(currentRoom&&currentRoom.owner_nick!==me.nick){showToast('Очистить пространство может только владелец');return;}if(!confirm('Очистить все сообщения?'))return;
+  const key=conversationKey(),actor=me?.nick;if(!key||!actor)return;if(currentRoom&&currentRoom.owner_nick!==actor){showToast('Очистить пространство может только владелец');return;}if(!confirm('Очистить все сообщения?'))return;
   const [messagesResult,pollsResult]=await Promise.all([sb.from('messages').delete().eq('chat_key',key),sb.from('polls').delete().eq('chat_key',key)]);
   if(messagesResult.error||pollsResult.error){showToast('Не удалось очистить чат');return;}
+  if(actor!==me?.nick||key!==conversationKey())return;
+  window.exstraMotionEventsV244?.cleared();
   window.telechatChatSpeedV51?.clearConversation?.(key);
   document.getElementById('messages').innerHTML='<div style="text-align:center;padding:30px;font-size:13px;color:var(--text3)">Чат очищен 🗑️</div>';lastRenderedDate='';renderContacts();
 };
@@ -2372,28 +2374,28 @@ openChat=async function(nick){const value=await openChatBeforeVerified(nick);enh
 <script src="./profile-performance-v11.js?v=211"></script>
 <script src="./followers-v12.js?v=211"></script>
 <script src="./room-media-v113.js?v=177"></script>
-<script src="./app-performance-v17.js?v=218"></script>
+<script src="./app-performance-v17.js?v=244"></script>
 <script src="./ui-polish-v16.js"></script>
 <script src="./moderation-v19.js?v=201"></script>
 <script src="./transport-v172.js?v=190"></script>
-<script src="./chat-reliability-v24.js?v=206"></script>
-<script src="./message-send-animation-v35.js?v=184"></script>
+<script src="./chat-reliability-v24.js?v=244"></script>
+<script src="./message-send-animation-v35.js?v=244"></script>
 <script src="./voice-calls-v32.js?v=167"></script>
 <script src="./emoji-catalog-v182.js?v=182"></script>
 <script src="./emoji-art-v182.js?v=213"></script>
 <script src="./reaction-art-v126.js?v=213"></script>
-<script src="./message-context-v36.js?v=213"></script>
+<script src="./message-context-v36.js?v=244"></script>
 <script src="./desktop-notifications-v37.js?v=214"></script>
 <script src="./ui-symbols-v125.js?v=125"></script>
 <script src="./voice-send-v38.js?v=125"></script>
 <script src="./media-compat-v40.js?v=40"></script>
 <script src="./chat-boot-v41.js?v=201"></script>
 <script src="./fluid-ui-v42.js?v=184"></script>
-<script src="./chat-open-loader-v44.js?v=113"></script>
-<script src="./chat-speed-v51.js?v=218"></script>
-<script src="./chat-actions-v52.js?v=105"></script>
+<script src="./chat-open-loader-v44.js?v=244"></script>
+<script src="./chat-speed-v51.js?v=244"></script>
+<script src="./chat-actions-v52.js?v=244"></script>
 <script src="./sound-studio-v53.js?v=181"></script>
-<script src="./chat-experience-v62.js?v=218"></script>
+<script src="./chat-experience-v62.js?v=244"></script>
 <script src="./chat-flow-v64.js?v=181"></script>
 <script src="./interaction-v65.js?v=66"></script>
 <script src="./saved-accounts-v75.js?v=211"></script>
@@ -2415,7 +2417,7 @@ openChat=async function(nick){const value=await openChatBeforeVerified(nick);enh
 <script src="./mentions-v106.js?v=208"></script>
 <script src="./performance-v107.js?v=188"></script>
 <link rel="stylesheet" href="./navigation-readers-v109.css?v=230">
-<script src="./navigation-readers-v109.js?v=202"></script>
+<script src="./navigation-readers-v109.js?v=244"></script>
 <script src="./stories-v115.js?v=201"></script>
 <script src="./music-intro-v118.js?v=161"></script>
 <script src="./music-hub-v117.js?v=231"></script>
@@ -2429,13 +2431,13 @@ openChat=async function(nick){const value=await openChatBeforeVerified(nick);enh
 <script src="./tele-emoji-v127.js?v=182"></script>
 <script src="./emoji-animation-v128.js?v=182"></script>
 <script src="./qr-profile-v131.js?v=161"></script>
-<script src="./chat-scroll-v132.js?v=186"></script>
+<script src="./chat-scroll-v132.js?v=244"></script>
 <link rel="stylesheet" href="./mobile-interface-v138.css?v=138">
 <script src="./mobile-interface-v138.js?v=159"></script>
 <link rel="stylesheet" href="./attachments-v141.css?v=141">
 <script src="./photo-album-model-v183.js?v=183"></script>
 <script src="./attachments-v141.js?v=241"></script>
-<link rel="stylesheet" href="./profile-card-v143.css?v=211">
+<link rel="stylesheet" href="./profile-card-v143.css?v=244">
 <link rel="stylesheet" href="./listening-v145.css?v=145">
 <link rel="stylesheet" href="./music-together-v147.css?v=148">
 <link rel="stylesheet" href="./light-theme-v147.css?v=167">
@@ -2493,8 +2495,8 @@ openChat=async function(nick){const value=await openChatBeforeVerified(nick);enh
 <script src="./photo-album-viewer-v183.js?v=184"></script>
 <script src="./photo-compose-v183.js?v=184"></script>
 <script src="./emoji-composer-v182.js?v=182"></script>
-<link rel="stylesheet" href="./interface-motion-v184.css?v=220">
-<script src="./interface-motion-v184.js?v=220"></script>
+<link rel="stylesheet" href="./interface-motion-v184.css?v=244">
+<script src="./interface-motion-v184.js?v=244"></script>
 <link rel="stylesheet" href="./winter-decor-v225.css?v=225">
 <link rel="stylesheet" href="./winter-snow-v225.css?v=225">
 <script src="./winter-effects-v225.js?v=226"></script>
@@ -2506,7 +2508,7 @@ openChat=async function(nick){const value=await openChatBeforeVerified(nick);enh
 <link rel="stylesheet" href="./room-info-v193.css?v=193">
 <link rel="stylesheet" href="./profile-layout-v196.css?v=196">
 <script src="./profile-layout-v196.js?v=196"></script>
-<link rel="stylesheet" href="./wallet-v197.css?v=197">
+<link rel="stylesheet" href="./wallet-v197.css?v=242">
 <link rel="stylesheet" href="./wallet-v198.css?v=233b">
 <link rel="stylesheet" href="./gift-card-v207.css?v=233">
 <link rel="stylesheet" href="./profile-gift-orbit-v233.css?v=233">
@@ -2516,9 +2518,9 @@ openChat=async function(nick){const value=await openChatBeforeVerified(nick);enh
 <script src="./nickname-editor-v197.js?v=197"></script>
 <script src="./gift-art-v198.js?v=233"></script>
 <script src="./wallet-recipients-v198.js?v=198"></script>
-<script src="./gift-card-v207.js?v=233"></script>
+<script src="./gift-card-v207.js?v=244"></script>
 <script src="./profile-gift-orbit-v233.js?v=233"></script>
-<script src="./wallet-ui-v197.js?v=233"></script>
+<script src="./wallet-ui-v197.js?v=242"></script>
 <link rel="stylesheet" href="./rounded-interface-v200.css?v=200">
 <script src="./interface-style-v200.js?v=200"></script>
 <script src="./browser-entry-v202.js?v=241"></script>
@@ -2530,5 +2532,9 @@ openChat=async function(nick){const value=await openChatBeforeVerified(nick);enh
 <link rel="stylesheet" href="./spellcheck-v213.css?v=213">
 <script src="./spellcheck-v213.js?v=213"></script>
 <link rel="stylesheet" href="./acrylic-surfaces-v231.css?v=231">
+<link rel="stylesheet" href="./quick-interface-v243.css?v=243">
+<script src="./chat-preview-v243.js?v=243"></script>
+<script src="./nav-shortcuts-v243.js?v=243"></script>
+<script src="./motion-events-v244.js?v=244"></script>
 </body>
 </html>

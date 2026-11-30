@@ -3,7 +3,7 @@
   'use strict';
 
   let activeTargetV52 = null;
-  let longPressTimerV52 = 0;
+  let longPressTimerV52 = 0, contactPressV243 = null, suppressContactClickV243 = 0;
   let menuOpenedAtV52 = 0;
   let lastCustomStateV105='',lastCustomRowsV105=[];
   const PIN_EMOJIS_V59 = ['📌','⭐','💜','🔥','🌙','⚡','🎮','🎧','🌸','🚀','💎','👑'];
@@ -148,6 +148,7 @@
     menu.innerHTML = `
       <div class="chat-actions-title-v52" id="chat-actions-title-v52">Действия с чатом</div>
       <div class="chat-actions-list-v52">
+        <button class="chat-action-v52" type="button" data-action="peek" hidden><span class="chat-action-icon-v52" data-peek-glyph-v243></span><span>Быстрый просмотр</span></button>
         <button class="chat-action-v52" type="button" data-action="rename"><span class="chat-action-icon-v52">✎</span><span>Переименовать</span></button>
         <button class="chat-action-v52" type="button" data-action="contact"><span class="chat-action-icon-v52">♙</span><span>Добавить в контакты</span></button>
         <button class="chat-action-v52" type="button" data-action="pin"><span class="chat-action-icon-v52">◆</span><span>Закрепить сверху</span></button>
@@ -187,7 +188,7 @@
 
   function positionMenuV52(menu, rect) {
     if (innerWidth <= 640) return;
-    const width = 252, estimatedHeight = 205;
+    const width = 252, estimatedHeight = window.exstraChatPeekV243 ? 251 : 205;
     const left = Math.max(8, Math.min(innerWidth - width - 8, (rect?.right || innerWidth / 2) - width));
     const top = Math.max(8, Math.min(innerHeight - estimatedHeight - 8, rect?.bottom || innerHeight / 2));
     menu.style.left = `${left}px`;menu.style.top = `${top}px`;menu.style.right = 'auto';
@@ -198,6 +199,8 @@
     closeMenuV52();
     activeTargetV52 = descriptorV52(row);
     const state = readStateV52(), menu = ensureMenuV52();
+    const peek=menu.querySelector('[data-action="peek"]');peek.hidden=!window.exstraChatPeekV243;
+    if(!peek.hidden&&!peek.firstElementChild.hasChildNodes())peek.firstElementChild.innerHTML=window.telechatIconsV125?.html('eye')||'';
     menu.querySelector('#chat-actions-title-v52').textContent = state.aliases[activeTargetV52.key] || activeTargetV52.originalName;
     const contact = menu.querySelector('[data-action="contact"]');
     contact.hidden = activeTargetV52.kind !== 'private';
@@ -216,18 +219,26 @@
     positionMenuV52(menu, rect);
     menuOpenedAtV52 = Date.now();
     menu.classList.add('show');
+    window.telechatPhoneV159?.refresh();
     document.querySelector(`.contact[data-chat-key="${CSS.escape(activeTargetV52.key)}"] .chat-more-v52`)?.setAttribute('aria-expanded', 'true');
   }
 
   function closeMenuV52() {
     const menu = document.getElementById('chat-actions-v52');
+    const wasOpen = menu?.classList.contains('show');
     menu?.classList.remove('show');
+    if (wasOpen) window.telechatPhoneV159?.refresh();
     document.querySelectorAll('.chat-more-v52[aria-expanded="true"]').forEach(button => button.setAttribute('aria-expanded', 'false'));
     activeTargetV52 = null;
   }
 
   function handleActionV52(action) {
     if (!activeTargetV52) return;
+    if(action==='peek'){
+      const row=document.querySelector(`.contact[data-chat-key="${CSS.escape(activeTargetV52.key)}"]`);
+      if(row)window.exstraChatPeekV243?.open(row);
+      return;
+    }
     const menu = ensureMenuV52(), state = readStateV52();
     if (action === 'rename') {
       menu.querySelector('.chat-actions-list-v52').style.display = 'none';
@@ -247,6 +258,8 @@
         values.delete(activeTargetV52.key);delete state.pinIcons[activeTargetV52.key];
       } else values.add(activeTargetV52.key);
       state.pins = [...values];writeStateV52(state);
+      const list=document.getElementById('contacts-list'),motion=window.exstraMotionEventsV244;
+      if(motion&&list){const before=motion.beforeList(list);applySidebarCustomV52();motion.afterList(list,before);}
       showToast(values.has(activeTargetV52.key) ? 'Чат закреплён' : 'Чат откреплён');
     }
     closeMenuV52();
@@ -328,22 +341,44 @@
     const row = event.target.closest('.contact[data-chat-key]');
     if (!row) return;
     event.preventDefault();event.stopPropagation();
+    if(event.pointerType==='touch'||contactPressV243)return;
+    if(!event.target.closest('button,a,input')&&window.exstraChatPeekV243?.open(row))return;
     openMenuV52(row, { right: event.clientX, bottom: event.clientY });
   });
+  function clearContactPressV243(){clearTimeout(longPressTimerV52);contactPressV243=null;}
   listV52?.addEventListener('touchstart', event => {
+    clearContactPressV243();suppressContactClickV243=0;
     const row = event.target.closest('.contact[data-chat-key]');
-    if (!row || event.target.closest('.chat-more-v52')) return;
-    clearTimeout(longPressTimerV52);
+    if (!row || event.touches.length!==1 || event.target.closest('button,a,input')) return;
     const touch = event.touches[0];
-    longPressTimerV52 = setTimeout(() => openMenuV52(row, { right: touch.clientX, bottom: touch.clientY }), 560);
+    contactPressV243={x:touch.clientX,y:touch.clientY,opened:false};
+    longPressTimerV52=setTimeout(()=>{
+      if(!row.isConnected||!contactPressV243)return;
+      if(window.exstraChatPeekV243?.open(row)){if(contactPressV243)contactPressV243.opened=true;suppressContactClickV243=performance.now()+800;}
+      else openMenuV52(row,{right:touch.clientX,bottom:touch.clientY});
+    },520);
   }, { passive: true });
-  ['touchend','touchmove','touchcancel'].forEach(name => listV52?.addEventListener(name, () => clearTimeout(longPressTimerV52), { passive: true }));
+  listV52?.addEventListener('touchmove',event=>{
+    if(!contactPressV243||contactPressV243.opened)return;
+    const touch=event.touches[0];
+    if(event.touches.length!==1||Math.hypot(touch.clientX-contactPressV243.x,touch.clientY-contactPressV243.y)>10)clearContactPressV243();
+  },{passive:true});
+  ['touchend','touchcancel'].forEach(name=>document.addEventListener(name,()=>{
+    if(contactPressV243?.opened)suppressContactClickV243=performance.now()+450;
+    clearContactPressV243();
+  },{capture:true,passive:true}));
+  document.addEventListener('click',event=>{
+    if(performance.now()>suppressContactClickV243||!event.detail)return;
+    if(event.target?.id!=='exstra-chat-peek-v243'&&!event.target.closest?.('#contacts-list .contact'))return;
+    suppressContactClickV243=0;event.preventDefault();event.stopImmediatePropagation();
+  },true);
   document.addEventListener('pointerdown', event => {
     const menu = document.getElementById('chat-actions-v52');
     if (menu?.classList.contains('show') && !menu.contains(event.target) && !event.target.closest('.chat-more-v52')) closeMenuV52();
   }, { passive: true });
   document.addEventListener('keydown', event => { if (event.key === 'Escape') closeMenuV52(); });
   listV52?.addEventListener('scroll', () => {
+    if(!contactPressV243?.opened)clearContactPressV243();
     if (Date.now() - menuOpenedAtV52 > 280) closeMenuV52();
   }, { passive: true });
 
