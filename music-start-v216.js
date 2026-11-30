@@ -1,7 +1,8 @@
 /* One in-chat music controller. All playback and audio decoding stay with the music core. */
 (()=>{
  'use strict';
- const by=id=>document.getElementById(id),body=document.body,screen=by('chat-screen'),sidebar=by('sidebar'),messages=by('messages');
+ const by=id=>document.getElementById(id),body=document.body,screen=by('chat-screen'),sidebar=by('sidebar'),active=by('active-chat');
+ const header=active?.querySelector('.chat-header'),main=active?.parentElement;
  const core=()=>window.telechatMusicV96;
  const nick=()=>{try{return String(me?.nick||'');}catch{return '';}};
  const shapes={
@@ -11,15 +12,15 @@
   previous:'<path d="M21 5.8a1 1 0 0 0-1.5-.8l-7.1 4.8V5.8a1 1 0 0 0-1.54-.8L2.65 10.8a1.4 1.4 0 0 0 0 2.4l8.21 5.8a1 1 0 0 0 1.54-.8v-4l7.1 4.8a1 1 0 0 0 1.5-.8Z"/>',
   next:'<path d="M3 5.8a1 1 0 0 1 1.5-.8l7.1 4.8V5.8a1 1 0 0 1 1.54-.8l8.21 5.8a1.4 1.4 0 0 1 0 2.4L13.14 19a1 1 0 0 1-1.54-.8v-4l-7.1 4.8a1 1 0 0 1-1.5-.8Z"/>',
   stop:'<path d="m7 7 10 10M17 7 7 17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
-  chevron:'<path d="m6 10 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+  repeat:'<path d="m17 2 4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4m14-1v2a3 3 0 0 1-3 3H3" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>',
   retry:'<path d="M19 5v5h-5m5 0a7 7 0 1 0 .5 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
  };
  const icon=name=>'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'+shapes[name]+'</svg>';
  const button=(action,label,art)=>'<button type="button" data-dock-music="'+action+'" aria-label="'+label+'" title="'+label+'">'+art+'</button>';
  const seconds=value=>Number.isFinite(Number(value))?Math.max(0,Number(value)):0;
  const time=value=>{const n=Math.floor(seconds(value));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');};
- let card,parts,latest,owner='',meta='',artURL='',trackKey='',collapsed=false,started=false,dragging=false;
- let layoutFrame=0,textFrame=0,seekMark=0;
+ let card,parts,latest,owner='',meta='',artURL='',trackKey='',expanded=false,started=false,dragging=false;
+ let layoutFrame=0,seekMark=0;
  function cover(value){
   if(typeof value!=='string'||!value)return '';
   if(/^data:image\/(png|jpeg|webp|avif|gif);base64,[a-z0-9+/=]+$/i.test(value))return value.length<=300000?value:'';
@@ -42,33 +43,42 @@
  }
  function mount(){
   if(card)return true;
-  if(!screen||!sidebar)return false;
+  if(!screen||!sidebar||!header||!main)return false;
   card=document.createElement('aside');card.id='music-dock-v230';card.hidden=true;card.setAttribute('aria-label','Плеер в чатах');
+  card.toggleAttribute('data-page-hidden',document.hidden);
   card.innerHTML='<div class="md-head-v230">'+button('library','Открыть раздел музыки',
-   '<span class="md-cover-v230">'+icon('disc')+'<img alt="" width="48" height="48" decoding="async" referrerpolicy="no-referrer" hidden></span>'+
-   '<span class="md-meta-v230"><span class="md-title-v230"><strong></strong></span><small></small></span>')+
-   button('compact','Свернуть плеер','<span class="md-wave-v230" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>'+icon('chevron'))+
-   '</div><div id="music-dock-controls-v230"><div class="md-timeline-v230"><time data-dock-elapsed>0:00</time><input class="music-seek" type="range" min="0" max="0" value="0" step=".1" aria-label="Позиция в треке" disabled><time data-dock-remaining aria-label="Осталось">−0:00</time></div>'+
-   '<div class="md-controls-v230">'+button('previous','Предыдущий трек',icon('previous'))+
+   '<span class="md-cover-v230">'+icon('disc')+'<img alt="" width="32" height="32" decoding="async" referrerpolicy="no-referrer" hidden></span>')+
+   button('compact','Развернуть плеер','<strong class="md-title-v230"></strong><time data-dock-elapsed>0:00</time><span class="md-wave-v230" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>')+
+   '</div><div id="music-dock-controls-v230" inert aria-hidden="true"><div class="md-detail-v245"><span>Сейчас играет</span><strong></strong><small></small></div>'+
+   '<div class="md-timeline-v230"><time data-dock-position>0:00</time><input class="music-seek" type="range" min="0" max="0" value="0" step=".1" aria-label="Позиция в треке" disabled><time data-dock-remaining aria-label="Осталось">−0:00</time></div>'+
+   '<div class="md-controls-v230">'+button('repeat','Повтор трека',icon('repeat'))+button('previous','Предыдущий трек',icon('previous'))+
    button('toggle','Воспроизвести',icon('play'))+button('next','Следующий трек',icon('next'))+
    button('stop','Остановить музыку и закрыть плеер',icon('stop'))+'</div><p data-dock-error role="status" hidden></p></div>';
   const $=s=>card.querySelector(s);
-  parts={image:$('img'),title:$('strong'),clip:$('.md-title-v230'),artist:$('small'),controls:$('#music-dock-controls-v230'),
-   head:$('.md-head-v230'),compact:$('[data-dock-music=compact]'),toggle:$('[data-dock-music=toggle]'),previous:$('[data-dock-music=previous]'),
-   next:$('[data-dock-music=next]'),seek:$('input'),elapsed:$('[data-dock-elapsed]'),remaining:$('[data-dock-remaining]'),
+  parts={image:$('img'),title:$('.md-title-v230'),fullTitle:$('.md-detail-v245 strong'),artist:$('small'),controls:$('#music-dock-controls-v230'),
+   compact:$('[data-dock-music=compact]'),toggle:$('[data-dock-music=toggle]'),previous:$('[data-dock-music=previous]'),
+   next:$('[data-dock-music=next]'),repeat:$('[data-dock-music=repeat]'),seek:$('input'),elapsed:$('[data-dock-elapsed]'),
+   position:$('[data-dock-position]'),remaining:$('[data-dock-remaining]'),
    error:$('[data-dock-error]'),library:$('[data-dock-music=library]')};
   parts.compact.setAttribute('aria-controls',parts.controls.id);
+  parts.compact.setAttribute('aria-expanded','false');
   card.addEventListener('click',event=>{
    const action=event.target.closest('[data-dock-music]')?.dataset.dockMusic;
    if(!action||card.hidden||!owner||nick()!==owner)return;
    const player=core();
    if(action==='library'){if(window.telechatMusicHubV117?.open)window.telechatMusicHubV117.open();else player?.openLocal?.(parts.library);}
-   else if(action==='compact'){collapsed=!collapsed;present();}
+   else if(action==='compact')setExpanded(!expanded);
    else if(action==='toggle'){
     if(latest?.error&&player?.retry)player.retry();
     else player?.toggle?.();
    }else if(action==='stop')player?.stop?.();
    else if(action==='previous'||action==='next')player?.step?.(action==='previous'?-1:1);
+   else if(action==='repeat')player?.setRepeat?.(!latest?.repeat);
+  });
+  document.addEventListener('pointerdown',event=>{if(expanded&&!card.contains(event.target))setExpanded(false);},{passive:true});
+  card.addEventListener('keydown',event=>{
+   if(event.key!=='Escape'||!expanded)return;
+   event.preventDefault();event.stopPropagation();setExpanded(false,true);
   });
   parts.seek.addEventListener('pointerdown',()=>{dragging=true;});
   parts.seek.addEventListener('input',()=>showTimes(Number(parts.seek.value),Number(parts.seek.max),false));
@@ -83,62 +93,66 @@
  }
  function showTimes(value,total,setValue=true){
   const t=total?Math.min(total,seconds(value)):seconds(value);
-  setText(parts.elapsed,time(t));setText(parts.remaining,total?'−'+time(total-t):'–:–');
-  if(setValue)parts.seek.value=t;
+  const clock=time(t);
+  setText(parts.elapsed,clock);setText(parts.position,clock);setText(parts.remaining,total?'−'+time(total-t):'–:–');
+  if(setValue&&Math.abs(Number(parts.seek.value)-t)>=.1)parts.seek.value=t;
   const fill=total?(t/total*100).toFixed(2)+'%':'0%';
-  if(parts.seek.style.getPropertyValue('--md-fill')!==fill)parts.seek.style.setProperty('--md-fill',fill);
+  if(card.style.getPropertyValue('--md-fill')!==fill)card.style.setProperty('--md-fill',fill);
  }
  function setText(node,value){if(node.textContent!==value)node.textContent=value;}
- function measureTitle(){
-  if(textFrame)cancelAnimationFrame(textFrame);
-  if(!card||card.hidden)return;
-  card.classList.remove('md-long-title');
-  textFrame=requestAnimationFrame(()=>{
-   textFrame=0;if(card.hidden)return;
-   const distance=parts.title.scrollWidth-parts.clip.clientWidth;
-   if(distance>8){card.style.setProperty('--md-title-travel',distance+'px');card.classList.add('md-long-title');}
-  });
+ function setExpanded(value,focus=false){
+  if(!card||expanded===value)return;
+  expanded=value;
+  if(focus||!value&&parts.controls.contains(document.activeElement))parts.compact.focus({preventScroll:true});
+  const label=value?'Свернуть плеер':'Развернуть плеер';
+  card.toggleAttribute('data-expanded',value);parts.controls.inert=!value;
+  parts.controls.setAttribute('aria-hidden',String(!value));parts.compact.setAttribute('aria-expanded',String(value));
+  parts.compact.setAttribute('aria-label',label);parts.compact.title=label;
  }
  function updateMeta(track){
   const title=String(track.title||'Без названия').slice(0,180),sub=artist(track);
   const url=cover(track.cover_url||track.artwork),mark=JSON.stringify([title,sub,url]);
   if(mark===meta)return;
-  meta=mark;setText(parts.title,title);setText(parts.artist,sub);parts.library.title=title+' — '+sub;
+  meta=mark;setText(parts.title,title);setText(parts.fullTitle,title);setText(parts.artist,sub);parts.library.title='Открыть музыку · '+title;
   if(url!==artURL){
    artURL=url;const img=parts.image;
    img.onload=img.onerror=null;img.hidden=true;img.removeAttribute('src');
    if(url){img.onload=()=>{if(artURL===url)img.hidden=false;};img.onerror=()=>{if(artURL===url)img.hidden=true;};img.src=url;}
   }
-  measureTitle();
  }
  function present(){
   if(!card||!started||!latest?.track)return;
-  const phone=body.classList.contains('telechat-phone-v159'),inChat=phone&&sidebar.classList.contains('hidden')&&messages?.parentElement;
+  const phone=body.classList.contains('telechat-phone-v159')||body.classList.contains('telechat-mobile-v100'),
+   inChat=phone?sidebar.classList.contains('hidden'):active.style.display!=='none';
   const hidden=!screen.classList.contains('active')||body.classList.contains('music-hub-open-v117')||
-   (phone&&((body.dataset.phonePage&&body.dataset.phonePage!=='chats')||body.classList.contains('telechat-mobile-keyboard-v100')));
-  const old=card.parentElement;
-  if(inChat){if(old!==messages.parentElement)messages.before(card);}
-  else if(old!==sidebar){const footer=sidebar.querySelector('.sidebar-footer');if(footer)footer.before(card);else sidebar.append(card);}
-  if(card.hidden!==hidden){card.hidden=hidden;if(hidden)dragging=false;else measureTitle();}
-  const folded=collapsed,aria=folded?'Развернуть плеер':'Свернуть плеер';
-  if(parts.controls.hidden!==folded){
-   parts.controls.hidden=folded;card.classList.toggle('md-compact',folded);
-   if(folded)parts.compact.before(parts.toggle);else parts.next.before(parts.toggle);
-   if(!hidden)measureTitle();
+   (phone&&((body.dataset.phonePage&&body.dataset.phonePage!=='chats')||body.classList.contains('telechat-mobile-keyboard-v100')||
+     body.classList.contains('telechat-mobile-cramped-v159')));
+  const placement=phone?(inChat?'phone-chat':'phone-list'):(inChat?'header':'idle');
+  if(card.dataset.placement!==placement||!card.isConnected){
+   if(card.isConnected)setExpanded(false);
+   card.dataset.placement=placement;
+   if(placement==='header'){
+    const actions=header.querySelector('.chat-header-actions');
+    if(actions)actions.before(card);else header.append(card);
+   }else if(placement==='phone-chat')header.after(card);
+   else if(placement==='phone-list'){
+    const top=by('phone-home-head-v159')||sidebar.querySelector('.sidebar-top');
+    if(top?.parentElement===sidebar)top.after(card);else sidebar.prepend(card);
+   }else main.prepend(card);
   }
-  if(parts.compact.getAttribute('aria-label')!==aria){parts.compact.setAttribute('aria-label',aria);parts.compact.title=aria;parts.compact.setAttribute('aria-expanded',String(!folded));}
+  if(card.hidden!==hidden){card.hidden=hidden;if(hidden){dragging=false;setExpanded(false);}}
  }
  function scheduleLayout(){
   if(!started||layoutFrame)return;
   layoutFrame=requestAnimationFrame(()=>{layoutFrame=0;if(owner!==nick())reset();else present();});
  }
  function reset(){
-  owner=nick();started=false;latest=null;trackKey=meta='';collapsed=false;dragging=false;seekMark=0;
-  if(layoutFrame)cancelAnimationFrame(layoutFrame);if(textFrame)cancelAnimationFrame(textFrame);layoutFrame=textFrame=0;
+  owner=nick();started=false;latest=null;trackKey=meta='';dragging=false;seekMark=0;
+  if(layoutFrame)cancelAnimationFrame(layoutFrame);layoutFrame=0;
   if(!card)return;
-  card.hidden=true;card.removeAttribute('data-playing');artURL='';
+  card.hidden=true;setExpanded(false);card.removeAttribute('data-playing');artURL='';
   parts.image.hidden=true;parts.image.onload=parts.image.onerror=null;parts.image.removeAttribute('src');
-  parts.title.textContent=parts.artist.textContent='';parts.error.textContent='';parts.library.title='Открыть раздел музыки';
+  parts.title.textContent=parts.fullTitle.textContent=parts.artist.textContent='';parts.error.textContent='';parts.library.title='Открыть раздел музыки';
  }
  function update(info){
   const who=nick();if(who!==owner)reset();
@@ -157,8 +171,8 @@
   // Layout (including reparenting on phones) is checked only on actual UI changes.
   if(!card.isConnected)present();
   updateMeta(info.track);
-  if(previous&&previous.track?.id!==info.track.id)measureTitle();
   if(card.dataset.playing!==String(playing))card.dataset.playing=String(playing);
+  card.toggleAttribute('data-track-error',!!info.error);
   const mode=info.error?'retry':playing||info.loading?'pause':'play';
   if(parts.toggle.dataset.state!==mode){
    parts.toggle.dataset.state=mode;parts.toggle.innerHTML=icon(mode);
@@ -168,6 +182,8 @@
   const limited=info.canStep===false;
   if(parts.previous.disabled!==limited)parts.previous.disabled=limited;
   if(parts.next.disabled!==limited)parts.next.disabled=limited;
+  const loop=String(!!info.repeat);
+  if(parts.repeat.getAttribute('aria-pressed')!==loop)parts.repeat.setAttribute('aria-pressed',loop);
   const duration=seconds(info.duration||info.track.duration);
   if(Number(parts.seek.max)!==duration)parts.seek.max=duration;
   const unavailable=!duration||!!info.loading||!!info.error;
@@ -180,9 +196,13 @@
  window.addEventListener('telechat-music-progress-v117',event=>update(event.detail));
  window.addEventListener('telechat-account-ready-v175',reset);
  window.addEventListener('pagehide',reset);
- window.addEventListener('resize',()=>{if(started){scheduleLayout();measureTitle();}},{passive:true});
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleLayout();});
+ window.addEventListener('resize',scheduleLayout,{passive:true});
+ document.addEventListener('visibilitychange',()=>{
+  card?.toggleAttribute('data-page-hidden',document.hidden);
+  if(!document.hidden)scheduleLayout();
+ });
  const observer=new MutationObserver(()=>{if(owner!==nick())reset();else scheduleLayout();});
  for(const node of [body,screen,sidebar])if(node)observer.observe(node,{attributes:true,attributeFilter:['class','data-phone-page']});
+ if(active)observer.observe(active,{attributes:true,attributeFilter:['style']});
  owner=nick();
 })();

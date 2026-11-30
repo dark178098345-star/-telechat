@@ -14,10 +14,20 @@ html body #user-profile-modal .user-profile-card :is(button,a):focus-visible{out
 html body #user-profile-modal .user-profile-cover{height:130px!important;max-height:none!important;border:0;position:relative;overflow:hidden;background-color:var(--pc-block)}
 html body #user-profile-modal .user-profile-cover.banner-preset-cosmos,html body #profile-quick-v91 .pq-cover.banner-preset-cosmos{background-image:linear-gradient(135deg,#253348,#1b2636)!important}
 html body #user-profile-modal .user-profile-cover::after{background:linear-gradient(transparent 65%,#0002);animation:none}
+/* Fade the upper banner into the same surface that is visible below it, including custom card photos. */
+html body:not([data-profile-layout-v196=panel]) #user-profile-modal #view-profile-cover{
+  --pc-banner-mask:linear-gradient(to bottom,#000 calc(100% - 64px),#000d calc(100% - 42px),#0005 calc(100% - 20px),transparent);
+  -webkit-mask-image:var(--pc-banner-mask);
+  mask-image:var(--pc-banner-mask);
+}
+html body:not([data-profile-layout-v196=panel]) #user-profile-modal #view-profile-cover::after{display:none}
 html body #user-profile-modal .user-profile-close{position:absolute;z-index:5;top:12px;right:12px;width:34px;height:34px;border:1px solid #fff3;border-radius:9px;background:#111820cc;display:grid;place-items:center;color:#fff;font-size:18px;line-height:1}
 html body #user-profile-modal .user-profile-body{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:0;padding:0 24px 22px;text-align:left;overflow:visible;background:none!important}
-html body #user-profile-modal .profile-photo-background-v84 .user-profile-body{background:linear-gradient(#171b22ed,#171b22f5),var(--profile-card-photo-v84)!important;background-size:cover!important;background-position:center!important}
-html body.theme-light #user-profile-modal .profile-photo-background-v84 .user-profile-body{background:linear-gradient(#ffffffed,#fffffff5),var(--profile-card-photo-v84)!important}
+html body:not([data-profile-layout-v196=panel]) #user-profile-modal .user-profile-card.profile-photo-background-v84{
+  background:linear-gradient(color-mix(in srgb,var(--pc-bg) 93%,transparent),color-mix(in srgb,var(--pc-bg) 96%,transparent)),
+    var(--profile-card-photo-v84) center / cover no-repeat var(--pc-bg)!important;
+  background-attachment:local!important;
+}
 html body #user-profile-modal .user-profile-avatar{grid-area:1/1;position:relative;display:grid;place-items:center;overflow:hidden;font-size:36px;width:76px;height:76px;justify-self:start;margin:-30px 0 16px;border:4px solid var(--pc-bg);border-radius:20px;background:var(--pc-block);z-index:1}
 html body #user-profile-modal .user-profile-avatar :is(img,video){border-radius:15px;width:100%;height:100%;object-fit:cover}
 html body #user-profile-modal .activity-badge-v124{grid-area:1/2;align-self:end;justify-self:end;margin:0 0 18px;padding:6px 9px;border:1px solid var(--pc-line);border-radius:7px;background:none;color:var(--pc-muted);font-size:10px;letter-spacing:0}

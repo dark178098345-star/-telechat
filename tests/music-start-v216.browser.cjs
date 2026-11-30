@@ -27,7 +27,7 @@ async function fixture(browser,width){
    paused:false,loading:false,time:2,duration:120,canStep:true,...patch
   }}));
   window.telechatMusicV96={toggle:()=>calls.push('toggle'),stop:()=>{calls.push('stop');emit({track:null,paused:true});},
-   step:d=>calls.push(d),seek:t=>calls.push(t),retry:()=>calls.push('retry')};
+   step:d=>calls.push(d),seek:t=>calls.push(t),retry:()=>calls.push('retry'),setRepeat:repeat=>{calls.push('repeat '+repeat);emit({repeat});}};
   window.telechatMusicHubV117={open:()=>{calls.push('open');document.body.classList.add('music-hub-open-v117');}};
  },width<600);
  await p.addStyleTag({content:read('music-start-v216.css')});
@@ -48,45 +48,63 @@ async function fixture(browser,width){
    assert.equal(await card.locator('[data-dock-remaining]').textContent(),'−1:58');
    assert.equal(await card.locator('small').textContent(),'spacewalk');
    await p.waitForFunction(()=>document.querySelector('#music-dock-v230 img').naturalWidth===1);
-   assert.equal(await card.evaluate(n=>n.parentElement.id),'sidebar');
+   const panel=card.locator('#music-dock-controls-v230');
+   assert.equal(await card.getAttribute('data-placement'),width<600?'phone-list':'header');
+   assert(await panel.isHidden(),'Compact by default');
    const box=await card.boundingBox();
-   assert(box.x>=0&&box.x+box.width<=width+1&&box.height>=115&&box.height<=185);
-   await card.screenshot({path:path.join(root,'outputs/music-dock-v230-'+width+'.png'),animations:'disabled'});
+   assert(box.x>=0&&box.x+box.width<=width+1&&box.height>=34&&box.height<=46);
+   assert.notEqual(await card.locator('.md-wave-v230 i').first().evaluate(n=>getComputedStyle(n).animationName),'none');
    await p.evaluate(()=>{window.sameCard=document.getElementById('music-dock-v230');emit({time:15});});
    assert.equal(await card.locator('[data-dock-elapsed]').textContent(),'0:15');
    assert.equal(requests.filter(url=>url==='https://art.test/cover.png').length,1);
-   await b('compact').click();assert(await card.locator('.md-timeline-v230').isHidden());
-   assert(await b('toggle').isVisible());await b('toggle').click();await b('compact').click();
+   await b('compact').click();await panel.waitFor({state:'visible'});
+   assert(await b('toggle').isVisible());await b('toggle').click();
+   const popup=await panel.boundingBox();
+   assert(popup.x>=0&&popup.x+popup.width<=width+1);
+   await p.keyboard.press('Escape');await panel.waitFor({state:'hidden'});
+   assert.equal(await b('compact').getAttribute('aria-expanded'),'false');
+   assert.equal(await panel.evaluate(n=>n.inert),true);
+   await b('compact').click();
    await b('previous').click();await b('next').click();
    await card.locator('input[type=range]').evaluate(n=>{n.value=24;n.dispatchEvent(new Event('input',{bubbles:true}));});
    assert.equal(await card.locator('[data-dock-elapsed]').textContent(),'0:24');
    assert.deepEqual(await p.evaluate(()=>calls),['toggle',-1,1],'Scrubbing does not repeatedly seek');
    await card.locator('input[type=range]').dispatchEvent('change');
    assert.deepEqual(await p.evaluate(()=>calls),['toggle',-1,1,24]);
+   await b('repeat').click();assert.equal(await b('repeat').getAttribute('aria-pressed'),'true');
+   await b('repeat').click();assert.equal(await b('repeat').getAttribute('aria-pressed'),'false');
    await p.evaluate(()=>emit({paused:true,canStep:false}));assert(await card.isVisible(),'Paused player remains reachable');
+   assert.equal(await card.locator('.md-wave-v230 i').first().evaluate(n=>getComputedStyle(n).animationName),'none');
    assert.equal(await b('toggle').getAttribute('data-state'),'play');assert(await b('next').isDisabled());
    await b('library').click();await card.waitFor({state:'hidden'});
    await p.evaluate(()=>document.body.classList.remove('music-hub-open-v117'));await card.waitFor({state:'visible'});
    if(width<600){
     await p.evaluate(()=>document.getElementById('sidebar').classList.add('hidden'));
     await p.waitForFunction(()=>sameCard.parentElement.id==='active-chat');
-    assert(await card.isVisible());assert(await card.evaluate(n=>n.nextElementSibling?.id==='messages'));
+    assert(await card.isVisible());assert(await card.evaluate(n=>n.previousElementSibling?.classList.contains('chat-header')));
     await p.evaluate(()=>document.body.classList.add('telechat-mobile-keyboard-v100'));
     await card.waitFor({state:'hidden'});
     await p.evaluate(()=>document.body.classList.remove('telechat-mobile-keyboard-v100'));
     await card.waitFor({state:'visible'});assert(await p.evaluate(()=>sameCard===document.getElementById('music-dock-v230')));
    }
+   if(width>=600){
+    await p.evaluate(()=>{document.getElementById('active-chat').style.display='none';});
+    await p.waitForFunction(()=>sameCard.dataset.placement==='idle');
+    await p.evaluate(()=>{document.getElementById('active-chat').style.display='flex';});
+    await p.waitForFunction(()=>sameCard.dataset.placement==='header');
+   }
    await p.emulateMedia({reducedMotion:'reduce'});
+   await p.evaluate(()=>emit());
    assert.equal(await card.locator('.md-wave-v230 i').first().evaluate(n=>getComputedStyle(n).animationName),'none');
    await p.evaluate(()=>emit({track:{id:'bad-cover',owner:me.nick,title:'<img onerror="window.bad=1">',cover_url:'javascript:alert(1)'},duration:0}));
-   assert.match(await card.locator('strong').textContent(),/<img onerror/);
+   assert.match(await card.locator('.md-title-v230').textContent(),/<img onerror/);
    assert.equal(await card.locator('strong img').count(),0);assert.equal(await card.locator('img').getAttribute('src'),null);
    assert(await card.locator('input').isDisabled());
-   await p.evaluate(()=>emit({paused:true,error:{message:'test'}}));await b('toggle').click();
+   await b('compact').click();await p.evaluate(()=>emit({paused:true,error:{message:'test'}}));await b('toggle').click();
    assert.equal(await p.evaluate(()=>calls.at(-1)),'retry');
    await b('stop').click();await card.waitFor({state:'hidden'});
    await p.evaluate(()=>{emit();me={nick:'bob'};dispatchEvent(new Event('telechat-account-ready-v175'));emit({track:{id:'old',owner:'alice',title:'Прежний аккаунт'}});});
-   assert(await card.isHidden());assert.equal(await card.locator('strong').textContent(),'');
+   assert(await card.isHidden());assert.equal(await card.locator('.md-title-v230').textContent(),'');
    assert.equal(await p.locator('.music-sidebar-player,.music-chat-player,#music-start-v216').count(),0);
    assert.deepEqual(errors,[]);await p.close();
   }
@@ -99,6 +117,7 @@ async function fixture(browser,width){
   await real.p.waitForFunction(()=>telechatMusicV96.getState().time>0&&!telechatMusicV96.getState().paused);
   const live=real.p.locator('#music-dock-v230');
   assert.equal(await live.locator('small').textContent(),'Свой трек.wav');
+  await live.locator('[data-dock-music=compact]').click();
   await live.locator('[data-dock-music=toggle]').click();
   assert(await real.p.evaluate(()=>telechatMusicV96.getState().paused));
   assert(await live.isVisible());await live.locator('[data-dock-music=stop]').click();
@@ -158,7 +177,7 @@ async function fixture(browser,width){
     assert.deepEqual(restart.errors, []);
     await restart.p.close();
     console.log(
-      'PASS V230 music dock and V216 restart: real audio, safe controls, no duplicate player, 320/390/1440, keyboard fit, and explicit restart without an installer.',
+      'PASS V245 top music dock and V216 restart: compact, repeat, seek, audio, account isolation, 320/390/1440, keyboard fit and reduced motion.',
     );
   } finally {
     await browser.close();
