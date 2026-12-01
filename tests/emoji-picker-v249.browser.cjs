@@ -24,6 +24,9 @@ async function fixture(browser,width){
    assert(art.width>=36&&art.width<=40&&art.height===art.width);
    const initial=await panel.boundingBox();
    assert(initial.x>=0&&initial.x+initial.width<=width+1);
+   assert.equal(await panel.evaluate(n=>getComputedStyle(n).backdropFilter),width<600?'blur(6px)':'blur(10px)');
+   const footer=panel.locator('.emoji-studio-foot-v80'),counter=footer.locator('span');
+   assert.equal(await footer.locator('strong').textContent(),'ExstraChat — эмоции');
    if(width===1440){
     const svg=item.locator('svg'),scale=()=>svg.evaluate(n=>new DOMMatrix(getComputedStyle(n).transform).a);
     await item.hover();
@@ -53,6 +56,7 @@ async function fixture(browser,width){
    await page.keyboard.press('End');assert.equal(await page.locator('[data-category=recent]').getAttribute('aria-selected'),'true');
    await page.locator('[data-category=hands]').click();
    assert.equal(await grid.locator('.emoji-item-v80').count(),14);
+   assert.equal(await counter.textContent(),'14 эмодзи');
    await page.locator('[data-category=all]').click();
    const field=panel.locator('input[type=search]');
    await field.fill('СЛЕЗЫ РАДОСТИ');
@@ -61,6 +65,7 @@ async function fixture(browser,width){
    assert.equal(await grid.locator('button[data-emoji-id=boxing]').count(),1);
    await field.fill('бессмысленный поиск');
    assert.equal(await grid.getByRole('status').locator('strong').textContent(),'Не нашли такого 🤷');
+   assert.equal(await counter.textContent(),'0 эмодзи');
    await page.emulateMedia({reducedMotion:'reduce'});await field.fill('бокс');
    assert.equal(await grid.evaluate(n=>n.getAnimations().length),0);
    assert.equal(await field.inputValue(),'бокс');
@@ -84,9 +89,10 @@ async function fixture(browser,width){
    await panel.getByRole('button',{name:'Стикеры',exact:true}).click();
    assert.equal(await panel.locator('.emoji-stickers-empty-v254 strong').textContent(),'Скоро');
    assert(await grid.isHidden());assert(await field.isHidden());assert(await panel.locator('.emoji-stickers-v254').isVisible());
+   assert(await counter.isHidden());
    assert.deepEqual(await panel.boundingBox(),initial,'The sticker view keeps the panel size');
    await panel.getByRole('button',{name:'Эмодзи',exact:true}).click();
-   assert(await grid.isVisible());assert(await field.isVisible());assert(await panel.locator('.emoji-stickers-v254').isHidden());
+   assert(await grid.isVisible());assert(await field.isVisible());assert(await panel.locator('.emoji-stickers-v254').isHidden());assert(await counter.isVisible());
    assert.deepEqual(errors,[]);await page.close();
   }
   console.log('PASS emoji grid: 36–40px artwork, fixed responsive panel, inner-only scroll, existing category selection at 320/390/1440');

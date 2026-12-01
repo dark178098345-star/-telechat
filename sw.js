@@ -1,4 +1,4 @@
-const CACHE_NAME='telechat-shell-v254-emoji-stickers';
+const CACHE_NAME='telechat-shell-v255-emoji-finish';
 const appBasePath=new URL('./',self.location.href).pathname;
 const APP_SHELL=[
   './acrylic-surfaces-v231.css?v=231',
@@ -41,7 +41,7 @@ const APP_SHELL=[
   './bubble-art-v189/capy.svg',
   './my-center-v187.js?v=219',
   './my-center-v187.css?v=187',
-  './interface-motion-v184.js?v=244',
+  './interface-motion-v184.js?v=255',
   './quick-interface-v243.css?v=243',
   './chat-preview-v243.js?v=243',
   './nav-shortcuts-v243.js?v=243',
@@ -54,8 +54,8 @@ const APP_SHELL=[
   './winter-surfaces-v226.js?v=229',
   './emoji-catalog-v182.js?v=182',
   './emoji-art-v182.js?v=213',
-  './emoji-picker-v182.js?v=254',
-  './emoji-studio-v182.css?v=254',
+  './emoji-picker-v182.js?v=255',
+  './emoji-studio-v182.css?v=255',
   './photo-album-model-v183.js?v=183',
   './photo-album-v183.css?v=183',
   './photo-album-viewer-v183.js?v=184',

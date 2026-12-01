@@ -11,7 +11,7 @@
     ['.side-panel', classState('open'), 'drawer'],
     ['.modal-overlay,.message-modal-overlay-v36,#user-profile-modal,.moderation-overlay', classState('show'), 'dialog', child('.user-profile-card,.modal,.modal-box,.message-modal-card-v36,.moderation-card')],
     ['.follow-list-overlay', classState('open'), 'dialog', child('.follow-list-card')],
-    ['#emoji-picker', classState('open'), 'sheet'],
+    ['#emoji-picker', classState('open'), 'emoji'],
     ['#ctx-menu,.contact-menu,.chat-actions-v52,.chat-pin-icons-v59', classState('show'), 'menu'],
     ['#profile-quick-v91,#attachment-menu-v141,#mention-picker-v106', visible, 'menu', null, 'hidden'],
     ['#search-results', node => node.style.display === 'block', 'menu', null, 'style'],
@@ -76,6 +76,7 @@
     return animation;
   }
   function reveal(node, kind = 'surface') {
+    if(kind==='emoji')return play(node,[{opacity:0,transform:'scale(.95)'},{opacity:1,transform:'scale(1)'}],200);
     const [opacity,x,y,scale,duration] = Object.hasOwn(profiles,kind)?profiles[kind]:profiles.surface;
     return play(node, rect => {
       if ((!x&&!y)||kind!=='drawer'&&(rect.height>=innerHeight*.86||rect.width>=innerWidth*.96)) return [{ opacity }, { opacity: 1 }];

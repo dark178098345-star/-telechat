@@ -85,3 +85,30 @@ body[data-ui-motion-v184=off] #emoji-picker.emoji-studio-v182 .emoji-item-v80::b
   #emoji-picker.emoji-studio-v182 .emoji-item-v80 .tele-emoji-art-v127{transform:none!important;transition:none}
   #emoji-picker.emoji-studio-v182 .emoji-item-v80::before{transition:none}
 }
+
+html body #emoji-picker.emoji-studio-v182{transition:none!important}
+html body #emoji-picker.emoji-studio-v182.open{
+  --emoji-blur:10px;
+  visibility:visible;opacity:1;pointer-events:auto;transform:none;
+  transform-origin:bottom right;
+  border-color:color-mix(in srgb,var(--border) 80%,var(--accent))!important;
+  box-shadow:0 14px 38px #0005,0 1px 2px #0002!important;
+}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  html body #emoji-picker.emoji-studio-v182.open{
+    background:color-mix(in srgb,var(--bg2) 85%,transparent)!important;
+    -webkit-backdrop-filter:blur(var(--emoji-blur))!important;
+    backdrop-filter:blur(var(--emoji-blur))!important;
+  }
+}
+@media(max-width:720px),(pointer:coarse){
+  html body #emoji-picker.emoji-studio-v182.open{--emoji-blur:6px;transform-origin:bottom center}
+}
+@media(prefers-reduced-transparency:reduce){
+  html body #emoji-picker.emoji-studio-v182.open{background:var(--bg2)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
+.emoji-studio-v182 .emoji-studio-foot-v80{
+  padding:6px 12px 7px;align-items:center;font-size:10px;line-height:1.2;
+  border-top-color:color-mix(in srgb,var(--border) 80%,transparent);color:var(--text2);
+}
+.emoji-studio-foot-v80 span{font-variant-numeric:tabular-nums}
