@@ -64,6 +64,23 @@ async function fixture(browser,width){
    await page.emulateMedia({reducedMotion:'reduce'});await field.fill('бокс');
    assert.equal(await grid.evaluate(n=>n.getAnimations().length),0);
    assert.equal(await field.inputValue(),'бокс');
+   const order=await page.evaluate(()=>{
+    const tokens=telechatEmojiArtV127.all.slice(0,20).map(x=>x.token);
+    localStorage.removeItem('exstrachat.emoji-recent.v253.alice');
+    localStorage.setItem('exstrachat.emoji-recent.v182.alice',JSON.stringify(tokens));
+    return telechatEmojiArtV127.all.slice(0,20).map(x=>x.id);
+   });
+   const recent=panel.locator('[data-category=recent]');
+   await recent.click();assert.equal(await grid.locator('.emoji-item-v80').count(),16);
+   assert.equal(await grid.locator('.emoji-item-v80').first().getAttribute('data-emoji-id'),order[0]);
+   await grid.locator('button[data-emoji-id="'+order[7]+'"]').click();
+   await page.evaluate(()=>{if(!document.getElementById('emoji-picker').classList.contains('open'))toggleEmojiPicker();});
+   await page.locator('[data-category=all]').click();await recent.click();
+   assert.equal(await grid.locator('.emoji-item-v80').first().getAttribute('data-emoji-id'),order[7]);
+   const firstSaved=await page.evaluate(()=>JSON.parse(localStorage.getItem('exstrachat.emoji-recent.v253.alice'))[0]);
+   assert.equal(firstSaved.count,2,'Legacy recent entries migrate and increase frequency');
+   await page.evaluate(()=>{me={nick:'bob'};dispatchEvent(new Event('telechat-account-ready-v175'));});
+   assert.equal(await grid.locator('.emoji-item-v80').count(),0,'Recent entries do not cross accounts');
    assert.deepEqual(errors,[]);await page.close();
   }
   console.log('PASS emoji grid: 36–40px artwork, fixed responsive panel, inner-only scroll, existing category selection at 320/390/1440');

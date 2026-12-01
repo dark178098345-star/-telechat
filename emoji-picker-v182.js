@@ -45,9 +45,34 @@
   placeMarker();
   group=button.dataset.category;query='';search.value='';render();
  }
- const account=()=>{try{return String(me?.nick||'guest');}catch(_){return 'guest';}},key=()=> 'exstrachat.emoji-recent.v182.'+account();
- function recent(){try{const list=JSON.parse(localStorage.getItem(key())||'[]');return Array.isArray(list)?list.filter(t=>art.get(t)).slice(0,32):[];}catch(_){return [];}}
- function remember(token){try{localStorage.setItem(key(),JSON.stringify([token,...recent().filter(t=>t!==token)].slice(0,32)));}catch(_){}}
+ const account=()=>{try{return String(me?.nick||'guest');}catch(_){return 'guest';}};
+ const historyKey=()=> 'exstrachat.emoji-recent.v253.'+account();
+ const historyLimit=64, recentLimit=16;
+ function history(){
+  try{
+   const raw=localStorage.getItem(historyKey())??localStorage.getItem('exstrachat.emoji-recent.v182.'+account())??'[]';
+   if(raw.length>16000)return [];
+   const list=JSON.parse(raw),out=[],seen=new Set();
+   if(!Array.isArray(list))return out;
+   for(const value of list){
+    const item=art.get(typeof value==='string'?value:typeof value?.token==='string'?value.token:'');
+    if(!item||seen.has(item.token))continue;
+    const count=Number.isSafeInteger(value?.count)?Math.max(1,Math.min(value.count,9999)):1;
+    seen.add(item.token);out.push({token:item.token,count});
+    if(out.length>=historyLimit)break;
+   }
+   return out;
+  }catch(_){return [];}
+ }
+ // Recency determines the 16 candidates; sort that window by use count with MRU tie-breaking.
+ function recent(){return history().slice(0,recentLimit).sort((a,b)=>b.count-a.count).map(row=>row.token);}
+ function remember(token){
+  try{
+   const entries=history(),previous=entries.find(row=>row.token===token);
+   const next=[{token,count:Math.min((previous?.count||0)+1,9999)},...entries.filter(row=>row.token!==token)];
+   localStorage.setItem(historyKey(),JSON.stringify(next.slice(0,historyLimit)));
+  }catch(_){}
+ }
  function choose(item){const input=document.getElementById('msg-input');if(!input)return;if(window.exstraEmojiComposerV182)window.exstraEmojiComposerV182.insert(item);else{const start=Number.isFinite(input.selectionStart)?input.selectionStart:input.value.length,end=Number.isFinite(input.selectionEnd)?input.selectionEnd:start;input.setRangeText(item.token,start,end,'end');input.dispatchEvent(new Event('input',{bubbles:true}));}remember(item.token);window.sendTyping?.();
   if(document.body.classList.contains('telechat-phone-v159')){close();input.focus({preventScroll:true});}else input.focus({preventScroll:true});
  }
@@ -96,4 +121,5 @@
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&picker.classList.contains('open')){event.preventDefault();close();document.querySelector('.composer-tool[onclick*="toggleEmojiPicker"]')?.focus({preventScroll:true});}});
  window.buildEmojiPicker=mount;window.toggleEmojiPicker=toggle;window.exstraEmojiPickerV182=Object.freeze({mount,close,count:()=>art.all.length});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)observer?.disconnect();else if(picker.classList.contains('open'))render();});
+ window.addEventListener('telechat-account-ready-v175',()=>{if(group==='recent'&&picker.classList.contains('open'))render();});
 })();
