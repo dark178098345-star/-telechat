@@ -1,7 +1,37 @@
 /* One current catalog; chunked rendering and no image/network dependencies. */
 (()=>{'use strict';
  const art=window.telechatEmojiArtV127,picker=document.getElementById('emoji-picker');if(!art||!picker)return;picker.replaceChildren();
- const categories=[['all','Все','smile'],['faces','Эмоции','smile'],['love','Любовь','heart'],['characters','Образы','spark'],['hands','Жесты','hand'],['recent','Недавние','clock']];let group='all',query='',items=[],offset=0,grid,search,more,observer;
+ const categories=[['all','Все','grid'],['faces','Эмоции','smile'],['love','Любовь','heart'],['characters','Образы','spark'],['hands','Жесты','hand'],['recent','Недавние','clock']];
+ const categoryIcons={
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  smile:'<circle cx="12" cy="12" r="9"/><path d="M8 14c1 2.3 7 2.3 8 0M9 9h.01M15 9h.01"/>',
+  heart:'<path d="M20.8 5.8a4.5 4.5 0 0 0-6.4 0L12 8.2 9.6 5.8a4.5 4.5 0 0 0-6.4 6.4L12 21l8.8-8.8a4.5 4.5 0 0 0 0-6.4Z"/>',
+  spark:'<path d="M12 2c.9 5.6 3.4 8.1 9 9-5.6.9-8.1 3.4-9 9-.9-5.6-3.4-8.1-9-9 5.6-.9 8.1-3.4 9-9Zm7 15v4m-2-2h4"/>',
+  hand:'<path d="M7 12V6a1.5 1.5 0 0 1 3 0v4-6a1.5 1.5 0 0 1 3 0v6-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v5a7 7 0 0 1-7 8h-.5a6 6 0 0 1-4.8-2.4L3.5 14a1.7 1.7 0 0 1 2.5-2.2L7 13"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+ };
+ const categoryIcon=name=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+categoryIcons[name]+'</svg>';
+ let group='all',query='',items=[],offset=0,grid,search,more,observer,tabs,track,marker,activeTab;
+ const motion=()=>!matchMedia('(prefers-reduced-motion:reduce)').matches&&!['off','lite'].includes(document.body.dataset.uiMotionV184);
+ function placeMarker(){
+  if(!activeTab?.offsetWidth)return;
+  marker.style.setProperty('--emoji-tab-x',activeTab.offsetLeft+'px');
+  marker.style.setProperty('--emoji-tab-scale',String(activeTab.offsetWidth/48));
+  track.classList.add('has-marker-v251');
+ }
+ function selectTab(button,focus=false){
+  if(!button||activeTab===button)return;
+  if(activeTab){activeTab.tabIndex=-1;activeTab.setAttribute('aria-selected','false');}
+  activeTab=button;button.tabIndex=0;button.setAttribute('aria-selected','true');
+  grid.setAttribute('aria-labelledby',button.id);
+  if(focus)button.focus({preventScroll:true});
+  const left=button.offsetLeft, right=left+button.offsetWidth;
+  if(left<tabs.scrollLeft||right>tabs.scrollLeft+tabs.clientWidth){
+   tabs.scrollTo({left:left-(tabs.clientWidth-button.offsetWidth)/2,behavior:motion()?'smooth':'instant'});
+  }
+  placeMarker();
+  group=button.dataset.category;query='';search.value='';render();
+ }
  const account=()=>{try{return String(me?.nick||'guest');}catch(_){return 'guest';}},key=()=> 'exstrachat.emoji-recent.v182.'+account();
  function recent(){try{const list=JSON.parse(localStorage.getItem(key())||'[]');return Array.isArray(list)?list.filter(t=>art.get(t)).slice(0,32):[];}catch(_){return [];}}
  function remember(token){try{localStorage.setItem(key(),JSON.stringify([token,...recent().filter(t=>t!==token)].slice(0,32)));}catch(_){}}
@@ -14,15 +44,33 @@
   if(emptyKind&&grid.querySelector('.emoji-empty-v80')?.dataset.emptyKindV219===emptyKind)return;
   offset=0;grid.replaceChildren();more=document.createElement('button');more.type='button';more.className='emoji-more-v182';more.onclick=chunk;grid.append(more);
   if(emptyKind){const n=document.createElement('p');n.className='emoji-empty-v80';n.dataset.emptyKindV219=emptyKind;n.innerHTML=window.exstraEmptyV218?.art(emptyKind)||'';n.append(emptyKind==='emoji'?'Здесь появятся выбранные смайлики':'Ничего не найдено');grid.prepend(n);more.hidden=true;}else chunk();
-  grid.scrollTop=0;if(observer&&picker.classList.contains('open')&&!more.hidden)observer.observe(more);picker.querySelector('.emoji-studio-foot-v80 span').textContent=art.all.length+' эмоций и жестов';
+  grid.scrollTo({top:0,behavior:'instant'});if(observer&&picker.classList.contains('open')&&!more.hidden)observer.observe(more);picker.querySelector('.emoji-studio-foot-v80 span').textContent=art.all.length+' эмоций и жестов';
  }
- function mount(){if(grid)return;picker.classList.add('emoji-studio-v80','emoji-studio-v182');picker.innerHTML='<div class="emoji-studio-head-v80"><label class="emoji-search-wrap-v80"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg><input class="emoji-search-v80" type="search" placeholder="Найти эмоцию…" aria-label="Поиск эмоций"></label><button type="button" class="emoji-close-v80" aria-label="Закрыть смайлики">×</button></div><div class="emoji-category-tabs-v80" role="tablist" aria-label="Категории смайликов"></div><div class="emoji-grid-v80 tele-grid-v127"></div><div class="emoji-studio-foot-v80"><strong>ExstraChat · эмоции</strong><span></span></div>';
+ function mount(){if(grid)return;picker.classList.add('emoji-studio-v80','emoji-studio-v182');picker.innerHTML='<div class="emoji-studio-head-v80"><label class="emoji-search-wrap-v80"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg><input class="emoji-search-v80" type="search" placeholder="Найти эмоцию…" aria-label="Поиск эмоций"></label><button type="button" class="emoji-close-v80" aria-label="Закрыть смайлики">×</button></div><div class="emoji-category-tabs-v80"><div class="emoji-category-track-v251" role="tablist" aria-label="Категории смайликов"><span class="emoji-category-indicator-v251" aria-hidden="true"></span></div></div><div class="emoji-grid-v80 tele-grid-v127" id="emoji-items-v251" role="tabpanel" aria-labelledby="emoji-tab-v251-all"></div><div class="emoji-studio-foot-v80"><strong>ExstraChat · эмоции</strong><span></span></div>';
   search=picker.querySelector('input');grid=picker.querySelector('.emoji-grid-v80');if('IntersectionObserver'in window)observer=new IntersectionObserver(entries=>{if(picker.classList.contains('open')&&entries.some(e=>e.isIntersecting))chunk();},{root:grid,rootMargin:'50px'});
-  const tabs=picker.querySelector('[role=tablist]');for(const [id,label,symbol] of categories){const b=document.createElement('button');b.type='button';b.className='emoji-category-v80';b.dataset.category=id;b.title=label;b.setAttribute('role','tab');b.setAttribute('aria-label',label);b.setAttribute('aria-selected',String(id===group));b.textContent=label;b.onclick=()=>{group=id;query='';search.value='';for(const other of tabs.children)other.setAttribute('aria-selected',String(other===b));render();};tabs.append(b);}
+  tabs=picker.querySelector('.emoji-category-tabs-v80');track=tabs.firstElementChild;marker=track.firstElementChild;
+  const buttons=[];
+  for(const [id,label,symbol] of categories){
+   const b=document.createElement('button');b.type='button';b.id='emoji-tab-v251-'+id;b.className='emoji-category-v80';b.dataset.category=id;b.title=label;
+   b.setAttribute('role','tab');b.setAttribute('aria-controls',grid.id);b.setAttribute('aria-label',label);b.setAttribute('aria-selected',String(id===group));
+   b.tabIndex=id===group?0:-1;
+   b.innerHTML=categoryIcon(symbol)+'<span>'+label+'</span>';b.onclick=()=>selectTab(b);
+   track.append(b);buttons.push(b);if(id===group)activeTab=b;
+  }
+  track.addEventListener('keydown',event=>{
+   const index=buttons.indexOf(event.target);if(index<0)return;
+   const rtl=getComputedStyle(track).direction==='rtl',end=buttons.length-1;
+   const next=event.key==='Home'?0:event.key==='End'?end:event.key==='ArrowRight'||event.key==='ArrowLeft'?
+    (index+buttons.length+((event.key==='ArrowRight')!==rtl?1:-1))%buttons.length:-1;
+   if(next<0)return;event.preventDefault();selectTab(buttons[next],true);
+  });
+  if('ResizeObserver'in window)new ResizeObserver(placeMarker).observe(track);
+  else window.addEventListener('resize',placeMarker,{passive:true});
+  placeMarker();
   search.oninput=()=>{query=search.value;render();};picker.querySelector('.emoji-close-v80').onclick=close;render();
  }
  function close(){picker.classList.remove('open');observer?.disconnect();}
- function toggle(event){event?.stopPropagation();mount();if(picker.classList.contains('open'))close();else{if(document.body.classList.contains('telechat-phone-v159')&&document.activeElement?.id==='msg-input')document.activeElement.blur();picker.classList.add('open');render();}}
+ function toggle(event){event?.stopPropagation();mount();if(picker.classList.contains('open'))close();else{if(document.body.classList.contains('telechat-phone-v159')&&document.activeElement?.id==='msg-input')document.activeElement.blur();picker.classList.add('open');placeMarker();render();}}
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&picker.classList.contains('open')){event.preventDefault();close();document.querySelector('.composer-tool[onclick*="toggleEmojiPicker"]')?.focus({preventScroll:true});}});
  window.buildEmojiPicker=mount;window.toggleEmojiPicker=toggle;window.exstraEmojiPickerV182=Object.freeze({mount,close,count:()=>art.all.length});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)observer?.disconnect();else if(picker.classList.contains('open'))render();});

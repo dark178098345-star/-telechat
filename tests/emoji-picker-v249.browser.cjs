@@ -28,7 +28,7 @@ async function fixture(browser,width){
     const svg=item.locator('svg'),scale=()=>svg.evaluate(n=>new DOMMatrix(getComputedStyle(n).transform).a);
     await item.hover();
     await page.waitForFunction(()=>Math.abs(new DOMMatrix(getComputedStyle(document.querySelector('.emoji-item-v80 svg')).transform).a-1.4)<.005);
-    assert.equal(await item.evaluate(n=>getComputedStyle(n,'::before').opacity),'1');
+    await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.emoji-item-v80'),'::before').opacity)>.99);
     assert.equal(await item.evaluate(n=>n.clientHeight),56,'Hover does not move the grid');
     await page.mouse.down();
     await page.waitForFunction(()=>new DOMMatrix(getComputedStyle(document.querySelector('.emoji-item-v80 svg')).transform).a<.92);
@@ -43,6 +43,14 @@ async function fixture(browser,width){
    await page.waitForFunction(()=>document.querySelector('.emoji-grid-v80').scrollTop>0);
    assert.equal(await page.evaluate(()=>scrollY),0,'The page does not move');
    assert.deepEqual(await panel.boundingBox(),initial,'The panel height does not depend on scroll');
+   const marker=panel.locator('.emoji-category-indicator-v251'), tabs=panel.locator('.emoji-category-v80');
+   assert.equal(await tabs.locator('svg').count(),6);
+   const start=await marker.evaluate(n=>n.style.getPropertyValue('--emoji-tab-x'));
+   await page.locator('[data-category=all]').focus();await page.keyboard.press('ArrowRight');
+   assert.equal(await page.locator('[data-category=faces]').getAttribute('aria-selected'),'true');
+   assert.notEqual(await marker.evaluate(n=>n.style.getPropertyValue('--emoji-tab-x')),start);
+   assert.equal(await grid.getAttribute('aria-labelledby'),'emoji-tab-v251-faces');
+   await page.keyboard.press('End');assert.equal(await page.locator('[data-category=recent]').getAttribute('aria-selected'),'true');
    await page.locator('[data-category=hands]').click();
    assert.equal(await grid.locator('.emoji-item-v80').count(),14);
    assert.deepEqual(errors,[]);await page.close();
