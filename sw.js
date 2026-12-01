@@ -1,4 +1,4 @@
-const CACHE_NAME='telechat-shell-v249-emoji-grid';
+const CACHE_NAME='telechat-shell-v250-emoji-hover';
 const appBasePath=new URL('./',self.location.href).pathname;
 const APP_SHELL=[
   './acrylic-surfaces-v231.css?v=231',
@@ -55,7 +55,7 @@ const APP_SHELL=[
   './emoji-catalog-v182.js?v=182',
   './emoji-art-v182.js?v=213',
   './emoji-picker-v182.js?v=219',
-  './emoji-studio-v182.css?v=249',
+  './emoji-studio-v182.css?v=250',
   './photo-album-model-v183.js?v=183',
   './photo-album-v183.css?v=183',
   './photo-album-viewer-v183.js?v=184',

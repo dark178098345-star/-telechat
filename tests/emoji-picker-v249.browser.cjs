@@ -24,6 +24,19 @@ async function fixture(browser,width){
    assert(art.width>=36&&art.width<=40&&art.height===art.width);
    const initial=await panel.boundingBox();
    assert(initial.x>=0&&initial.x+initial.width<=width+1);
+   if(width===1440){
+    const svg=item.locator('svg'),scale=()=>svg.evaluate(n=>new DOMMatrix(getComputedStyle(n).transform).a);
+    await item.hover();
+    await page.waitForFunction(()=>Math.abs(new DOMMatrix(getComputedStyle(document.querySelector('.emoji-item-v80 svg')).transform).a-1.4)<.005);
+    assert.equal(await item.evaluate(n=>getComputedStyle(n,'::before').opacity),'1');
+    assert.equal(await item.evaluate(n=>n.clientHeight),56,'Hover does not move the grid');
+    await page.mouse.down();
+    await page.waitForFunction(()=>new DOMMatrix(getComputedStyle(document.querySelector('.emoji-item-v80 svg')).transform).a<.92);
+    await page.mouse.up();
+    await page.emulateMedia({reducedMotion:'reduce'});
+    assert.equal(await scale(),1);
+    await page.emulateMedia({reducedMotion:'no-preference'});
+   }
    await page.waitForFunction(()=>{const n=document.querySelector('.emoji-grid-v80');return n.scrollHeight>n.clientHeight;});
    assert.match(await grid.evaluate(n=>getComputedStyle(n).scrollBehavior),/smooth/);
    await grid.evaluate(n=>n.scrollTo({top:500,behavior:'instant'}));
