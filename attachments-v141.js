@@ -12,38 +12,63 @@
  const size=n=>n>=1048576?(n/1048576).toFixed(1)+' МБ':Math.max(1,Math.ceil(n/1024))+' КБ';
  renderMessageContent=function(text){const m=unpackMedia(text);if(m?.kind!=='file')return renderBefore(text);const d=descriptor(m.data);return '<button type="button" class="attachment-file-v141" data-file-v141="'+esc(d.id)+'" data-attachment-v179="'+esc(JSON.stringify(d))+'" aria-label="Сохранить файл '+esc(d.name)+'">'+icon('file')+'<span><strong>'+esc(d.name)+'</strong><small>'+size(d.size)+' · Скачать</small></span>'+icon('download')+'</button>'+(m.caption?'<div class="media-caption">'+(window.telechatEmojiV127?.decorate(esc(m.caption),false)||esc(m.caption))+'</div>':'');};
  async function api(action,data,signal){const owner=me?.nick;if(!owner)throw Error('Сначала войди в аккаунт');const pass=me.pass||($('l-login')?.value.trim().toLowerCase()===owner?$('l-pass')?.value:'');let q=sb.rpc('telechat_files_v141',{p_nick:owner,p_pass:pass||'',p_action:action,p_data:data});if(signal&&q.abortSignal)q=q.abortSignal(signal);const r=await q;if(r.error)throw r.error;if(me?.nick!==owner)throw Error('Аккаунт изменился');return r.data;}
- async function downloadFetch(ticket,signal,input,init){
-  const response=await fetch(input,{...init,signal,cache:'no-store'});if(!response.ok)return response;
+ async function waitBackground(job,signal,ms){
+  if(ms<=0||!job?.background||signal.aborted)return;
+  await new Promise(resolve=>{
+   const finish=()=>{clearTimeout(timer);signal.removeEventListener('abort',finish);job.wake=null;resolve();};
+   const timer=setTimeout(finish,ms);job.wake=finish;signal.addEventListener('abort',finish,{once:true});
+  });
+ }
+ async function downloadFetch(ticket,signal,input,init,job){
+  const response=await fetch(input,{...init,signal,cache:'no-store',...(job?.background?{priority:'low'}:{})});if(!response.ok)return response;
   const length=Number(response.headers.get('content-length')),encoding=response.headers.get('content-encoding');
   if((!encoding||encoding==='identity')&&length>ticket.size){await response.body?.cancel();throw Error('Размер загрузки превышает размер вложения');}
   if(response.body&&typeof TransformStream==='function'){
-   let total=0;const stream=new TransformStream({transform(chunk,controller){total+=chunk.byteLength;if(total>ticket.size)throw Error('Размер загрузки превышает размер вложения');controller.enqueue(chunk);}});
+   const started=performance.now();let total=0;const stream=new TransformStream({async transform(chunk,controller){
+    total+=chunk.byteLength;if(total>ticket.size)throw Error('Размер загрузки превышает размер вложения');
+    if(job?.background)await waitBackground(job,signal,total/150-(performance.now()-started)); // 150 bytes/ms
+    if(signal.aborted)throw new DOMException('Отменено','AbortError');
+    controller.enqueue(chunk);
+   }});
    return new Response(response.body.pipeThrough(stream),{status:response.status,statusText:response.statusText,headers:response.headers});
   }
   return response;
  }
- const storage=(ticket,signal,upload=false)=>window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{global:{headers:{'x-telechat-file-token':ticket.token},...(signal?{fetch:(input,init)=>upload?fetch(input,{...init,signal,cache:'no-store'}):downloadFetch(ticket,signal,input,init)}:{})},auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}}).storage.from('chat-files');
+ const storage=(ticket,signal,upload=false,job=null)=>window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{global:{headers:{'x-telechat-file-token':ticket.token},...(signal?{fetch:(input,init)=>upload?fetch(input,{...init,signal,cache:'no-store'}):downloadFetch(ticket,signal,input,init,job)}:{})},auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}}).storage.from('chat-files');
  function guarded(promise,signal){return new Promise((resolve,reject)=>{if(signal.aborted){reject(new DOMException('Отменено','AbortError'));return;}const abort=()=>reject(new DOMException('Отменено','AbortError'));signal.addEventListener('abort',abort,{once:true});Promise.resolve(promise).then(resolve,reject).finally(()=>signal.removeEventListener('abort',abort));});}
  function syncReadOwner(){const owner=me?.nick||'';if(owner!==readOwner){for(const job of readFlights.values())job.controller.abort();readFlights.clear();readCache.clear();cacheBytes=0;readOwner=owner;}return owner;}
  function rememberFile(id,value,owner){if(syncReadOwner()!==owner)return;const old=readCache.get(id);if(old){cacheBytes-=old.blob.size;readCache.delete(id);}while(readCache.size&&(cacheBytes+value.blob.size>cacheLimit||readCache.size>=24)){const [key,item]=readCache.entries().next().value;readCache.delete(key);cacheBytes-=item.blob.size;}if(value.blob.size<=cacheLimit){readCache.set(id,value);cacheBytes+=value.blob.size;}}
  function cachedFile(id){syncReadOwner();const item=readCache.get(id);if(item){readCache.delete(id);readCache.set(id,item);}return item||null;}
- async function loadFile(raw,{automatic=false}={}){const d=typeof raw==='string'?descriptor(raw):descriptor(JSON.stringify(raw)),owner=syncReadOwner();if(!d||!owner)throw Error('Не удалось прочитать вложение');const cached=cachedFile(d.id);if(cached)return cached;const existing=readFlights.get(d.id);if(existing&&!existing.controller.signal.aborted){if(!automatic)existing.automatic=false;return existing.promise;}
-  if(navigator.onLine===false)throw Error('Нет соединения с интернетом');const controller=new AbortController(),job={controller,automatic,promise:null,timedOut:false};
-  job.promise=(async()=>{const timer=setTimeout(()=>{job.timedOut=true;controller.abort();},30000);
+ function matchesFile(item,d){return item?.blob?.size===d.size&&item.mime===d.mime;}
+ async function diskFile(d){const owner=syncReadOwner();if(!d||!owner)return null;const value=await window.exstraMediaCacheV248?.get(owner,d);return syncReadOwner()===owner?value||null:null;}
+ async function loadFile(raw,{automatic=false,background=false}={}){const d=typeof raw==='string'?descriptor(raw):descriptor(JSON.stringify(raw)),owner=syncReadOwner();if(!d||!owner)throw Error('Не удалось прочитать вложение');const cached=cachedFile(d.id);if(matchesFile(cached,d))return cached;const existing=readFlights.get(d.id);if(existing&&!existing.controller.signal.aborted&&existing.d.size===d.size&&existing.d.mime===d.mime){
+  if(!automatic&&!background)existing.automatic=false;if(!background){existing.background=false;existing.wake?.();}return existing.promise;
+ }
+  const controller=new AbortController(),job={controller,d,automatic:automatic||background,background,promise:null,timedOut:false,wake:null};
+  job.promise=(async()=>{const timer=setTimeout(()=>{job.timedOut=true;controller.abort();},background?75000:30000);
    try{
+    const saved=await diskFile(d);
+    if(controller.signal.aborted||syncReadOwner()!==owner)throw new DOMException('Отменено','AbortError');
+    if(saved){rememberFile(d.id,saved,owner);return saved;}
+    if(navigator.onLine===false)throw Error('Нет соединения с интернетом');
+    if(job.background&&typeof TransformStream!=='function')throw Error('Фоновая загрузка не поддерживается');
     const ticket=await api('read',{id:d.id},controller.signal);
     if(!ticket||ticket.id!==d.id||!Number.isFinite(ticket.size)||ticket.size<1||ticket.size>max||ticket.size!==d.size)throw Error('Размер вложения изменился');
     if(job.automatic&&ticket.mime!==d.mime)throw Error('Тип вложения изменился');
     if(controller.signal.aborted)throw new DOMException('Отменено','AbortError');
-    const result=await storage(ticket,controller.signal).download(d.id+'/file');
+    const result=await storage(ticket,controller.signal,false,job).download(d.id+'/file');
     if(controller.signal.aborted||syncReadOwner()!==owner)throw new DOMException('Отменено','AbortError');if(result.error)throw result.error;
     if(!(result.data instanceof Blob)||result.data.size!==ticket.size)throw Error('Файл загрузился не полностью');
-    const value={blob:result.data,name:ticket.name,mime:ticket.mime,size:ticket.size};rememberFile(d.id,value,owner);return value;
+    const value={blob:result.data,name:ticket.name,mime:ticket.mime,size:ticket.size};rememberFile(d.id,value,owner);
+    const savedToDisk=window.exstraMediaCacheV248?.put(owner,d,value);
+    if(background)await savedToDisk;
+    return value;
    }catch(error){if(job.timedOut)throw Error('Загрузка заняла слишком много времени. Повтори попытку.');if(controller.signal.aborted)throw new DOMException('Отменено','AbortError');throw error;}
    finally{clearTimeout(timer);if(readFlights.get(d.id)===job)readFlights.delete(d.id);}
   })();readFlights.set(d.id,job);return job.promise;
  }
  function abortAutomaticReads(){for(const job of readFlights.values())if(job.automatic)job.controller.abort();}
+ function abortBackgroundReads(){for(const job of readFlights.values())if(job.background)job.controller.abort();}
  window.addEventListener('telechat-account-ready-v175',syncReadOwner);
  function errorToast(error){showToast(/PGRST202|function.*does not exist/i.test((error?.code||'')+' '+(error?.message||''))?'Хранилище файлов ещё не подключено':error?.message||'Не удалось загрузить файл');}
  function selected(file,{direct=false}={}){if(!file||uploading)return false;if(!conversationKey()||!canWriteCurrent()){showToast('Здесь нельзя отправлять файлы');return false;}if(file.size<=0||file.size>max){showToast('Выбери непустой файл до 20 МБ');return false;}
@@ -79,8 +104,9 @@
     allocation.attempted=true;
     const result=await guarded(storage(ticket,controller.signal,true).upload(ticket.id+'/file',file,{contentType:'application/octet-stream',upsert:false}),controller.signal);if(result.error)throw result.error;
     if(!current())throw new DOMException('Отменено','AbortError');
-    rememberFile(ticket.id,{blob:file,name:ticket.name,mime:ticket.mime,size:ticket.size},owner);
-    descriptors.push({id:ticket.id,name:ticket.name,size:ticket.size,mime:ticket.mime,...(isPhoto||album?{view:'image'}:{})});
+    const value={blob:file,name:ticket.name,mime:ticket.mime,size:ticket.size};
+    const description={id:ticket.id,name:ticket.name,size:ticket.size,mime:ticket.mime,...(isPhoto||album?{view:'image'}:{})};
+    rememberFile(ticket.id,value,owner);descriptors.push(description);
    }
    const data=album?JSON.stringify({v:1,items:descriptors}):JSON.stringify(descriptors[0]);
    if(album&&!window.exstraPhotoAlbumV183?.parse(data))throw Error('Не удалось собрать альбом');
@@ -88,7 +114,7 @@
    handedOff=true;clearTimeout(timeout);
    const input=$('msg-input'),nextDraft=input?.value||'',entities=window.exstraEmojiComposerV182?.capture(),edited=nextDraft!==captionAtSend;
    media._captionSnapshotV182=encodedCaption;if(edited&&input&&!media._dropDirectV203)input.value=captionAtSend;
-   try{await sendBefore.apply(this,args);}finally{if(edited&&input&&me?.nick===owner&&conversationKey()===key&&(input.value===''||input.value===captionAtSend)){input.value=nextDraft;input.dispatchEvent(new Event('input',{bubbles:true}));window.exstraEmojiComposerV182?.restore(entities);window.autoResize?.(input);}delete media._captionSnapshotV182;}
+   try{await sendBefore.apply(this,args);if(me?.nick===owner)for(const d of descriptors){const value=cachedFile(d.id);if(value)void window.exstraMediaCacheV248?.put(owner,d,value);}}finally{if(edited&&input&&me?.nick===owner&&conversationKey()===key&&(input.value===''||input.value===captionAtSend)){input.value=nextDraft;input.dispatchEvent(new Event('input',{bubbles:true}));window.exstraEmojiComposerV182?.restore(entities);window.autoResize?.(input);}delete media._captionSnapshotV182;}
   }catch(error){
    if(timedOut)showToast('Отправка заняла слишком много времени. Вложение осталось для повтора. Не закрывай приложение.');
    else if(navigator.onLine===false)showToast('Соединение прервалось. Вложение осталось для повтора. Не закрывай приложение.');
@@ -124,5 +150,6 @@
  menu.onclick=event=>{const action=event.target.closest('[data-attach]')?.dataset.attach;if(!action)return;close();if(action==='photo')$('chat-photo-input').click();else if(action==='poll')openPollModal();else{fileInput.accept=action==='video'?'video/*':'';fileInput.click();}};
  document.addEventListener('pointerdown',event=>{if(!menu.contains(event.target)&&!trigger.contains(event.target))close();});document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!menu.hidden){event.preventDefault();close(true);}});addEventListener('resize',()=>close());window.visualViewport?.addEventListener('resize',()=>close());
  const record=$('record-btn');record?.classList.add('voice-button-v141');if(record){if(!record.querySelector('svg'))record.innerHTML=icon('mic');tools.append(record);}
- window.telechatAttachmentsV141={saveMessage,downloadFile:download,canSave:message=>!!unpackMedia(message?.text),selectFile:selected,loadFile,cachedFile,abortAutomaticReads,descriptor,isPhoto:photo,isUploading:()=>uploading,cancelUpload:()=>uploadController?.abort()};
+ window.telechatAttachmentsV141={saveMessage,downloadFile:download,canSave:message=>!!unpackMedia(message?.text),selectFile:selected,loadFile,cachedFile,diskFile,abortAutomaticReads,abortBackgroundReads,
+  foregroundBusy:()=>uploading||[...readFlights.values()].some(job=>!job.background&&!job.controller.signal.aborted),descriptor,isPhoto:photo,isUploading:()=>uploading,cancelUpload:()=>uploadController?.abort()};
 })();

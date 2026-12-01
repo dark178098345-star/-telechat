@@ -91,6 +91,12 @@
     if(key.endsWith(ownAtEnd))return key.slice(0,-ownAtEnd.length);
     return '';
   }
+  window.exstraMediaChatsV248=()=>{
+    if(!me?.nick||sidebarSnapshotHydratedForV18!==me.nick||!sidebarCacheReadyV17)return [];
+    const rooms=new Set((roomRows||[]).map(room=>'room_'+room.id));
+    const keys=sidebarMessagesCacheV17.map(row=>row.chat_key).filter(key=>rooms.has(key)||privatePeerFromKeyV18(key));
+    return [...new Set([...keys,...rooms])];
+  };
 
   function compactSidebarMessageV18(message){
     let preview='';
@@ -246,6 +252,7 @@
     })].sort((a,b)=>Number(b.ts||0)-Number(a.ts||0)).slice(0,180);
     sidebarCacheUpdatedAtV17=Date.now();sidebarLocalPaintCreditsV25++;
     sidebarPendingPatchesV51.set(compact.chat_key,compact);
+    window.exstraMediaPreloadV248?.offer(message);
     queueSidebarSnapshotV18();return true;
   }
   window.telechatApplySidebarMessageV25=applySidebarMessageV25;
@@ -261,6 +268,7 @@
       const [,messages]=await Promise.all([loadMyRooms(),fetchSidebarMessagesV18()]);
       if(me?.nick!==owner)return;
       sidebarMessagesCacheV17=messages;sidebarCacheReadyV17=true;sidebarCacheUpdatedAtV17=Date.now();
+      window.exstraMediaPreloadV248?.schedule();
       await paintSidebarV17(sidebarMessagesCacheV17);saveSidebarSnapshotV18();
     }catch(error){if(me?.nick===owner)return renderContactsFallbackV17();}
   }

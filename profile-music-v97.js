@@ -4,6 +4,7 @@
   const PREFIX='__telechat_profile_v1__:';
   let saving=false, editing=false, playback=null;
   const players=new Map();
+  let nextPlayerId=0;
   const meNow=()=>{try{return typeof me!=='undefined'?me:null;}catch(_){return null;}};
   const text=(value,max)=>typeof value==='string'?value.trim().slice(0,max):'';
   function artwork(value){
@@ -139,6 +140,14 @@
     if(row.pointer===null&&performance.now()>=row.seekUntil)paintProgress(row,active?seconds(info.time):0,duration);
     row.active=active;
   }
+  function setExpanded(row,expanded,restoreFocus=false){
+    row.node.toggleAttribute('data-expanded',expanded);
+    if(restoreFocus||!expanded&&row.controls.contains(document.activeElement))row.disc.focus({preventScroll:true});
+    row.controls.inert=!expanded;
+    row.controls.setAttribute('aria-hidden',String(!expanded));
+    row.disc.setAttribute('aria-expanded',String(expanded));
+    row.disc.setAttribute('aria-label',expanded?'Свернуть плеер профиля':'Развернуть плеер профиля: '+row.music.title);
+  }
   function renderAfter(anchor,user,options={}) {
     if(!anchor)return;
     let node=anchor.nextElementSibling?.classList.contains('profile-music-v97')?anchor.nextElementSibling:null;
@@ -149,12 +158,14 @@
     if(node?.dataset.key===key&&players.has(node)){sync(players.get(node),playback);return;}
     if(!node){node=document.createElement('div');node.className='profile-music-v97';anchor.after(node);}
     node.dataset.key=key;node.dataset.nick=user.nick;node.dataset.url=music.url;
-    node.removeAttribute('data-playing');node.removeAttribute('data-art-ready');node.toggleAttribute('data-editing',editable);
+    node.removeAttribute('data-playing');node.removeAttribute('data-art-ready');node.removeAttribute('data-expanded');node.toggleAttribute('data-editing',editable);
     node.setAttribute('role','group');node.setAttribute('aria-label','Музыка профиля');
-    node.innerHTML='<div class="profile-music-ambient-v246" aria-hidden="true"><img alt="" decoding="async" referrerpolicy="no-referrer" hidden></div>'+
-      '<div class="profile-music-art-v246" aria-hidden="true">'+coverIcon+'<img alt="" width="32" height="32" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>'+
-      '<div class="profile-music-copy-v97"><strong></strong></div><button type="button" class="profile-music-play-v97"></button>'+
-      '<input class="profile-music-seek-v246" type="range" min="0" max="0" step="0.1" value="0" aria-label="Позиция в треке профиля" disabled>';
+    node.innerHTML='<button type="button" class="profile-music-disc-v247" data-profile-music-motion><span class="profile-music-art-v246" aria-hidden="true">'+
+      coverIcon+'<img alt="" width="28" height="28" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span></button>'+
+      '<div class="profile-music-ambient-v246" data-profile-music-motion aria-hidden="true"><img alt="" decoding="async" referrerpolicy="no-referrer" hidden></div>'+
+      '<div class="profile-music-controls-v247" data-profile-music-motion inert aria-hidden="true"><div class="profile-music-copy-v97"><strong></strong></div>'+
+      '<button type="button" class="profile-music-play-v97"></button>'+
+      '<input class="profile-music-seek-v246" type="range" min="0" max="0" step="0.1" value="0" aria-label="Позиция в треке профиля" disabled></div>';
     const cloud=!!window.telechatSoundCloudV98?.isLink(music.url);
     const copy=node.querySelector('.profile-music-copy-v97'), title=copy.querySelector('strong');
     title.textContent=music.title;title.title=music.title;
@@ -163,9 +174,16 @@
       artist.href=music.url;artist.target='_blank';artist.rel='noopener noreferrer';artist.title='Открыть на SoundCloud';
     }
     const button=node.querySelector('.profile-music-play-v97'),seek=node.querySelector('input');
-    const row={node,anchor,editable,nick:user.nick,music,cloud,button,seek,artist,active:false,pointer:null,seekUntil:0,
+    const disc=node.querySelector('.profile-music-disc-v247'),controls=node.querySelector('.profile-music-controls-v247');
+    controls.id='profile-music-controls-v247-'+(++nextPlayerId);disc.setAttribute('aria-controls',controls.id);
+    const row={node,anchor,editable,nick:user.nick,music,cloud,button,seek,disc,controls,artist,active:false,pointer:null,seekUntil:0,
       cover:node.querySelector('.profile-music-art-v246 img'),ambient:node.querySelector('.profile-music-ambient-v246 img'),art:''};
     players.set(node,row);
+    setExpanded(row,false);
+    disc.addEventListener('click',()=>setExpanded(row,!node.hasAttribute('data-expanded')));
+    // Handle Escape on the controls themselves so rebuilding a profile never accumulates listeners.
+    const escape=event=>{if(event.key==='Escape'&&node.hasAttribute('data-expanded')){event.preventDefault();event.stopPropagation();setExpanded(row,false,true);}};
+    disc.addEventListener('keydown',escape);controls.addEventListener('keydown',escape);
     labelArtist(row);paintArtwork(row,music.cover_url||'');sync(row,playback);
     button.addEventListener('click',async()=>{
       const core=window.telechatMusicV96;if(!core||!meNow())return;

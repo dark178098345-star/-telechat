@@ -4,4 +4,12 @@ const wifi=m.network(p,{type:'wifi'});assert(m.allows(p,wifi,'image',100));asser
 assert.equal(m.network(p,{type:'ethernet'}).profile,'wifi');assert.equal(m.network(p,{type:'cellular'}).known,true);assert(!m.allows(p,m.network(p,{type:'wifi',saveData:true}),'image',100));assert(!m.allows(p,m.network(p,{type:'wifi'},false),'image',100));
 const manual=m.clean({mode:'wifi',respectSaver:false,wifi:{video:true,file:true,maxMB:20}});assert(m.allows(manual,m.network(manual,{saveData:true}),'video',20*1048576));assert(!m.allows(manual,m.network(manual,{}),'file',21*1048576));
 assert.deepEqual(m.clean({mode:'4g',wifi:{image:'false',maxMB:999}}),p);assert.equal(m.kind({mime:'video/webm'}),'video');assert.equal(m.kind({mime:'image/png',view:'image'}),'image');assert.equal(m.kind({mime:'image/svg+xml',view:'image'}),'file');assert.equal(m.kind({mime:'image/png'}),'file');
+assert(m.backgroundAllowed(p,wifi,{type:'wifi'},true));
+assert(!m.backgroundAllowed(p,unknown,{effectiveType:'4g'},true));
+assert(m.backgroundAllowed(p,unknown,{effectiveType:'4g'},false));
+assert(!m.backgroundAllowed(p,m.network(p,{type:'cellular'}),{type:'cellular'},false));
+assert(!m.backgroundAllowed(p,wifi,{effectiveType:'3g'},false));
+assert(!m.backgroundAllowed(p,m.network(p,{type:'wifi',saveData:true}),{saveData:true},false));
+assert(!m.backgroundAllowed(m.clean({background:'off'}),wifi,{},false));
+const any=m.clean({background:'any'});assert(m.backgroundAllowed(any,m.network(any,{type:'cellular'}),{},true));
 console.log('PASS v179 media policy: conservative unknown network, separate Wi-Fi/cellular, size bounds, Save-Data, manual mode, malformed preferences and safe image types');

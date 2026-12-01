@@ -152,12 +152,16 @@ async function run() {
       await p.waitForSelector('#view-profile-nick .nickname-badge-v197 img');
       assert.equal(await p.locator('#view-profile-nick .nickname-badge-v197').count(),1,'Another user sees the public custom badge without replacing role verification');
       const profilePlayer=p.locator('#user-profile-modal .profile-music-v97');
+      const profileDisc=profilePlayer.locator('.profile-music-disc-v247');
       const profilePlay=profilePlayer.locator('.profile-music-play-v97'), profileSeek=profilePlayer.locator('input');
       await profilePlayer.scrollIntoViewIfNeeded();
       await p.waitForSelector('#user-profile-modal .profile-music-v97[data-art-ready]');
       assert.equal(await profilePlayer.locator('.profile-music-artist-v246').textContent(),'Fixture artist');
       assert.equal(await profilePlayer.locator('.profile-music-remove-v97').count(),0);
-      assert.match(await profilePlayer.evaluate(n=>getComputedStyle(n).backdropFilter),/blur\(7px\)/);
+      assert(await profilePlay.isHidden(),'The closed player only shows the artwork');
+      await profileDisc.click();
+      await profilePlay.waitFor({state:'visible'});
+      assert.match(await profilePlayer.locator('.profile-music-ambient-v246').evaluate(n=>getComputedStyle(n).backdropFilter),/blur\(7px\)/);
       assert.equal(await profilePlay.evaluate(n=>getComputedStyle(n).borderRadius),'50%');
       const darkPlayPaint=await profilePlay.evaluate(n=>getComputedStyle(n).background);
       await p.evaluate(()=>{
@@ -170,7 +174,7 @@ async function run() {
       assert.equal(await p.locator('#user-profile-modal .user-profile-card.profile-photo-background-v84').count(),1);
       assert(await profilePlayer.evaluate(n=>n.scrollWidth<=n.clientWidth+1),'Profile music fits its custom card');
       const profilePlayerRect=await profilePlayer.boundingBox();
-      assert(profilePlayerRect.width<=230&&profilePlayerRect.height<=74,'Profile music stays a compact chip');
+      assert(profilePlayerRect.width<=148&&profilePlayerRect.height<=44,'The capsule takes about half the space');
       await p.evaluate(()=>exstraThemesV175.setTheme('dark'));
       assert(await profileSeek.isDisabled(),'No autoplay or seek before opening the media');
       await profilePlay.click();
@@ -186,7 +190,7 @@ async function run() {
       await p.evaluate(()=>exstraProfileLayoutV196.set('panel'));
       const sideBanner=await p.locator('#view-profile-cover').boundingBox(), profileBody=await p.locator('.user-profile-body').boundingBox();
       assert(sideBanner.x<profileBody.x&&sideBanner.width<profileBody.width,'Production card uses a side banner');
-      assert.equal(await profilePlayer.evaluate(n=>getComputedStyle(n).display),'grid');
+      assert(await profilePlayer.isVisible());
       assert(await p.locator('.user-profile-card').evaluate(n=>n.scrollWidth<=n.clientWidth+1),'Production panel has no horizontal overflow');
       await p.screenshot({path:path.join(root,'outputs/profile-panel-v196-production-'+width+'.png')});
       await p.evaluate(()=>exstraProfileLayoutV196.set('classic'));

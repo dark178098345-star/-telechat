@@ -6,7 +6,7 @@ html body #user-profile-modal{padding:20px;background:#080b12b8;backdrop-filter:
 html body #user-profile-modal .user-profile-card{position:relative;width:min(440px,100%);max-width:440px;max-height:calc(100dvh - 40px);padding:0!important;margin:auto;border:1px solid var(--pc-line);border-radius:18px;overflow:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;background:var(--pc-bg)!important;color:var(--pc-text);box-shadow:0 16px 48px #0005;animation:none!important;transform:none;isolation:isolate}
 html body #user-profile-modal .user-profile-card::before,html body #user-profile-modal .user-profile-card::after{display:none!important}
 html body #user-profile-modal .user-profile-card *{animation:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-shadow:none!important;box-shadow:none!important}
-html body #user-profile-modal .user-profile-card,html body #user-profile-modal .user-profile-card *,html body #user-profile-modal .user-profile-card *::before,html body #user-profile-modal .user-profile-card *::after{transition:none!important;animation:none!important}
+html body #user-profile-modal .user-profile-card,html body #user-profile-modal .user-profile-card *:not([data-profile-music-motion]),html body #user-profile-modal .user-profile-card *::before,html body #user-profile-modal .user-profile-card *::after{transition:none!important;animation:none!important}
 html body #user-profile-modal .user-profile-card,html body #profile-quick-v91,html body #phone-you-v159 .phone-self-card-v159{font-family:system-ui,-apple-system,'Segoe UI',sans-serif!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html body #user-profile-modal .user-profile-card *,html body #profile-quick-v91 *,html body #phone-you-v159 .phone-self-card-v159 *{font-family:inherit!important}
 html body #user-profile-modal .user-profile-name,html body #profile-quick-v91 .pq-name,html body #phone-you-v159 .phone-self-name-v159{font-weight:650!important}
@@ -44,8 +44,9 @@ html body #user-profile-modal .follow-count.loading{color:var(--pc-muted)!import
 html body #user-profile-modal .follow-label{font-size:10px;line-height:1.4;font-weight:400;text-transform:none;letter-spacing:0;color:var(--pc-muted);margin-top:3px}
 html body #user-profile-modal #follow-btn{min-height:36px;padding:8px 12px;border:1px solid var(--pc-line)!important;border-radius:8px;background:var(--pc-block)!important;color:var(--pc-text)!important;font-size:11px;font-weight:550}
 html body #user-profile-modal .user-profile-status{grid-area:6/1/7/-1;margin:18px 0 0;padding:0;border:0;background:none!important;border-radius:0;font-size:13px;font-weight:450;color:var(--pc-text);line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
-html body #user-profile-modal .profile-music-v97{grid-area:7/1/8/-1;margin:12px 0 0}
-html body #user-profile-modal .user-profile-card .profile-music-v97{
+html body #user-profile-modal .profile-music-v97{grid-area:7/1/8/-1;margin:9px 0 0}
+html body #user-profile-modal .user-profile-card .profile-music-v97[data-expanded] .profile-music-ambient-v246,
+html body #profile-quick-v91 .profile-music-v97[data-expanded] .profile-music-ambient-v246{
   -webkit-backdrop-filter:blur(7px)!important;backdrop-filter:blur(7px)!important
 }
 html body #user-profile-modal .user-profile-section{grid-area:8/1/9/-1;margin:20px 0 0;padding:18px 0 0;border:0;border-top:1px solid var(--pc-line);border-radius:0;background:none!important}
