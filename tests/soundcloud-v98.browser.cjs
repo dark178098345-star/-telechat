@@ -79,8 +79,9 @@ const mock=`(() => {
    const anchor=document.createElement('p');anchor.id='profile-test-anchor';document.body.append(anchor);
    telechatProfileMusicV97.renderAfter(anchor,me);
   });
-  assert.equal(await page.locator('.profile-music-v97 img[alt=SoundCloud]').count(),1);
+  assert.equal(await page.locator('.profile-music-v97 a.profile-music-artist-v246').getAttribute('href'),link);
   await page.locator('.music-close-v96').click();assert.equal(await page.evaluate(()=>widgets.at(-1).paused),false);
+  await page.locator('#music-dock-v230 [data-dock-music=compact]').click();
   await page.locator('#music-dock-v230 [data-dock-music=toggle]').click();await page.waitForFunction(()=>widgets.at(-1).paused);
   await page.locator('#music-dock-v230 [data-dock-music=toggle]').click();await page.waitForFunction(()=>!widgets.at(-1).paused);
   await page.evaluate(()=>document.body.classList.add('voice-call-full-v32'));await page.waitForFunction(()=>widgets.at(-1).paused);

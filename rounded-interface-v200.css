@@ -38,7 +38,7 @@ html body #profile-quick-v91{border-radius:var(--ex-radius-panel)!important}
 html body :is(.ctx-menu,.contact-menu,.attachment-menu,.search-results){border-radius:var(--ex-radius-card)!important}
 html body :is(.modal-btn,.comfort-secondary-v167,.focus-options-v167 button),
 html body #settings-panel :is(select,.settings-profile-qr-v165),
-html body #user-profile-modal :is(.user-profile-close,#follow-btn,.profile-music-play-v97),
+html body #user-profile-modal :is(.user-profile-close,#follow-btn),
 html body #profile-quick-v91 :is(.pq-close,.pq-switch),
 html body .ex-wallet-dialog-v197 button:not(.ex-wallet-tabs-v197 button):not(header>button),
 html body .ex-wallet-label-v197 input:not([type=range]):not([type=checkbox]),

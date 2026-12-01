@@ -522,7 +522,8 @@
       const url = normalizeLink(track.url);
       if(current?.kind==='link'&&current.url===url&&current.owner===owner())return play(current,true,!!playError);
       if(owner()!==user)return;queue=[];
-      return play({id:'profile:'+nick+':'+url,owner:owner(),kind:'link',url,title:track.title||'Музыка профиля',duration:track.duration||0});
+      return play({id:'profile:'+nick+':'+url,owner:user,kind:'link',url,title:track.title||'Музыка профиля',duration:track.duration||0,
+        artist:track.artist||'',cover_url:track.cover_url||''});
     }
   };
   for (const name of ['play','pause','timeupdate','loadedmetadata','durationchange']) audio.addEventListener(name,updatePlayers);

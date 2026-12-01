@@ -44,11 +44,10 @@ html body #user-profile-modal .follow-count.loading{color:var(--pc-muted)!import
 html body #user-profile-modal .follow-label{font-size:10px;line-height:1.4;font-weight:400;text-transform:none;letter-spacing:0;color:var(--pc-muted);margin-top:3px}
 html body #user-profile-modal #follow-btn{min-height:36px;padding:8px 12px;border:1px solid var(--pc-line)!important;border-radius:8px;background:var(--pc-block)!important;color:var(--pc-text)!important;font-size:11px;font-weight:550}
 html body #user-profile-modal .user-profile-status{grid-area:6/1/7/-1;margin:18px 0 0;padding:0;border:0;background:none!important;border-radius:0;font-size:13px;font-weight:450;color:var(--pc-text);line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
-html body #user-profile-modal .profile-music-v97{grid-area:7/1/8/-1;margin:18px 0 0;padding:12px;display:flex;gap:12px;border:1px solid var(--pc-line);border-radius:10px;background:var(--pc-block);width:100%;color:var(--pc-text)}
-html body #user-profile-modal .profile-music-play-v97{width:36px;height:36px;flex:0 0 36px;border:1px solid var(--pc-line);border-radius:9px;background:none;color:var(--pc-text)}
-html body #user-profile-modal .profile-music-copy-v97{flex:1;min-width:0}.profile-music-copy-v97 strong{overflow:hidden;text-overflow:ellipsis}
-html body #user-profile-modal .profile-music-copy-v97 small{font-size:8px;letter-spacing:.08em;color:var(--pc-muted)}
-html body #user-profile-modal .profile-music-copy-v97 strong{font-size:13px;font-weight:550;color:var(--pc-text);margin-top:4px}
+html body #user-profile-modal .profile-music-v97{grid-area:7/1/8/-1;margin:12px 0 0}
+html body #user-profile-modal .user-profile-card .profile-music-v97{
+  -webkit-backdrop-filter:blur(7px)!important;backdrop-filter:blur(7px)!important
+}
 html body #user-profile-modal .user-profile-section{grid-area:8/1/9/-1;margin:20px 0 0;padding:18px 0 0;border:0;border-top:1px solid var(--pc-line);border-radius:0;background:none!important}
 html body #user-profile-modal .user-profile-section-label{font-size:9px;letter-spacing:.08em;font-weight:500;color:var(--pc-muted);margin-bottom:10px}
 html body #user-profile-modal .user-profile-bio{font-size:13px;line-height:1.75;color:var(--pc-text);white-space:pre-wrap;overflow-wrap:anywhere}
@@ -72,6 +71,7 @@ html body #profile-quick-v91 .pq-top{margin-top:-26px;margin-bottom:14px}html bo
 html body #profile-quick-v91 .pq-name{font-size:20px;font-weight:650}html body #profile-quick-v91 .pq-status{padding:0;margin:16px 0;border:0;border-radius:0;background:none;color:var(--pc-text)}
 html body #profile-quick-v91 .pq-actions{margin-top:18px;padding:0;border-radius:0;background:none;border-top:1px solid var(--pc-line)}html body #profile-quick-v91 .pq-actions button{border-radius:0;border-bottom:1px solid var(--pc-line);padding:12px 0;min-height:45px}html body #profile-quick-v91 .pq-switch{border-radius:8px;background:var(--pc-block);margin-top:16px}
 html body #profile-quick-v91 svg{color:var(--pc-muted)}html body #profile-quick-v91 .activity-badge-v124{background:none;border:1px solid var(--pc-line);border-radius:6px;color:var(--pc-muted)}
+html body #profile-quick-v91 .profile-music-play-v97 svg{color:inherit}
 html body #phone-you-v159 .phone-self-card-v159{border-radius:14px;border:1px solid var(--pc-line);background:var(--pc-bg);box-shadow:none}
 html body #phone-you-v159 .phone-self-cover-v159{height:134px;border-radius:0;box-shadow:none}html body #phone-you-v159 .phone-self-body-v159{background:var(--pc-bg);padding:0 20px 20px}
 html body #phone-you-v159 .phone-self-avatar-v159{width:76px!important;height:76px!important;border-radius:20px!important;border:4px solid var(--pc-bg)!important;box-shadow:none!important}

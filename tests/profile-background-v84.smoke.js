@@ -27,9 +27,9 @@ assert.match(js,/element\.id==='view-profile-cover'/);
 assert.match(js,/window\.buildProfPanel/);
 assert.match(js,/window\.openUserProfile=async/);
 assert.match(js,/const user=isOwn\?currentUser:cached/);
-assert.match(html,/profile-card-v143\.css\?v=245/);
-assert.match(worker,/telechat-shell-v245-profile-music/);
-assert.match(worker,/profile-card-v143\.css\?v=245/);
+assert.match(html,/profile-card-v143\.css\?v=246/);
+assert.match(worker,/telechat-shell-v246-profile-track/);
+assert.match(worker,/profile-card-v143\.css\?v=246/);
 assert.match(worker,/profile-background-v84\.css\?v=167/);
 assert.match(worker,/profile-background-v84\.js\?v=93/);
 

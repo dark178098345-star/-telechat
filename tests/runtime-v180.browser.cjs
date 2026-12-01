@@ -11,6 +11,7 @@ function fixtureClient() {
     { nick: 'alice', name: 'Alice', pass: 'fixture-only', av: 0, status: '', bio: 'Fixture profile', banner: 'preset:cosmos', role: 'user', session_version: 0, last_seen: Date.now() - 120000 },
     { nick: 'bob', name: 'Bob', av: 1, status: '', bio: 'Fixture peer', banner: 'preset:cosmos', role: 'admin', last_seen: Date.now() - 120000 }
   ];
+  window.fixtureProfileStatus = (nick, status) => { const user = users.find(user => user.nick === nick); if (user) user.status = status; };
   const messages = Array.from({ length: 100 }, (_, i) => ({ id: i + 1, chat_key: 'alice_bob', from_nick: i % 2 ? 'alice' : 'bob', text: 'Fixture message ' + i, ts: Date.now() - 200000 + i * 1000, deleted: false, read_by: [] }));
   const music=[{id:'00000000-0000-4000-8000-000000000001',url:'https://audio.test/runtime.wav',title:'Runtime music',artist:'Fixture',author_nick:'alice',duration:20,source:'upload',created_at:new Date().toISOString()}];
   const match = (row, filters) => filters.every(([op, field, value]) => op === 'eq' ? row[field] === value : op === 'neq' ? row[field] !== value : op === 'in' ? value.includes(row[field]) : op === 'lt' ? row[field] < value : op === 'gte' ? row[field] >= value : true);
@@ -77,6 +78,9 @@ async function run() {
       const p = await context.newPage(); const errors = [];
       p.on('pageerror', error => errors.push(error.message));
       await p.goto('https://app.test/?v=180');
+      await p.evaluate(()=>fixtureProfileStatus('bob','__telechat_profile_v1__:'+JSON.stringify({
+        status:'На своей волне',music:{url:'https://audio.test/runtime.wav',title:'Трек в профиле',artist:'Fixture artist',cover_url:'https://app.test/branding/logo-v178-128.webp',duration:20}
+      })));
       await p.locator('#l-login').fill('alice'); await p.locator('#l-pass').fill('fixture-only');
       await p.evaluate(() => doLogin());
       await p.waitForFunction(() => document.getElementById('chat-screen').classList.contains('active'));
@@ -147,10 +151,42 @@ async function run() {
       assert.equal(await p.locator('#view-profile-name').textContent(), 'Bob');
       await p.waitForSelector('#view-profile-nick .nickname-badge-v197 img');
       assert.equal(await p.locator('#view-profile-nick .nickname-badge-v197').count(),1,'Another user sees the public custom badge without replacing role verification');
+      const profilePlayer=p.locator('#user-profile-modal .profile-music-v97');
+      const profilePlay=profilePlayer.locator('.profile-music-play-v97'), profileSeek=profilePlayer.locator('input');
+      await profilePlayer.scrollIntoViewIfNeeded();
+      await p.waitForSelector('#user-profile-modal .profile-music-v97[data-art-ready]');
+      assert.equal(await profilePlayer.locator('.profile-music-artist-v246').textContent(),'Fixture artist');
+      assert.equal(await profilePlayer.locator('.profile-music-remove-v97').count(),0);
+      assert.match(await profilePlayer.evaluate(n=>getComputedStyle(n).backdropFilter),/blur\(7px\)/);
+      assert.equal(await profilePlay.evaluate(n=>getComputedStyle(n).borderRadius),'50%');
+      const darkPlayPaint=await profilePlay.evaluate(n=>getComputedStyle(n).background);
+      await p.evaluate(()=>{
+        const canvas=document.createElement('canvas');canvas.width=canvas.height=20;
+        const ctx=canvas.getContext('2d');ctx.fillStyle='#ea93be';ctx.fillRect(0,0,20,20);
+        applyProfileBanner(document.getElementById('view-profile-cover'),telechatProfileAppearanceV84.encode('preset:cosmos',canvas.toDataURL()));
+        exstraThemesV175.setTheme('light');
+      });
+      assert.notEqual(await profilePlay.evaluate(n=>getComputedStyle(n).background),darkPlayPaint,'Play color follows the chosen theme');
+      assert.equal(await p.locator('#user-profile-modal .user-profile-card.profile-photo-background-v84').count(),1);
+      assert(await profilePlayer.evaluate(n=>n.scrollWidth<=n.clientWidth+1),'Profile music fits its custom card');
+      const profilePlayerRect=await profilePlayer.boundingBox();
+      assert(profilePlayerRect.width<=230&&profilePlayerRect.height<=74,'Profile music stays a compact chip');
+      await p.evaluate(()=>exstraThemesV175.setTheme('dark'));
+      assert(await profileSeek.isDisabled(),'No autoplay or seek before opening the media');
+      await profilePlay.click();
+      await p.waitForFunction(()=>telechatMusicV96.getState().time>0);
+      const seekRect=await profileSeek.boundingBox();
+      await profileSeek.click({position:{x:Math.round(seekRect.width*.6),y:Math.floor(seekRect.height/2)}});
+      await p.waitForFunction(()=>telechatMusicV96.getState().time>11&&telechatMusicV96.getState().time<14);
+      assert.equal(await profilePlay.getAttribute('data-state'),'pause');
+      if(process.env.EXSTRA_PROFILE_MUSIC_CAPTURE==='1')await p.screenshot({path:path.join(root,'outputs/profile-track-v246-'+width+'.png'),animations:'disabled'});
+      await profilePlay.click();assert(await p.evaluate(()=>telechatMusicV96.getState().paused));
+      await p.evaluate(()=>telechatMusicV96.stop());
       assert.equal(await p.locator('body').getAttribute('data-profile-layout-v196'),null,'Classic remains the production default');
       await p.evaluate(()=>exstraProfileLayoutV196.set('panel'));
       const sideBanner=await p.locator('#view-profile-cover').boundingBox(), profileBody=await p.locator('.user-profile-body').boundingBox();
       assert(sideBanner.x<profileBody.x&&sideBanner.width<profileBody.width,'Production card uses a side banner');
+      assert.equal(await profilePlayer.evaluate(n=>getComputedStyle(n).display),'grid');
       assert(await p.locator('.user-profile-card').evaluate(n=>n.scrollWidth<=n.clientWidth+1),'Production panel has no horizontal overflow');
       await p.screenshot({path:path.join(root,'outputs/profile-panel-v196-production-'+width+'.png')});
       await p.evaluate(()=>exstraProfileLayoutV196.set('classic'));
