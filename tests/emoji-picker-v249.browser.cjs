@@ -81,6 +81,12 @@ async function fixture(browser,width){
    assert.equal(firstSaved.count,2,'Legacy recent entries migrate and increase frequency');
    await page.evaluate(()=>{me={nick:'bob'};dispatchEvent(new Event('telechat-account-ready-v175'));});
    assert.equal(await grid.locator('.emoji-item-v80').count(),0,'Recent entries do not cross accounts');
+   await panel.getByRole('button',{name:'Стикеры',exact:true}).click();
+   assert.equal(await panel.locator('.emoji-stickers-empty-v254 strong').textContent(),'Скоро');
+   assert(await grid.isHidden());assert(await field.isHidden());assert(await panel.locator('.emoji-stickers-v254').isVisible());
+   assert.deepEqual(await panel.boundingBox(),initial,'The sticker view keeps the panel size');
+   await panel.getByRole('button',{name:'Эмодзи',exact:true}).click();
+   assert(await grid.isVisible());assert(await field.isVisible());assert(await panel.locator('.emoji-stickers-v254').isHidden());
    assert.deepEqual(errors,[]);await page.close();
   }
   console.log('PASS emoji grid: 36–40px artwork, fixed responsive panel, inner-only scroll, existing category selection at 320/390/1440');
