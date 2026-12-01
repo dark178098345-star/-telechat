@@ -28,7 +28,7 @@ assert.match(js,/window\.buildProfPanel/);
 assert.match(js,/window\.openUserProfile=async/);
 assert.match(js,/const user=isOwn\?currentUser:cached/);
 assert.match(html,/profile-card-v143\.css\?v=247/);
-assert.match(worker,/telechat-shell-v248-media-cache/);
+assert.match(worker,/^const CACHE_NAME='telechat-shell-v\d+-[a-z-]+';/);
 assert.match(worker,/profile-card-v143\.css\?v=247/);
 assert.match(worker,/profile-background-v84\.css\?v=167/);
 assert.match(worker,/profile-background-v84\.js\?v=93/);

@@ -1,0 +1,39 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const read=name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8');
+async function fixture(browser,width){
+ const page=await browser.newPage({viewport:{width,height:800},hasTouch:width<600,isMobile:width<600});
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.route('https://emoji.test/**',route=>route.fulfill({contentType:'text/html',body:
+  '<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{--bg:#151522;--bg2:#1c1a2b;--bg3:#26243c;--text:#eee;--text2:#bab6cd;--text3:#9894ae;--border:#4b4565;--accent:#9372ec;--accent3:#c8b4fb;margin:0;min-height:130vh}.emoji-picker{position:fixed}.emoji-picker:not(.open){visibility:hidden}</style>'+
+  '<textarea id="msg-input"></textarea><button class="composer-tool" onclick="toggleEmojiPicker(event)">Эмодзи</button><div id="emoji-picker" class="emoji-picker"></div>'}));
+ await page.goto('https://emoji.test/');
+ await page.evaluate(phone=>{document.body.classList.toggle('telechat-phone-v159',phone);window.me={nick:'alice'};},width<600);
+ await page.addStyleTag({content:read('emoji-studio-v182.css')});
+ for(const script of ['emoji-catalog-v182.js','emoji-art-v182.js','emoji-picker-v182.js'])await page.addScriptTag({content:read(script)});
+ return{page,errors};
+}
+(async()=>{
+ const browser=await chromium.launch({channel:'msedge'});
+ try{
+  for(const width of [320,390,1440]){
+   const {page,errors}=await fixture(browser,width);
+   await page.locator('.composer-tool').click();
+   const panel=page.locator('#emoji-picker'), grid=panel.locator('.emoji-grid-v80'),item=grid.locator('.emoji-item-v80').first();
+   const art=await item.locator('.tele-emoji-art-v127').boundingBox();
+   assert(art.width>=36&&art.width<=40&&art.height===art.width);
+   const initial=await panel.boundingBox();
+   assert(initial.x>=0&&initial.x+initial.width<=width+1);
+   await page.waitForFunction(()=>{const n=document.querySelector('.emoji-grid-v80');return n.scrollHeight>n.clientHeight;});
+   assert.match(await grid.evaluate(n=>getComputedStyle(n).scrollBehavior),/smooth/);
+   await grid.evaluate(n=>n.scrollTo({top:500,behavior:'instant'}));
+   await page.waitForFunction(()=>document.querySelector('.emoji-grid-v80').scrollTop>0);
+   assert.equal(await page.evaluate(()=>scrollY),0,'The page does not move');
+   assert.deepEqual(await panel.boundingBox(),initial,'The panel height does not depend on scroll');
+   await page.locator('[data-category=hands]').click();
+   assert.equal(await grid.locator('.emoji-item-v80').count(),14);
+   assert.deepEqual(errors,[]);await page.close();
+  }
+  console.log('PASS emoji grid: 36–40px artwork, fixed responsive panel, inner-only scroll, existing category selection at 320/390/1440');
+ }finally{await browser.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});
