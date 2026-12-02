@@ -6,6 +6,7 @@
  const art=()=>window.exstraGiftArtV198;
  function draw(row){
   const card=document.getElementById('view-profile-name');
+  if(window.exstraProfileGiftOrbitV233?.showFeatured(target,row)){tile?.remove();return;}
   if(!card||!row?.id||!art()?.ids().includes(row.id)){tile?.remove();return;}
   if(!tile){
    tile=document.createElement('div');tile.className='profile-featured-gift-v257';

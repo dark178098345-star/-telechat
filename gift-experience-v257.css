@@ -1,6 +1,8 @@
 .gift-canvas-v257{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .gift-fallback-v257{display:grid;place-items:center;width:100%;height:100%;position:relative}
 .gift-fallback-v257>svg,.gift-fallback-v257>img{display:block;width:100%;height:100%;object-fit:contain}
+.ex-gift-card-v207 .gift-orbit-button-v258{margin-top:8px;background:transparent;color:var(--gift-ink,var(--accent,#bea6f4));border:1px solid currentColor}
+.ex-gift-card-v207 .gift-orbit-button-v258[hidden]{display:none}
 .gift-live-v257>.gift-fallback-v257{visibility:hidden}
 .gift-debug-v257{position:fixed;bottom:10px;right:10px;z-index:9999;background:#111;color:#fff;padding:6px 9px;border-radius:5px;font:11px monospace;pointer-events:none}
 html body #messages>.wallet-event-v257{display:flex;align-self:stretch;justify-content:flex-start;margin:5px 0;padding:0 8px;min-width:0;text-align:left}

@@ -33,7 +33,7 @@
   for(const t of textures)if(!managedTextures.has(t))t.dispose();
  }
  function releaseScene(s){
-  s.effect?.dispose();s.model.cleanup?.();dispose(s.scene);
+  s.effect?.dispose();s.model?.cleanup?.();dispose(s.scene);
   for(const item of s.owned){if(--item.refs===0){textures.delete(item.src);item.texture.dispose();}}
  }
  function getTexture(src,owned){
@@ -47,6 +47,7 @@
  }
  function free(){
   cancel();
+  if(current){current.assetRequest?.abort();current.assetRequest=null;delete current.host.dataset.giftStudioV258;}
   if(session){
    releaseScene(session);renderer?.renderLists.dispose();session=null;
    if(debug&&renderer){
@@ -92,10 +93,29 @@
   camera.position.set(0,.18,6.4);camera.lookAt(0,0,0);
   scene.add(new lib.AmbientLight(0xd9e5ff,lite?1.08:.76));
   const key=new lib.PointLight(0xfff4e6,2.2,18,.5);key.position.set(2,3,4);scene.add(key);
-  const owned=new Set(),model=builders.get(slot.id)(lib,lite,src=>getTexture(src,owned));
-  scene.add(model.root);return {scene,camera,model,owned,elapsed:0,w:0,h:0,yaw:slot.yaw,pitch:slot.pitch};
+  const owned=new Set(),builder=builders.get(slot.id);
+  const model=builder?.(lib,lite,src=>getTexture(src,owned));
+  if(model)scene.add(model.root);
+  return {scene,camera,model,owned,elapsed:0,w:0,h:0,yaw:slot.yaw,pitch:slot.pitch};
  }
- function next(){if(!frame&&current&&session&&focused())frame=requestAnimationFrame(tick);}
+ const studio=()=>window.exstraGiftStudioV258;
+ function updateStudio(slot){
+  const api=studio(),s=session;
+  if(!s||slot.assetRequest||slot.assetFailed||s.studio||lite||!slot.options.studio||!api?.has(slot.id))return;
+  const request=new AbortController();slot.assetRequest=request;
+  const timeout=setTimeout(()=>request.abort(),8500);
+  api.load(lib,slot.id,request.signal).then(model=>{
+   if(request.signal.aborted||current!==slot||session!==s){model.cleanup?.();dispose(model.root);return;}
+   if(s.model){s.model.cleanup?.();s.scene.remove(s.model.root);dispose(s.model.root);}
+   s.model=model;s.studio=true;s.elapsed=0;s.scene.add(model.root);
+   const fill=new lib.DirectionalLight(0xbad7ff,1.4);fill.position.set(-3,2,1);
+   const rim=new lib.DirectionalLight(0xffded3,1.8);rim.position.set(2,1,-3);s.scene.add(fill,rim);next();
+  }).catch(()=>{
+   if(current!==slot||session!==s)return;
+   slot.assetFailed=true;if(!s.model)fallback(slot,'model');
+  }).finally(()=>{clearTimeout(timeout);if(slot.assetRequest===request)slot.assetRequest=null;});
+ }
+ function next(){if(!frame&&current&&session?.model&&focused())frame=requestAnimationFrame(tick);}
  function tick(now){
   frame=0;const s=session,slot=current;
   if(!s||!slot||!slot.host.isConnected||!slot.visible||!focused()){reconcile();return;}
@@ -123,30 +143,39 @@
   const radius=6.4;s.camera.position.set(Math.sin(s.yaw)*radius,Math.sin(s.pitch)*radius+.18,Math.cos(s.yaw)*Math.cos(s.pitch)*radius);
   s.camera.lookAt(0,0,0);
   try{renderer.render(s.scene,s.camera);}catch(_){free();failed=true;reconcile();return;}
+  const sample=firstMs===null||s.studio&&!s.measuredStudio?performance.now()-start:0;
   if(firstMs===null){
-   firstMs=performance.now()-start;
+   firstMs=sample;
    if(firstMs>100){failed=true;free();reconcile();return;}
-   if(firstMs>27&&!lite){lite=true;free();reconcile();return;}
+   if(firstMs>27&&!lite&&!s.studio){lite=true;free();reconcile();return;}
+  }
+  if(s.studio&&!s.measuredStudio){
+   if(sample>100||renderer.info.render.calls>50){slot.assetFailed=true;free();reconcile();return;}
+   s.measuredStudio=true;slot.host.dataset.giftStudioV258='true';
   }
   if(!slot.host.classList.contains('gift-live-v257')){
    slot.host.append(canvas);slot.host.classList.add('gift-live-v257');slot.options.ready?.();
   }
+  updateStudio(slot);
   if(debug)diagnostics(now);
   if(!previewTimer&&previewQueue.size&&firstMs!==null)previewTimer=setTimeout(previewTick,170);
   if(animate)next();
  }
  function reconcile(){
-  const top=[...slots].filter(s=>s.host.isConnected&&s.visible).sort((a,b)=>b.priority-a.priority||b.order-a.order)[0];
+  const top=[...slots].filter(s=>s.host.isConnected&&s.visible&&(builders.has(s.id)||s.options.studio&&studio()?.has(s.id))).sort((a,b)=>b.priority-a.priority||b.order-a.order)[0];
   if(current&&current!==top)free();
   if(!focused()){cancel();return;}
   if(!top)return;
   if(failed||lost){fallback(top,lost?'context':'webgl');return;}
-  if(!builders.has(top.id))return;
   if(!current){current=top;top.reason=null;}
   if(!renderer){
    const pending=top;ensure().then(()=>{if(pending===current&&(renderer||failed))reconcile();});return;
   }
   if(!session){try{session=build(top);}catch(_){free();fallback(top,'model');return;}}
+  if(!session.model){
+   if(lite||top.assetFailed)fallback(top,'model');else updateStudio(top);
+   return;
+  }
   next();
  }
  const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
@@ -161,7 +190,7 @@
   slots.add(slot);observer?.observe(host);sizes?.observe(host);
   slot.release=()=>{
    if(!slots.delete(slot))return;
-   observer?.unobserve(host);sizes?.unobserve(host);if(current===slot)free();reconcile();
+   observer?.unobserve(host);sizes?.unobserve(host);if(current===slot)free();delete host.dataset.giftStudioV258;reconcile();
   };
   reconcile();
   return Object.freeze({release:slot.release,rotate:(dx,dy=0)=>{slot.yaw+=dx;slot.pitch=Math.max(-.8,Math.min(.8,slot.pitch+dy));if(current===slot)next();},hover:value=>{slot.hover=!!value;if(current===slot)next();},burst:()=>{slot.burst=moving();if(current===slot)next();}});
@@ -206,5 +235,5 @@
  addEventListener('telechat-native-visibility',e=>{nativeHidden=e.detail?.background===true;reconcile();});
  addEventListener('exstra-motion-policy-v184',reconcile);reduce.addEventListener('change',reconcile);
  addEventListener('telechat-account-ready-v175',()=>{for(const slot of [...slots])slot.release();});
- window.exstraGiftWebGLV257=Object.freeze({mount,sweep,cdn,preview,register:(id,builder)=>{builders.set(id,builder);reconcile();},has:id=>builders.has(id),stats:()=>({renderers,lite,aa,firstMs,running:!!frame,scenes:session?1:0,slots:slots.size,previews:previews.size,textureLoader:!!textureLoader,calls:renderer?.info.render.calls||0,memory:renderer?{...renderer.info.memory}:null})});
+ window.exstraGiftWebGLV257=Object.freeze({mount,sweep,cdn,preview,register:(id,builder)=>{builders.set(id,builder);reconcile();},has:(id,detailed=false)=>builders.has(id)||detailed&&!!studio()?.has(id),stats:()=>({renderers,lite,aa,firstMs,running:!!frame,scenes:session?.model?1:0,studio:!!session?.studio,slots:slots.size,previews:previews.size,textureLoader:!!textureLoader,calls:renderer?.info.render.calls||0,memory:renderer?{...renderer.info.memory}:null})});
 })();

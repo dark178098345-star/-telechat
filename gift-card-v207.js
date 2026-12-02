@@ -110,13 +110,15 @@
    <div class="gift-send-options-v257" hidden><div class="gift-send-grid-v257" data-gift-send-grid aria-label="Другие подарки"></div>
     <label>Послание<input type="text" maxlength="120" placeholder="Необязательно" data-gift-send-note></label></div>
    <p class="ex-gift-card-status-v207" role="status" data-gift-card-status></p>
-   <button type="button" class="ex-gift-card-action-v207" data-gift-card-action></button><p class="ex-gift-footnote-v207" data-gift-card-footnote></p>
+   <button type="button" class="ex-gift-card-action-v207" data-gift-card-action></button>
+   <button type="button" class="ex-gift-card-action-v207 gift-orbit-button-v258" data-gift-card-orbit hidden></button><p class="ex-gift-footnote-v207" data-gift-card-footnote></p>
   </div>`;
   document.body.append(dialog);
   dialog.querySelector('[data-gift-card-close]').onclick=()=>close();
   let outside=false;dialog.addEventListener('pointerdown',e=>{outside=e.target===dialog;});
   dialog.addEventListener('click',e=>{if(outside&&e.target===dialog)close();outside=false;});
   dialog.querySelector('[data-gift-card-action]').onclick=act;
+  dialog.querySelector('[data-gift-card-orbit]').onclick=toggleOrbit;
   dialog.querySelector('[data-gift-card-replay]').onclick=()=>{if(current?.account===owner()){if(current.staged)current.staged.burst();else play(current);}};
   dialog.querySelector('[data-gift-card-turn]').onclick=()=>{
    const art=window.exstraGiftArtV198,view=current;if(!art?.view||!view||view.account!==owner())return;
@@ -159,6 +161,33 @@
   catch(error){if(current===view&&view.account===owner())status.textContent=error?.message||'Не удалось отправить подарок';}
   finally{view.working=false;if(current===view)button.disabled=view.ended;}
  }
+ function orbitButton(view,record){
+  const button=dialog.querySelector('[data-gift-card-orbit]');
+  view.pinId=record;button.hidden=!record;button.disabled=false;
+  button.textContent=view.pinned?'Убрать с орбиты':'На орбиту аватарки';
+  if(!record)return;
+  window.exstraWalletV197.giftActivity('feed',{}).then(result=>{
+   if(current!==view||!dialog.open||owner()!==view.account||view.pinStarted)return;
+   view.pinned=String(result?.pinned)===record;
+   button.textContent=view.pinned?'Убрать с орбиты':'На орбиту аватарки';
+  }).catch(()=>{});
+ }
+ async function toggleOrbit(){
+  const view=current;if(!view?.pinId||view.account!==owner()||view.pinning)return;
+  const button=dialog.querySelector('[data-gift-card-orbit]'),status=dialog.querySelector('[data-gift-card-status]');
+  view.pinStarted=view.pinning=button.disabled=true;status.textContent='';
+  try{
+   const result=await window.exstraWalletV197.giftActivity(view.pinned?'unpin':'pin',{record:view.pinId});
+   if(owner()!==view.account)return;
+   if(!result?.ok)throw Error('Не удалось обновить подарок в профиле');
+   window.exstraFeaturedGiftV257?.invalidate(view.account);
+   if(current!==view||!dialog.open)return;
+   view.pinned=!view.pinned;
+   button.textContent=view.pinned?'Убрать с орбиты':'На орбиту аватарки';
+   status.textContent=view.pinned?'Подарок теперь виден у аватарки':'Подарок убран с орбиты';
+  }catch(error){if(current===view&&owner()===view.account&&dialog.open)status.textContent=error.message;}
+  finally{view.pinning=false;if(current===view)button.disabled=false;}
+ }
  function open(gift,options={}){
   if(!gift||!owner())return;if(!dialog)build();
   current?.staged?.release();clearMotion(current);current?.host?.removeEventListener('close',current.onHostClose);
@@ -195,11 +224,18 @@
   const button=get('[data-gift-card-action]');button.disabled=view.ended;button.textContent=view.owned?'Готово':view.ended?'Коллекция закрыта':view.recipient?'Подарить за '+price(gift.price):'Выбрать получателя';
   get('[data-gift-card-status]').textContent='';get('[data-gift-card-footnote]').textContent=view.owned?'Сохранён в коллекции владельца':'Списание Лун — только после подтверждения';
   dialog.scrollTop=0;if(!dialog.open)dialog.showModal();
+  orbitButton(view,view.owned&&nick(gift.owner_nick||options.ownerNick)===view.account&&
+   /^[1-9][0-9]{0,17}$/.test(String(gift.id))&&window.exstraGiftStudioV258?.has(id)&&window.exstraWalletV197?.giftActivity?String(gift.id):'');
   const visual=get('[data-gift-card-art]');
-  if(window.exstraGiftWebGLV257?.has(id)&&window.exstraGiftStagesV257){
+  if(window.exstraGiftWebGLV257?.has(id,true)&&window.exstraGiftStagesV257){
    const fallback=document.createElement('span');fallback.className='gift-fallback-v257';fallback.append(...visual.childNodes);visual.append(fallback);
-   view.staged=window.exstraGiftStagesV257.mount(visual,id,{priority:20,burst:true,drag:true,preview:()=>{
-    list.querySelectorAll('img[data-gift-art-v198]').forEach(image=>window.exstraGiftWebGLV257.preview(image.dataset.giftArtV198,image));
+   const studio=window.exstraGiftStudioV258,poster=studio?.poster(id);
+   if(poster){
+    const image=document.createElement('img');image.alt='';image.decoding='async';image.draggable=false;
+    image.addEventListener('load',()=>{if(current===view&&!view.turn)fallback.replaceChildren(image);},{once:true});image.src=poster;
+   }
+   view.staged=window.exstraGiftStagesV257.mount(visual,id,{priority:20,burst:true,drag:true,studio:!!poster,preview:()=>{
+    list.querySelectorAll('img[data-gift-art-v198]').forEach(image=>{if(!studio?.has(image.dataset.giftArtV198))window.exstraGiftWebGLV257.preview(image.dataset.giftArtV198,image);});
    }});
   }else if(artwork?.view)play(view);
   if(view.owned)window.exstraMotionEventsV244?.giftOpen(get('.ex-gift-stage-v207'));

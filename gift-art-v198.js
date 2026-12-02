@@ -347,6 +347,10 @@
  }
  const pending=new Set(),owners=new WeakMap();
  let tick=0;
+ function svgPreview(id){
+  if(!previews.has(id))previews.set(id,'data:image/svg+xml,'+encodeURIComponent(shell(id,frame(id,.38))));
+  return previews.get(id);
+ }
  function pump(){
   tick=0;const start=performance.now();let rendered=0;
   for(const img of pending){
@@ -354,8 +358,9 @@
    if(!img.isConnected||img.hasAttribute('src'))continue;
    if(observer&&!img.getClientRects().length){observer.observe(img);continue;}
    const id=resolve(img.dataset.giftArtV198);
-   if(!previews.has(id))previews.set(id,'data:image/svg+xml,'+encodeURIComponent(shell(id,frame(id,.38))));
-   img.src=previews.get(id);
+   const poster=window.exstraGiftStudioV258?.poster(id);
+   if(poster)img.addEventListener('error',()=>{if(img.src===poster&&img.isConnected)img.src=svgPreview(id);},{once:true});
+   img.src=poster||svgPreview(id);
    if(++rendered===3||performance.now()-start>5)break;
   }
   if(pending.size)tick=requestAnimationFrame(pump);

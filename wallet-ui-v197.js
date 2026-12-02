@@ -58,7 +58,20 @@
  }catch(e){message(e.message);return {ok:false,error:e.message};}finally{if(api.owner()===nick)buttons(false);}}
  async function transfer(form,grant){if(working)return;try{const target=normalize(form.elements.target.value),amount=Number(form.elements.amount.value);if(!Number.isSafeInteger(amount)||!amount||Math.abs(amount)>1e9||(!grant&&amount<1))throw Error('Введи целое количество Лун');if(target===owner)throw Error('Выбери другого получателя');const nick=owner;if(!await confirm(grant?'Изменить баланс?':'Подтвердить перевод',`${grant?(amount>0?'Начислить':'Списать'):'Передать'} ${fmt(Math.abs(amount))} Лун ${grant?(amount>0?'пользователю':'у пользователя'):'пользователю'} @${target}?`))return;if(nick!==api.owner())return;await write(grant?'grant':'transfer',{target,amount,note:grant?'Управление creator':form.elements.note.value.trim()},grant?'Баланс изменён':'Перевод выполнен');}catch(e){message(e.message);}}
  async function buyPremium(plan){if(working||!state())return;if(state().forever){message('Premium уже доступен навсегда.');return;}const nick=owner,price=plan==='30d'?2500:40000;if(!await confirm(plan==='30d'?'Premium на 30 дней':'Premium навсегда',`Будет списано ${fmt(price)} Лун. ${plan==='30d'?'Активный срок продлится ещё на 30 дней. Автопродления нет.':'Разовая покупка без ограничения срока. Ранее оплаченный срок отдельно не компенсируется.'}`))return;if(nick!==api.owner())return;await write('premium',{plan},'Premium подключён');}
- async function sendGift(id,selection,notify){if(working)return {cancelled:true};try{const gift=catalog?.find(g=>g.id===id);if(!gift)return {cancelled:true};if(ended(gift))throw Error('Коллекция уже закрыта');const target=normalize(selection.target),note=selection.note,nick=owner;if(!await confirm('Отправить подарок?',`${gift.name} для @${target} · ${fmt(gift.price)} Лун.`))return {cancelled:true};if(nick!==api.owner())return {cancelled:true};if(ended(gift))throw Error('Коллекция уже закрыта');notify?.('Отправляем подарок…');const result=await write('gift',{gift:id,target,note},'Подарок отправлен');if(result?.ok)window.exstraProfileGiftOrbitV233?.invalidate(target);return result;}catch(e){message(e.message);return {ok:false,error:e.message};}}
+ async function sendGift(id,selection,notify){
+  if(working)return {cancelled:true};
+  try{
+   const gift=catalog?.find(g=>g.id===id);if(!gift)return {cancelled:true};if(ended(gift))throw Error('Коллекция уже закрыта');
+   const target=normalize(selection.target),note=selection.note,nick=owner,quote=api.quoteGift?.(id,gift.price);
+   if(!await confirm('Отправить подарок?',`${gift.name} для @${target} · ${fmt(gift.price)} Лун.`))return {cancelled:true};
+   if(nick!==api.owner())return {cancelled:true};if(ended(gift))throw Error('Коллекция уже закрыта');
+   notify?.('Отправляем подарок…');
+   const result=await write('gift',{gift:id,target,note,...(quote!=null?{expected_price:quote}:{})},'Подарок отправлен');
+   if(result?.ok)window.exstraProfileGiftOrbitV233?.invalidate(target);
+   else if(result?.error?.startsWith('Цена подарка изменилась')){catalogAt=0;loadCatalog();}
+   return result;
+  }catch(e){message(e.message);return {ok:false,error:e.message};}
+ }
  function previewGift(id,trigger,draft){const gift=catalog?.find(g=>g.id===id);if(!gift||working)return;let target='';try{target=normalize(dialog.querySelector('[data-gift-target]').value);}catch(_){}const note=String(draft??dialog.querySelector('[data-gift-note]').value).trim().slice(0,120);window.exstraGiftCardV207?.open(gift,{host:dialog,trigger,recipient:target,note,catalog:catalog.filter(g=>!ended(g)),onPick:(next,caption)=>previewGift(next,trigger,caption),onChoose:caption=>{dialog.querySelector('[data-gift-note]').value=caption??note;dialog.querySelector('[data-gift-target]').focus();},onSend:(notify,caption)=>sendGift(id,{target,note:caption??note},notify)});}
  function paint(){const s=state();if(!dialog||!s)return;text('[data-wallet-balance]',s.unlimited?'∞':fmt(s.balance));const premium=dialog.querySelector('[data-premium-state]');premium.dataset.active=String(s.forever||s.premium);premium.textContent=s.forever?'Навсегда':s.premium?'Активен':'Не подключён';text('[data-premium-detail]',s.forever?'Premium без ограничения срока.':s.premium?'Действует до '+date(s.until)+'. После окончания значок скроется, но картинка сохранится.':'2500 Лун на 30 дней или 40 000 навсегда.');dialog.querySelector('[data-creator-zone]').hidden=owner!=='creator';
   const list=dialog.querySelector('[data-wallet-history]');
@@ -106,7 +119,8 @@
   if(gift.limited)b.dataset.giftLimited='';
   const title=document.createElement('strong'),price=document.createElement('small');title.textContent=gift.name;price.textContent=closed?'Коллекция закрыта':fmt(gift.price)+' Лун';
   b.append(giftPreview(gift.id,gift.theme),title,price);
-  if(!closed&&(debut.has(gift.id)||gift.limited)){const flag=document.createElement('span');flag.className='ex-gift-flag-v233';flag.textContent=debut.has(gift.id)?'Новинка':'Редкий';b.append(flag);}
+  const studioRare=gift.rarity==='rare'&&window.exstraGiftStudioV258?.has(gift.id);
+  if(!closed&&(studioRare||debut.has(gift.id)||gift.limited)){const flag=document.createElement('span');flag.className='ex-gift-flag-v233';flag.textContent=studioRare||!debut.has(gift.id)?'Редкий':'Новинка';b.append(flag);}
   return b;
  }
  function group(fragment,label,gifts,closed=false){

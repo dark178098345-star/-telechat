@@ -47,7 +47,7 @@
   flightId=requestAnimationFrame(draw);
  }
  function mount(host,id,options={}){
-  if(!host||!engine.has(id))return null;
+  if(!host||!engine.has(id,options.studio===true))return null;
   let live=null,overlay=null,player=null,animation=null,removed=false,epoch=0,drag=null,visible=typeof IntersectionObserver!=='function',playWhenVisible=!!options.burst,failed3d=false;
   const fallbackImg=host.querySelector('.gift-fallback-v257');
   function stop2d(){epoch++;if(active2d===stop2d)active2d=null;animation?.cancel();animation=null;player?.destroy();player=null;overlay?.remove();overlay=null;}
