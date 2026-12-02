@@ -6,6 +6,9 @@
 .ex-gift-card-v207[open]{animation:ex-gift-reveal-v207 180ms cubic-bezier(.2,.7,.2,1) both}
 .ex-gift-hero-v207{position:relative;padding:18px 22px 24px;background:radial-gradient(ellipse at 21% 11%,rgba(var(--gift-rgb),.27),transparent 61%),radial-gradient(ellipse at 86% 47%,color-mix(in srgb,rgb(var(--gift-rgb)) 28%,#6562b9) 0%,transparent 61%),linear-gradient(180deg,rgba(var(--gift-rgb),.08),var(--ew-bg) 98%)}
 .theme-light .ex-gift-hero-v207{background:radial-gradient(ellipse at 15% 18%,rgba(var(--gift-rgb),.29),transparent 64%),radial-gradient(ellipse at 93% 41%,#d8caff,transparent 61%),linear-gradient(var(--ew-bg),var(--ew-bg))}
+.ex-wallet-dialog-v197.ex-gift-card-v207[data-theme=graphite]{--gift-rgb:139,143,149;--gift-glint:#e1e3e5}
+.ex-wallet-dialog-v197.ex-gift-card-v207[data-theme=silver]{--gift-rgb:182,185,190;--gift-glint:#f1f2f3}
+.ex-gift-card-v207:is([data-theme=graphite],[data-theme=silver]) .ex-gift-hero-v207{background:radial-gradient(ellipse at 54% 35%,rgba(var(--gift-rgb),.27),transparent 67%),linear-gradient(155deg,color-mix(in srgb,var(--ew-bg) 91%,#878b90),var(--ew-bg))}
 .ex-gift-top-v207{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:1}
 .ex-gift-top-v207>span{font-size:9px;letter-spacing:.18em;font-weight:650;color:var(--ew-muted)}
 .ex-wallet-dialog-v197 .ex-gift-top-v207>button{display:grid;place-items:center;width:36px;min-height:36px;padding:9px;border-radius:50%;background:var(--ew-block)}
@@ -14,6 +17,7 @@
 .ex-wallet-dialog-v197 .ex-gift-stage-v207 [data-gift-card-art]>svg{width:100%;height:100%;overflow:visible}
 .ex-gift-stage-v207 [data-gift-part-v233]{transform-origin:50% 52%;transform-box:view-box}
 .ex-gift-stage-v207 [data-gift-part-v233^=tentacles]{transform-origin:50% 48%}
+.ex-gift-stage-v207 [data-gift-part-v233^=reel]{transform-box:fill-box;transform-origin:center}
 .ex-wallet-dialog-v197 :is([data-gift-card-turn],[data-gift-card-replay]){position:absolute;z-index:3;right:0;bottom:9px;display:grid;place-items:center;
  width:42px;min-height:42px;padding:9px;border:0;border-radius:50%;background:color-mix(in srgb,var(--ew-bg) 77%,transparent);color:var(--ew-text)}
 .ex-wallet-dialog-v197 [data-gift-card-replay]{right:auto;left:0}
@@ -34,6 +38,7 @@
 .ex-gift-stage-v207[data-gift-scene=flutter] [data-gift-card-fx]>i{clip-path:none;border-radius:95% 18% 95% 22%;width:11px;height:8px;background:linear-gradient(140deg,var(--particle),rgba(var(--gift-rgb),.30))}
 .ex-gift-stage-v207[data-gift-scene=moon] [data-gift-card-fx]>i{clip-path:none;border-radius:50%;background:none;box-shadow:inset -3px -1px 0 var(--particle)}
 .theme-light .ex-gift-stage-v207 [data-gift-card-fx]>i{--gift-glint:rgb(var(--gift-rgb))}
+.ex-gift-card-v207:is([data-theme=graphite],[data-theme=silver]) [data-gift-card-fx]>i{--particle:var(--gift-glint)}
 .ex-gift-caption-v207{text-align:center;padding:0 6px}.ex-gift-caption-v207>[data-gift-card-series]{font-size:10px;letter-spacing:.035em;color:var(--ew-muted)}
 .ex-gift-card-v207 .ex-gift-caption-v207 h2{font-size:27px;line-height:1.2;letter-spacing:-.8px;margin:8px 0 7px;overflow-wrap:anywhere}
 .ex-gift-caption-v207 p{font-size:11px;color:var(--ew-muted);margin:0;line-height:1.6}

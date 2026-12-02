@@ -56,5 +56,23 @@ const send=(nick,pass,id)=>val("select public.exstra_wallet_v197($1,$2,'gift',js
  await db.exec(install);
  assert.deepEqual(await activate(),{opened:false,opens_at:release.opens_at,closes_at:release.closes_at});
  assert.equal(await val("select available_until as value from public.moon_gifts where id='party_sparkler'"),1);
- console.log('PASS gift week: six additions, owner-only activation, atomic 16-gift week, no automatic start or extension, retained history, enforced expiry and cooldown.');
+
+ const oldCatalog=await rows('select * from public.moon_gifts order by id');
+ const oldHistory=await rows('select * from public.user_gifts order by id');
+ const oldWallets=await rows('select * from public.exstra_wallets_v197 order by nick');
+ const graySQL=read('supabase-gifts-gray-spectrum-v256.sql');
+ await db.exec(graySQL);await db.exec(graySQL);
+ const gray=await rows("select * from public.moon_gifts where theme in ('graphite','silver') order by sort_order");
+ assert.deepEqual(gray.map(g=>g.id),['quiet_cassette','smoky_quartz','dusk_moth','chrome_rose']);
+ assert(gray.every(g=>!g.limited&&g.available_until===null));
+ assert.deepEqual(await rows("select * from public.moon_gifts where theme not in ('graphite','silver') order by id"),oldCatalog);
+ assert.deepEqual(await rows('select * from public.user_gifts order by id'),oldHistory);
+ assert.deepEqual(await rows('select * from public.exstra_wallets_v197 order by nick'),oldWallets);
+ const shop=await val("select public.exstra_wallet_v197('a','a-test','catalog') as value");
+ assert(gray.every(g=>shop.gifts.some(item=>item.id===g.id)));
+ const startingBalance=await val("select balance as value from public.exstra_wallets_v197 where nick='a'");
+ for(const g of gray)assert.equal((await send('a','a-test',g.id)).ok,true);
+ assert.equal(await val("select balance as value from public.exstra_wallets_v197 where nick='a'"),startingBalance-gray.reduce((sum,g)=>sum+g.price,0));
+ assert.deepEqual(await rows("select gift_id,theme,price from public.user_gifts where theme in ('graphite','silver') and owner_nick='b' order by id"),gray.map(g=>({gift_id:g.id,theme:g.theme,price:g.price})));
+ console.log('PASS gift week and gray spectrum: limited release rules, four permanent additions, safe rerun, retained history, working catalog and sends.');
 })().finally(()=>db.close()).catch(error=>{console.error(error);process.exitCode=1;});

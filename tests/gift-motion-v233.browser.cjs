@@ -36,6 +36,19 @@ const themes=['amber','rose','cyan','violet','blue','green'];
     await p.waitForFunction(()=>!document.getElementById('gift-card-v207').open&&document.querySelector('[data-gift-card-fx]').childElementCount===0);
    }
    assert.equal(scenes.size,6);assert.equal(durations.size,6);
+   const gray=require('./gift-catalog-v233.fixture.cjs')().filter(g=>['graphite','silver'].includes(g.theme));
+   const grayScenes=[];
+   for(const gift of gray){
+    await p.evaluate(data=>exstraGiftCardV207.open(data,{recipient:'friend'}),gift);
+    assert.equal(await card.locator('[data-gift-card-series]').textContent(),'Серый спектр');
+    assert.equal(await card.getAttribute('data-theme'),gift.theme);
+    grayScenes.push(await card.locator('.ex-gift-stage-v207').getAttribute('data-gift-scene'));
+    const prefix=gift.id==='quiet_cassette'?'reel':gift.id==='dusk_moth'?'wing':'';
+    if(prefix)assert.deepEqual(await card.locator('[data-gift-part-v233^="'+prefix+'"]').evaluateAll(nodes=>nodes.map(n=>n.getAnimations().length)),[1,1]);
+    await p.keyboard.press('Escape');
+    await p.waitForFunction(()=>!document.getElementById('gift-card-v207').open&&document.querySelector('[data-gift-card-fx]').childElementCount===0);
+   }
+   assert.deepEqual(grayScenes,['notes','spark','flutter','bloom']);
    const g={id:'glass_butterfly',name:titles.glass_butterfly,theme:'rose',rarity:'limited',price:2500,limited:true,available_until:Date.now()+3600000};
    if(process.env.EXSTRA_GIFT_CARD_CAPTURE==='1'){
     await p.evaluate(g=>exstraGiftCardV207.open(g,{recipient:'friend'}),g);
@@ -52,6 +65,6 @@ const themes=['amber','rose','cyan','violet','blue','green'];
    assert.equal(await p.evaluate(()=>sendCount),0,'no expired gift can be sent from a card left open');
    assert.deepEqual(errors,[]);await p.close();
   }
-  console.log('PASS festive gift card: six distinct finite scenes, moving wings and tentacles, replay, rotation, motion policy, expired action, phone and desktop.');
+  console.log('PASS gift card: festive and gray scenes, independently moving parts, replay, rotation, motion policy, expired action, phone and desktop.');
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

@@ -3,7 +3,7 @@
  'use strict';
  const renderer=window.exstraMeshV229;if(!renderer)return;
  const colors={violet:'#aa76ef',blue:'#53a9f1',cyan:'#59d5de',rose:'#f075b2',amber:'#efb251',red:'#f76b72',
-  green:'#68cfab',orange:'#f69a63',indigo:'#8999f5',black:'#697ea7'};
+  green:'#68cfab',orange:'#f69a63',indigo:'#8999f5',black:'#697ea7',graphite:'#787c84',silver:'#bec3c9'};
  const gold='#f7c66c',metal='#aebdd9',dark='#334266',cream='#f8eee2',ink='#232641';
  const PI=Math.PI,R=PI/2,P=[0,R],models=new Map(),previews=new Map(),geometry=new Map();
  const add=(id,color,build)=>models.set(id,{color:colors[color],build});
@@ -19,15 +19,15 @@
   const x=parseInt(part,16),y=parseInt(b.slice(1+2*k,3+2*k),16);return Math.round(x+(y-x)*t).toString(16).padStart(2,'0');
  }).join('');
  // Rounded relief with a real back, curved bevels and a raised center. No colored outline.
- function sculpt(m,pos,outline,c,depth=.24,gloss){
+ function sculpt(m,pos,outline,c,depth=.24,gloss,compact=false){
   const contour=outline.reduce((sum,[x,y],i)=>{const [a,b]=outline[(i+1)%outline.length];return sum+x*b-y*a;},0)<0?[...outline].reverse():outline;
-  const points=contour,rings=[[.52,-.55],[.95,-.31],[1,0],[.91,.29],[.64,.53],[.18,.64]];
+  const points=contour,rings=compact?[[.55,-.55],[1,0],[.79,.41],[.23,.62]]:[[.52,-.55],[.95,-.31],[1,0],[.91,.29],[.64,.53],[.18,.64]];
   const vertices=rings.flatMap(([size,z])=>points.map(([x,y])=>[pos[0]+x*size,pos[1]+y*size,pos[2]+z*depth]));
   const n=points.length;
   m.poly(vertices,[points.map((_,i)=>n-1-i)],c);
   for(let j=0;j<rings.length-1;j++){
    const faces=[];for(let i=0;i<n;i++){const a=j*n+i,b=j*n+(i+1)%n;faces.push([a,b,b+n,a+n]);}
-   m.poly(vertices,faces,gloss?mix(c,gloss,Math.max(0,(j-1)/4)):c);
+   m.poly(vertices,faces,gloss?mix(c,gloss,Math.max(0,(j-1)/(rings.length-2))):c);
   }
   m.poly(vertices,[points.map((_,i)=>(rings.length-1)*n+i)],gloss?mix(c,gloss,.8):c);
  }
@@ -259,10 +259,80 @@
   });
   for(const [x,y,z,r] of [[-.84,-.43,.16,.075],[.85,-.54,.07,.06],[.82,.37,.08,.049],[-.74,.56,.11,.047]])drop(m,[x,y,z],r,'#a4e8f3');
  });
+ add('quiet_cassette','graphite',(m,c)=>{
+  const shape=[[-.97,-.52],[-.88,-.62],[.88,-.62],[.97,-.52],[.97,.51],[.87,.61],[-.87,.61],[-.97,.51]];
+  badge(m,[0,0,0],shape,c,.32);
+  badge(m,[0,.20,.17],[[-.82,-.23],[.82,-.23],[.82,.26],[-.82,.26]],'#cdd0d2',.05);
+  m.box([0,.092,.21],[1.19,.36,.055],'#292c30');
+  for(const x of [-.33,.33]){
+   part(m,x<0?'reelLeft':'reelRight',()=>{
+    disk(m,[x,.096,.253],.16,.059,'#babec2',11);
+    disk(m,[x,.096,.29],.109,.037,'#4b4e53',9);
+    star(m,[x,.096,.322],.073,'#dfe1e3',6,.022);
+   });
+  }
+  m.box([0,.384,.212],[.64,.025,.023],'#666a70');
+  badge(m,[0,-.42,.175],[[-.52,-.16],[.52,-.16],[.43,.13],[-.43,.13]],'#3e4146',.10);
+  for(const x of [-.74,.74])disk(m,[x,-.448,.17],.062,.032,'#c7cbd0',8);
+  for(const x of [-.23,.23])disk(m,[x,-.42,.23],.055,.026,'#181b20',8);
+ });
+ add('smoky_quartz','graphite',(m,c)=>{
+  const crystal=(center,s,roll,color,top)=>{
+   const a=Array.from({length:6},(_,i)=>[Math.cos(i*PI/3),Math.sin(i*PI/3)]);
+   const rings=[[-.71,.18],[-.42,.34],[.35,.35],[.74,.04]];
+   const v=rings.flatMap(([y,r])=>a.map(([x,z])=>{
+    const y0=y*s,x0=x*r*s;
+    return [center[0]+x0*Math.cos(roll)-y0*Math.sin(roll),center[1]+x0*Math.sin(roll)+y0*Math.cos(roll),center[2]+z*r*s];
+   }));
+   for(let row=0;row<3;row++)for(let i=0;i<6;i++){
+    const j=(i+1)%6,k=row*6;
+    m.poly(v,[[k+i,k+i+6,k+j+6,k+j]],row===2?mix(top,color,i%2?.18:0):mix(color,top,(i%3)*.14));
+   }
+   m.poly(v,[[0,1,2,3,4,5],[23,22,21,20,19,18]],color);
+  };
+  m.lathe([0,-.65,0],[[-.18,.43],[-.14,.58],[.02,.62],[.14,.48],[.17,.32]],'#494c52',10);
+  crystal([-.31,-.25,.12],.73,.48,'#747980','#afb2b6');
+  crystal([.34,-.22,-.05],.83,-.50,'#60656e','#a0a5aa');
+  crystal([.02,-.02,.09],1.25,-.11,c,'#c5c8ca');
+  crystal([.15,-.42,.42],.51,-.31,'#909399','#c8cacf');
+  star(m,[-.60,.58,.12],.105,'#d7d9dd',4,.045);
+ });
+ add('dusk_moth','silver',(m,c)=>{
+  const upper=[[-.42,-.34],[-.25,.10],[-.07,.42],[.32,.57],[.60,.46],[.57,.20],[.38,-.12],[.16,-.30],[-.14,-.39]];
+  const lower=[[-.35,.31],[-.04,.38],[.34,.17],[.33,-.12],[.14,-.35],[-.12,-.42],[-.34,-.27]];
+  for(const s of [-1,1]){
+   const flip=points=>points.map(([x,y])=>[s*x,y]);
+   part(m,s<0?'wingLeft':'wingRight',()=>{
+    sculpt(m,[s*.44,.25,-.10],flip(upper),'#666b73',.33,c);
+    sculpt(m,[s*.38,-.22,.015],flip(lower),'#777b80',.26,'#b7bbbe');
+    line(m,[[s*.15,.04,.063],[s*.39,.19,.11],[s*.62,.34,.087],[s*.87,.55,-.012]],.020,'#d1d4d6');
+    line(m,[[s*.24,-.25,.13],[s*.43,-.37,.16],[s*.58,-.37,.13]],.015,'#d0d3d5');
+    bead(m,[s*.65,.39,.109],.088,.07,.041,'#4a4f57');
+    drop(m,[s*.65,.39,.151],.035,'#e2e4e6');
+   });
+   line(m,[[0,.44,.14],[s*.13,.62,.15],[s*.25,.70,.13]],.017,c);
+  }
+  m.lathe([0,-.02,.12],[[-.55,.035],[-.37,.072],[-.05,.092],[.25,.11],[.45,.063]],'#555b63',9);
+  bead(m,[0,.41,.12],.115,.103,.12,'#9ea2a9');
+ });
+ add('chrome_rose','silver',(m,c)=>{
+  const petal=[[-.28,-.24],[-.38,-.02],[-.32,.21],[-.15,.40],[.09,.45],[.31,.33],[.38,.14],[.28,-.10],[.048,-.28]];
+  const turn=(points,a,s)=>points.map(([x,y])=>[s*(x*Math.cos(a)-y*Math.sin(a)),s*(x*Math.sin(a)+y*Math.cos(a))]);
+  line(m,[[.34,-.93,.02],[.12,-.62,0],[.02,-.30,0],[-.06,.17,0]],.055,'#7c8287');
+  sculpt(m,[-.25,-.43,.02],[[-.40,.10],[-.19,.14],[.05,.04],[.20,-.16],[-.019,-.16],[-.25,-.055]],'#83888d',.15,'#c9cdd0');
+  sculpt(m,[.35,-.57,-.02],[[-.17,-.14],[-.02,.066],[.22,.16],[.40,.13],[.24,-.058],[.06,-.14]],'#8c9093',.13,'#dce0e3');
+  for(const [count,r,z,size,spin,shade] of [[5,.24,.012,.96,.06,'#80858a'],[4,.142,.16,.65,.54,'#a5a9ad'],[3,.075,.27,.38,.08,'#c2c6c9']]){
+   for(let i=0;i<count;i++){
+    const a=spin+i*2*PI/count;
+    sculpt(m,[-.09-r*Math.sin(a),.41+r*Math.cos(a),z],turn(petal,a,size),shade,.20*size,c,true);
+   }
+  }
+  bead(m,[-.09,.42,.34],.10,.08,.066,'#d7dadc');
+ });
  add('fallback','violet',(m,c)=>{m.box([0,-.22,0],[1.40,1.04,1.07],c);m.box([0,.38,0],[1.54,.25,1.20],metal);
   m.box([0,-.12,.553],[.23,1.14,.07],gold);m.box([0,.52,0],[.22,.07,1.2],gold);for(const s of [-1,1])m.ring([s*.19,.68,0],.23,.067,gold);});
 
- const orderedParts={glass_butterfly:['wingLeft','wingRight',''],aurora_jelly:['tentaclesEven','tentaclesOdd','']};
+ const orderedParts={glass_butterfly:['wingLeft','wingRight',''],aurora_jelly:['tentaclesEven','tentaclesOdd',''],dusk_moth:['wingLeft','wingRight',''],quiet_cassette:['','reelLeft','reelRight']};
  function frame(id,yaw,detail=false){
   if(!geometry.has(id)){const model=models.get(id),m=renderer.mesh();model.build(m,model.color);geometry.set(id,m.faces);if(geometry.size>8)geometry.delete(geometry.keys().next().value);}
   const faces=geometry.get(id),draw=f=>renderer.draw(f,{yaw,y:76});
@@ -281,7 +351,7 @@
   tick=0;const start=performance.now();let rendered=0;
   for(const img of pending){
    pending.delete(img);
-   if(!img.isConnected)continue;
+   if(!img.isConnected||img.hasAttribute('src'))continue;
    if(observer&&!img.getClientRects().length){observer.observe(img);continue;}
    const id=resolve(img.dataset.giftArtV198);
    if(!previews.has(id))previews.set(id,'data:image/svg+xml,'+encodeURIComponent(shell(id,frame(id,.38))));

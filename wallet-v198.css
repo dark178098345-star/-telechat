@@ -33,6 +33,8 @@
 .ex-wallet-dialog-v197 .ex-gift-item-v197[data-gift-tone=orange]{--gift-ink:#ffc392;--gift-shade:#9b503b}
 .ex-wallet-dialog-v197 .ex-gift-item-v197[data-gift-tone=indigo]{--gift-ink:#aebeff;--gift-shade:#3b4790}
 .ex-wallet-dialog-v197 .ex-gift-item-v197[data-gift-tone=black]{--gift-ink:#bad1e8;--gift-shade:#344359}
+.ex-wallet-dialog-v197 .ex-gift-item-v197[data-gift-tone=graphite]{--gift-ink:#a4a8af;--gift-shade:#4d5157}
+.ex-wallet-dialog-v197 .ex-gift-item-v197[data-gift-tone=silver]{--gift-ink:#d2d5d9;--gift-shade:#686d74}
 .ex-gift-flag-v233{position:absolute;top:8px;left:8px;max-width:calc(100% - 16px);padding:2px 6px;border-radius:20px;background:color-mix(in srgb,#251224 73%,var(--gift-ink));color:#fff2e9;font-size:9px;line-height:1.35}
 .ex-wallet-dialog-v197 .ex-gift-item-v197:disabled{opacity:.65}
 .ex-wallet-dialog-v197 .ex-gift-item-v197 strong{font-size:12px;line-height:1.4;max-width:100%}
