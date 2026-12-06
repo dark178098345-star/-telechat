@@ -424,6 +424,7 @@ body[data-ui-motion-v184=off] #startup-loader{transition:none}
 <link rel="stylesheet" href="./profile-editor-v87.css?v=87">
 <link rel="stylesheet" href="./profile-editor-v88.css?v=167">
 <link rel="stylesheet" href="./profile-studio-v92.css?v=167">
+<link rel="stylesheet" href="./profile-gender-badge-v260.css?v=260">
 <link id="calm-style-v95" rel="stylesheet" href="./chat-foundation-v94.css?v=94" media="not all">
 <script src="./appearance-mode-v95.js?v=95"></script>
 <link rel="stylesheet" href="./music-library-v96.css?v=230">
@@ -837,7 +838,7 @@ body[data-ui-motion-v184=off] #startup-loader{transition:none}
     <div class="user-profile-body">
       <div class="user-profile-avatar" id="view-profile-avatar"></div>
       <div class="user-profile-name" id="view-profile-name"></div>
-      <div class="user-profile-nick" id="view-profile-nick"></div>
+      <div class="user-profile-nick" id="view-profile-nick"><span id="view-profile-nick-text"></span></div>
       <div class="user-profile-seen" id="view-profile-seen"></div>
       <div class="user-profile-status" id="view-profile-status"></div>
       <div class="user-profile-section">
@@ -1566,6 +1567,7 @@ function buildProfPanel(){
   document.getElementById('prof-name-inp').value=me.name;
   document.getElementById('prof-status-inp').value=profileData.status;
   document.getElementById('prof-bio-inp').value=typeof me.bio==='string'?me.bio:'';
+  window.exstraGenderBadgeV260?.loadEditor(me);
   document.getElementById('my-nick-display').textContent='@'+me.nick;
   buildAvGrid('av-grid-prof',me.av,i=>{profAvIdx=i;profAvatarPhoto='';renderProfileAvatar();});
 }
@@ -2309,7 +2311,8 @@ saveProfile=async function(){
       if(String(nextBanner).startsWith('video:'))nextBanner='preset:cosmos';
     }
     const nextName=document.getElementById('prof-name-inp').value.trim()||me.name;
-    const nextStatus=packProfileData(document.getElementById('prof-status-inp').value.trim(),profAvatarPhoto);
+    const packedStatus=packProfileData(document.getElementById('prof-status-inp').value.trim(),profAvatarPhoto);
+    const nextStatus=window.exstraGenderBadgeV260?.encode(packedStatus,profileOwner)??packedStatus;
     const nextBio=document.getElementById('prof-bio-inp').value.trim().slice(0,220);
     const storedBanner=window.telechatProfileAppearanceV84?window.telechatProfileAppearanceV84.encode(nextBanner,window.telechatProfileAppearanceV84.getSelected()):nextBanner;
     if(me!==profileOwner)return;
@@ -2371,12 +2374,12 @@ openChat=async function(nick){const value=await openChatBeforeVerified(nick);enh
 <script src="./empty-scenes-v218.js?v=229"></script>
 <script src="./storage-watch-v124.js?v=161"></script>
 <script src="./user-cache-v123.js?v=211"></script>
-<script src="./profile-performance-v11.js?v=211"></script>
+<script src="./profile-performance-v11.js?v=260"></script>
 <script src="./followers-v12.js?v=211"></script>
 <script src="./room-media-v113.js?v=177"></script>
 <script src="./app-performance-v17.js?v=248"></script>
 <script src="./ui-polish-v16.js"></script>
-<script src="./moderation-v19.js?v=201"></script>
+<script src="./moderation-v19.js?v=260"></script>
 <script src="./transport-v172.js?v=190"></script>
 <script src="./chat-reliability-v24.js?v=244"></script>
 <script src="./message-send-animation-v35.js?v=244"></script>
@@ -2517,7 +2520,8 @@ openChat=async function(nick){const value=await openChatBeforeVerified(nick);enh
 <link rel="stylesheet" href="./profile-gift-orbit-v233.css?v=258">
 <link rel="stylesheet" href="./music-refresh-v199.css?v=199">
 <script src="./wallet-model-v197.js?v=258"></script>
-<script src="./nickname-badge-v197.js?v=197"></script>
+<script src="./nickname-badge-v197.js?v=260"></script>
+<script src="./profile-gender-badge-v260.js?v=260"></script>
 <script src="./nickname-editor-v197.js?v=197"></script>
 <script src="./gift-art-v198.js?v=258"></script>
 <script src="./wallet-recipients-v198.js?v=198"></script>

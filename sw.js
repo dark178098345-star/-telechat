@@ -1,4 +1,4 @@
-const CACHE_NAME='telechat-shell-v258-studio-gifts';
+const CACHE_NAME='telechat-shell-v260-profile-symbol';
 const appBasePath=new URL('./',self.location.href).pathname;
 const APP_SHELL=[
   './acrylic-surfaces-v231.css?v=231',
@@ -36,7 +36,9 @@ const APP_SHELL=[
   './profile-gift-orbit-v233.js?v=258',
   './wallet-v197.css?v=242',
   './wallet-model-v197.js?v=258',
-  './nickname-badge-v197.js?v=197',
+  './nickname-badge-v197.js?v=260',
+  './profile-gender-badge-v260.js?v=260',
+  './profile-gender-badge-v260.css?v=260',
   './nickname-editor-v197.js?v=197',
   './wallet-ui-v197.js?v=258',
   './profile-layout-v196.js?v=196',
@@ -205,12 +207,12 @@ const APP_SHELL=[
   './favicon-48.png?v=178',
   './favicon.ico?v=178',
   './user-cache-v123.js?v=211',
-  './profile-performance-v11.js?v=211',
+  './profile-performance-v11.js?v=260',
   './followers-v12.js?v=211',
   './ui-polish-v16.css',
   './ui-polish-v16.js',
   './moderation-v19.css',
-  './moderation-v19.js?v=201',
+  './moderation-v19.js?v=260',
   './chat-reliability-v24.css',
   './transport-v172.js?v=190',
   './chat-reliability-v24.js?v=244',

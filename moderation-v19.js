@@ -149,7 +149,11 @@
     if(userRole==='creator'){role.classList.add('show','creator');role.textContent='✓ Создатель';}
     else if(userRole==='admin'){role.classList.add('show','admin');role.textContent='A · Администратор';}
     else if(user?.verified){role.classList.add('show');role.textContent='✓ Подтверждённый профиль';}
-    const nickElement=document.getElementById('view-profile-nick');if(nickElement&&user?.nick)nickElement.innerHTML='@'+escHtml(user.nick)+verifiedBadgeHtml(user.nick,true);
+    const nickElement=document.getElementById('view-profile-nick-text')||document.getElementById('view-profile-nick');
+    if(nickElement&&user?.nick){
+      const value='@'+escHtml(user.nick)+verifiedBadgeHtml(user.nick,true);
+      if(nickElement.dataset.roleMarkupV260!==value){nickElement.innerHTML=value;nickElement.dataset.roleMarkupV260=value;}
+    }
     if(user?.nick)window.exstraIdentityV197?.paint(nickElement,user.nick);
     profileButton.style.display=canModerateV19(user)?'':'none';decorateBadgesV19(document.getElementById('user-profile-modal'));
   }

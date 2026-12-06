@@ -73,7 +73,8 @@
     paintMedia(avatar,JSON.stringify([user.nick,user.av,data.photo||'',user.avatar_video]),()=>setAvatarElement(avatar,user));
     const name=document.getElementById('view-profile-name');if(name.textContent!==(user.name||user.nick))name.textContent=user.name||user.nick;
     const handle=document.getElementById('view-profile-nick'),identity=JSON.stringify([user.nick,user.role,user.verified]);
-    if(handle.dataset.identityV167!==identity){handle.dataset.identityV167=identity;handle.innerHTML='@'+escHtml(user.nick)+(typeof verifiedBadgeHtml==='function'?verifiedBadgeHtml(user.nick,true):'');}
+    const handleText=document.getElementById('view-profile-nick-text')||handle;
+    if(handle.dataset.identityV167!==identity){handle.dataset.identityV167=identity;handleText.innerHTML='@'+escHtml(user.nick)+(typeof verifiedBadgeHtml==='function'?verifiedBadgeHtml(user.nick,true):'');}
     if(!window.telechatPresenceV120){const online=isOnline(user.last_seen),seen=document.getElementById('view-profile-seen'),label=online?'● сейчас в сети':formatLastSeen(user.last_seen);if(seen.textContent!==label)seen.textContent=label;seen.style.color=online?'var(--green)':'var(--text3)';}
     const status=document.getElementById('view-profile-status'),statusText=String(data.status||'').trim();if(status.textContent!==statusText)status.textContent=statusText;status.hidden=!statusText;
     const bio=document.getElementById('view-profile-bio'),bioText=complete?String(user.bio||'').trim():'';if(bio.textContent!==bioText)bio.textContent=bioText;bio.closest('.user-profile-section').hidden=!bioText;
@@ -88,6 +89,7 @@
     window.telechatPresenceV120?.paintProfile(user.nick,user.last_seen);
     window.exstraPairV168?.renderProfile(user);
     window.exstraIdentityV197?.paint(handle,user.nick);
+    window.exstraGenderBadgeV260?.paint(handle,user);
     window.exstraWalletUIV197?.profile(user);
   }
   openUserProfile=async function(nick,force=false){
