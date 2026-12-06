@@ -5,6 +5,8 @@
  function sync(){if(owner!==account()){owner=account();generation++;cache.clear();queue.clear();retryAfter=0;for(const set of targets.values())for(const node of set){node.querySelector(':scope > .nickname-badge-v197')?.remove();if(node.id==='view-profile-nick')node.removeAttribute('data-gender-premium-v260');}targets.clear();clearTimeout(expiryTimer);}}
  function active(v){return !!v?.premium&&(v.forever||!v.until||new Date(v.until).getTime()>Date.now());}
  function paint(target,nick){sync();nick=String(nick||'').trim().toLowerCase();if(!target||!nick||!owner)return;
+  // Moderation owns the inner text, but both paths must paint identity into one slot.
+  if(target.id==='view-profile-nick-text'&&target.parentElement?.id==='view-profile-nick')target=target.parentElement;
   const previous=target.dataset.nicknameOwnerV197;if(previous&&previous!==nick)targets.get(previous)?.delete(target);target.dataset.nicknameOwnerV197=nick;
   let set=targets.get(nick);if(!set){set=new Set();targets.set(nick,set);}set.add(target);if(set.size>128)for(const n of set)if(!n.isConnected)set.delete(n);while(set.size>512)set.delete(set.values().next().value);while(targets.size>200)targets.delete(targets.keys().next().value);const item=cache.get(nick),image=active(item)?safe(item.image):'',old=target.querySelector(':scope > .nickname-badge-v197');
   if(target.id==='view-profile-nick')target.toggleAttribute('data-gender-premium-v260',active(item));

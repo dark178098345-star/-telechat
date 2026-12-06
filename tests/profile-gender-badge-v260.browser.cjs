@@ -42,6 +42,11 @@ const wait={state:'visible',timeout:3500};
    assert.equal(await p.locator(badge).count(),0,'Unspecified profile does not show a symbol');
    await p.evaluate(()=>{closeUserProfile();document.querySelector('#whats-new-v181[open]')?.close();buildProfPanel();openPanel('profile-panel');});
    const field=p.locator('.profile-gender-options-v260');
+   if(await p.locator('#profile-pane-style-v88 .profile-gender-options-v260').count()){
+    await p.getByRole('tab',{name:'Оформление'}).click();
+    const details=field.locator('xpath=ancestor::details');
+    if(await details.getAttribute('open')===null)await details.locator('summary').click();
+   }
    assert(await field.getByRole('radio',{name:'Не показывать'}).isChecked());
    await field.getByRole('radio',{name:'Женский'}).check();
    await p.evaluate(()=>{document.getElementById('prof-status-inp').value='Новый статус';return saveProfile();});
@@ -53,7 +58,16 @@ const wait={state:'visible',timeout:3500};
    const glyph=p.locator(badge);
    await glyph.waitFor(wait);assert.equal(await glyph.getAttribute('data-gender'),'female');
    assert.equal(await glyph.locator('i').first().evaluate(i=>getComputedStyle(i).animationName),'none');
-   await p.evaluate(()=>dispatchEvent(new CustomEvent('exstra-wallet-updated-v197',{detail:{nick:'alice',state:{premium:true,forever:true}}})));
+   await p.evaluate(()=>{
+    const canvas=document.createElement('canvas');canvas.width=1;canvas.height=1;canvas.getContext('2d').fillRect(0,0,1,1);
+    const state={premium:true,forever:true,badge:canvas.toDataURL('image/png')};
+    dispatchEvent(new CustomEvent('exstra-wallet-updated-v197',{detail:{nick:'alice',state}}));
+    // Both profile render paths are allowed to request the badge, in any order.
+    exstraIdentityV197.paint(document.getElementById('view-profile-nick-text'),'alice');
+    exstraIdentityV197.paint(document.getElementById('view-profile-nick'),'alice');
+   });
+   assert.equal(await p.locator(handle+' .nickname-badge-v197').count(),1,'One Premium badge even with both render paths');
+   assert.equal(await p.locator(handle+' > .nickname-badge-v197 + .profile-gender-badge-v260').count(),1,'Personal and gender badges remain separate');
    assert.deepEqual(await glyph.locator('i').first().evaluate(i=>({
     premium:i.closest('#view-profile-nick').hasAttribute('data-gender-premium-v260'),
     animation:getComputedStyle(i).animationName,
@@ -72,6 +86,7 @@ const wait={state:'visible',timeout:3500};
    await p.waitForFunction(()=>document.querySelector('#view-profile-nick [data-gender=male]')&&document.getElementById('view-profile-nick').hasAttribute('data-gender-premium-v260'));
    assert.equal(await p.locator(badge).count(),1,'Switching profiles does not duplicate symbols');
    await p.evaluate(()=>{closeUserProfile();buildProfPanel();openPanel('profile-panel');});
+   if(await p.locator('#profile-pane-style-v88 .profile-gender-options-v260').count())await p.getByRole('tab',{name:'Оформление'}).click();
    assert(await field.getByRole('radio',{name:'Женский'}).isChecked(),'Saved choice survives editor reopen');
    await field.getByRole('radio',{name:'Не показывать'}).check();
    await p.evaluate(()=>saveProfile());

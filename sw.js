@@ -1,4 +1,4 @@
-const CACHE_NAME='telechat-shell-v260-profile-symbol';
+const CACHE_NAME='telechat-shell-v260a-profile-symbol';
 const appBasePath=new URL('./',self.location.href).pathname;
 const APP_SHELL=[
   './acrylic-surfaces-v231.css?v=231',
@@ -36,7 +36,7 @@ const APP_SHELL=[
   './profile-gift-orbit-v233.js?v=258',
   './wallet-v197.css?v=242',
   './wallet-model-v197.js?v=258',
-  './nickname-badge-v197.js?v=260',
+  './nickname-badge-v197.js?v=260a',
   './profile-gender-badge-v260.js?v=260',
   './profile-gender-badge-v260.css?v=260',
   './nickname-editor-v197.js?v=197',
