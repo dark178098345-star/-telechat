@@ -1,0 +1,50 @@
+/* Compact rows open the existing editors without affecting the public card. */
+body[data-profile-settings-v261] :is(#phone-you-v159 [data-profile-shortcut-v261],#profile-quick-v91 [data-pq="game"],#profile-quick-v91 [data-pq="pair"]){display:none!important}
+#profile-panel .profile-settings-group-v261{--ps261-line:var(--border,#ffffff12);margin:0;min-width:0;color:var(--text,#f2effb)}
+#profile-panel :is(.profile-settings-group-v261 h3,.profile-settings-group-v261>p){margin:0;padding:0 2px}
+#profile-panel .profile-settings-group-v261 h3{font-size:15px;line-height:1.3;font-weight:750;letter-spacing:-.015em}
+#profile-panel .profile-settings-group-v261>p{font-size:12px;line-height:1.4;color:var(--text2,#ada8c2);margin:4px 0 9px}
+#profile-panel .profile-settings-group-v261+.profile-settings-group-v261{margin-top:6px}
+#profile-panel .profile-settings-rows-v261{display:flex;flex-direction:column;min-width:0;border:1px solid var(--ps261-line);border-radius:16px;background:#a094c00b}
+#profile-panel .profile-settings-rows-v261:empty{display:none}
+#profile-panel .profile-settings-rows-v261>*+*{border-top:1px solid var(--ps261-line)}
+#profile-panel .profile-settings-rows-v261>*:first-child>.profile-settings-row-v261,#profile-panel .profile-settings-rows-v261>button:first-child{border-radius:15px 15px 0 0}
+#profile-panel .profile-settings-rows-v261>*:last-child>.profile-settings-row-v261,#profile-panel .profile-settings-rows-v261>button:last-child{border-radius:0 0 15px 15px}
+#profile-panel .profile-settings-rows-v261>*:only-child>.profile-settings-row-v261{border-radius:15px}
+#profile-panel .profile-settings-row-v261{box-sizing:border-box;display:grid;grid-template-columns:34px minmax(0,1fr) 14px;align-items:center;gap:10px;width:100%;min-width:0;min-height:54px;margin:0;padding:8px 11px;border:0;color:inherit;background:transparent;text-align:left;list-style:none;font:inherit;cursor:pointer}
+#profile-panel .profile-settings-rows-v261>button+button,#profile-panel .profile-settings-rows-v261>details+button{border-top:1px solid var(--ps261-line)}
+#profile-panel summary.profile-settings-row-v261::-webkit-details-marker{display:none}
+#profile-panel summary.profile-settings-row-v261::marker{content:''}
+#profile-panel .profile-settings-row-v261:focus-visible{outline:2px solid var(--accent3,#aa94ed);outline-offset:-2px}
+#profile-panel .profile-settings-icon-v261{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:#9679e52b;color:#d0bcff}
+#profile-panel .profile-settings-row-v261[data-tone=blue] .profile-settings-icon-v261{background:#5697da2b;color:#a6d5ff}
+#profile-panel .profile-settings-row-v261[data-tone=rose] .profile-settings-icon-v261{background:#dd82af26;color:#ffc3df}
+#profile-panel .profile-settings-icon-v261 svg{width:18px;height:18px}
+#profile-panel .profile-settings-copy-v261{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+#profile-panel .profile-settings-copy-v261 strong{font-size:13px;font-weight:700;line-height:1.25}
+#profile-panel .profile-settings-copy-v261 small{font-size:11px;color:var(--text2,#ada8c2);line-height:1.28}
+#profile-panel .profile-settings-arrow-v261{display:block;justify-self:center;width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);color:var(--text2,#ada8c2);transition:transform .18s ease-out}
+#profile-panel .profile-settings-detail-v261[open]>summary .profile-settings-arrow-v261{transform:rotate(45deg)}
+#profile-panel .profile-settings-detail-v261[open]>summary{background:#a094c00e}
+#profile-panel .profile-settings-detail-body-v261{display:grid;gap:9px;min-width:0;padding:0 10px 10px}
+#profile-panel .profile-settings-detail-v261:not([open])>.profile-settings-detail-body-v261{display:none}
+html body #profile-panel.v65-full-panel.profile-studio-v92 .profile-settings-detail-body-v261 :is(.profile-editor-card,.profile-avatar-card-v88){margin:0!important;padding:10px!important;min-width:0}
+#profile-panel .profile-settings-detail-body-v261 #profile-layout-settings-v196{margin:0;padding:4px;min-width:0;background:none;border:0}
+#profile-panel .profile-settings-detail-body-v261 .profile-layout-choices-v196{gap:8px}
+#profile-panel .profile-settings-detail-body-v261 .profile-layout-choices-v196 button{padding:8px;gap:6px;overflow-wrap:anywhere}
+#profile-panel .profile-settings-detail-body-v261 .profile-layout-sample-v196{height:84px}
+#profile-panel .profile-settings-detail-body-v261 .ex-profile-badge-entry-v197{margin:0;min-width:0}
+#profile-panel .profile-settings-music-v261{padding:8px 2px 2px}
+#profile-panel .profile-settings-music-v261 p{margin:0 0 8px;color:var(--text2,#ada8c2);font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+#profile-panel .profile-settings-music-v261>div{display:flex;flex-wrap:wrap;gap:6px}
+#profile-panel .profile-settings-music-v261 button{width:auto;min-height:36px;padding:6px 10px;border:1px solid var(--ps261-line);border-radius:10px;background:var(--bg2,#222233);color:inherit;font-family:inherit;font-size:12px;font-weight:600;line-height:1.2;cursor:pointer}
+#profile-panel .profile-settings-music-v261 button:disabled{opacity:.55;cursor:default}
+#profile-panel .profile-settings-music-v261 button[hidden]{display:none!important}
+@media(hover:hover){#profile-panel .profile-settings-row-v261:hover{background:#a094c018}}
+/* Keep Save outside the scroll area: a sticky dock can cover the row being tapped. */
+html body[data-profile-settings-v261].telechat-phone-v159 #profile-panel.side-panel.left.v65-full-panel.profile-studio-v92.open{overflow:hidden!important}
+html body[data-profile-settings-v261].telechat-phone-v159 #profile-panel.profile-studio-v92 .ps-layout{flex:1 1 0;overflow:auto;overscroll-behavior:contain}
+html body[data-profile-settings-v261].telechat-phone-v159 #profile-panel.profile-studio-v92 .profile-action-dock{position:relative!important;inset:auto!important;flex:none;margin:0!important;border-radius:0!important;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))!important}
+html body[data-profile-settings-v261].telechat-phone-v159 #profile-panel .ps-layout:has(#profile-pane-style-v88:not([hidden])) .ps-preview{order:1}
+@media(prefers-reduced-motion:reduce){#profile-panel .profile-settings-arrow-v261{transition:none}}
+body:is([data-ui-motion-v184=off],[data-ui-motion-v184=reduced]) #profile-panel .profile-settings-arrow-v261{transition:none}

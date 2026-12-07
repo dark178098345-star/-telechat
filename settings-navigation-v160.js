@@ -12,7 +12,7 @@
   chats:{title:'Чаты и уведомления',hint:'Звуки, проверка текста и режим фокуса',icon:'bell',parent:'home',children:['notifications','composer','focus']},
   storage:{title:'Данные и связь',hint:'Автозагрузка и состояние соединения',icon:'folder',parent:'home',children:['data','connection']},
   app:{title:'Приложение',hint:'Музыка, сайты и обновления',icon:'phone',parent:'home',children:['updates','music','sites']},
-  theme:{title:'Тема и текст',hint:'Цвет, размер шрифта и вид карточек',icon:'palette',parent:'appearance'},
+  theme:{title:'Тема и текст',hint:'Цвет и размер шрифта',icon:'palette',parent:'appearance'},
   style:{title:'Фон и сообщения',hint:'Фотофон, цвет и форма сообщений',icon:'image',parent:'appearance'},
   effects:{title:'Эффекты и Нимб',hint:'Персонаж, анимации и зимнее оформление',icon:'spark',parent:'appearance'},
   notifications:{title:'Уведомления и звуки',hint:'Новые сообщения и push',icon:'bell',parent:'chats'},
