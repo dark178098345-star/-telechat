@@ -85,15 +85,16 @@
  function showingGifts(){return dialog?.open&&tab==='gifts'&&giftView==='send';}
  function loadCatalog(){
   if(!showingGifts())return;
-  if(catalog){renderCatalog();if(Date.now()-catalogAt<60000)return;}
-  const g=epoch;if(catalogFlight?.g===g)return;
+  if(catalog){renderCatalog();if(Date.now()-catalogAt<60000)return Promise.resolve(catalog);}
+  const g=epoch;if(catalogFlight?.g===g)return catalogFlight.task;
   const job={g};catalogFlight=job;
   if(!catalog)text('[data-wallet-gifts]','Загружаем коллекцию…');
-  Promise.resolve(api.call('catalog')).then(result=>{
+  job.task=Promise.resolve(api.call('catalog')).then(result=>{
    if(g!==epoch)return;catalog=Array.isArray(result?.gifts)?result.gifts:[];catalogAt=Date.now();
-   if(showingGifts())renderCatalog();
+   if(showingGifts())renderCatalog();return catalog;
   }).catch(e=>{if(g===epoch&&showingGifts()&&!catalog)text('[data-wallet-gifts]',e.message);})
    .finally(()=>{if(catalogFlight===job)catalogFlight=null;});
+  return job.task;
  }
  function giftArt(g){return window.exstraGiftArtV198?.html(g.id)||icon('gift');}
  async function giftMode(mode,nick=owner,load=true){
@@ -146,9 +147,27 @@
   window.exstraGiftArtV198?.watch?.(store);window.exstraGiftArtV198?.watch?.(list);
   if(closeAt&&!document.hidden)giftDeadline=setTimeout(()=>{if(showingGifts())renderCatalog();},Math.min(2147483647,Math.max(0,closeAt-now+15)));
  }
- function setTab(value){tab=value;clearTimeout(giftDeadline);for(const node of dialog.querySelectorAll('[data-wallet-pane]'))node.hidden=node.dataset.walletPane!==tab;for(const b of dialog.querySelectorAll('[data-wallet-tab]')){if(b.dataset.walletTab===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}message('');if(tab==='gifts')loadCatalog();}
+ function setTab(value){tab=value;clearTimeout(giftDeadline);for(const node of dialog.querySelectorAll('[data-wallet-pane]'))node.hidden=node.dataset.walletPane!==tab;for(const b of dialog.querySelectorAll('[data-wallet-tab]')){if(b.dataset.walletTab===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}message('');if(tab==='gifts')return loadCatalog();}
  function contacts(){window.exstraWalletRecipientsV198?.mount(dialog);}
- async function open(options={}){if(!api.owner())return;if(!dialog)build();window.exstraGiftCardV207?.close(false);confirmDialog?.close();owner=api.owner();epoch++;collectionTarget=options.target||owner;dialog.querySelector('[data-gift-mode=collection]').textContent=collectionTarget===owner?'Моя коллекция':'Коллекция @'+collectionTarget;dialog.showModal();if(options.target){dialog.querySelector('[data-gift-target]').value='@'+options.target;dialog.querySelector('[data-wallet-transfer] [name=target]').value='@'+options.target;}contacts();giftMode(options.collection?'collection':'send',options.target||owner,false);setTab(options.tab||'overview');paint();await refresh();}
+ async function open(options={}){
+  if(!api.owner())return;if(!dialog)build();window.exstraGiftCardV207?.close(false);confirmDialog?.close();owner=api.owner();const g=++epoch;
+  collectionTarget=options.target||owner;dialog.querySelector('[data-gift-mode=collection]').textContent=collectionTarget===owner?'Моя коллекция':'Коллекция @'+collectionTarget;
+  if(!dialog.open)dialog.showModal();
+  if(options.target){dialog.querySelector('[data-gift-target]').value='@'+options.target;dialog.querySelector('[data-wallet-transfer] [name=target]').value='@'+options.target;}
+  else if(typeof options.giftId==='string'){dialog.querySelector('[data-gift-target]').value='';dialog.querySelector('[data-gift-note]').value='';}
+  contacts();giftMode(options.collection?'collection':'send',options.target||owner,false);
+  const loading=setTab(options.tab||'overview');paint();const balance=refresh();
+  if(typeof options.giftId==='string'&&options.tab==='gifts'&&!options.collection){
+   await loading;
+   if(g===epoch&&showingGifts()){
+    const selected=catalog?.find(gift=>gift.id===options.giftId&&!ended(gift));
+    const tile=[...dialog.querySelectorAll('[data-wallet-gift]')].find(button=>button.dataset.walletGift===selected?.id);
+    if(tile&&!tile.disabled)previewGift(selected.id,tile);
+    else {await balance;if(g===epoch&&showingGifts())message('Этот подарок сейчас недоступен.');return;}
+   }
+  }
+  await balance;
+ }
  function profile(user){window.exstraProfileGiftOrbitV233?.profile(user);window.exstraFeaturedGiftV257?.show(user);const actions=document.querySelector('#user-profile-modal .user-profile-actions');if(!actions||!user?.nick)return;let button=actions.querySelector('[data-wallet-profile]');if(!button){button=document.createElement('button');button.type='button';button.className='modal-btn secondary';button.dataset.walletProfile='';actions.append(button);}const key=user.nick+'|'+api.owner();if(button.dataset.walletProfile===key)return;button.dataset.walletProfile=key;const own=user.nick===api.owner();button.innerHTML=icon(own?'moon':'gift')+(own?'Кошелёк':'Подарки');button.onclick=()=>{window.closeUserProfile?.();open({tab:own?'overview':'gifts',target:user.nick,collection:!own});};}
  const home=$('settings-home-v160');if(home){const b=document.createElement('button');b.type='button';b.innerHTML=icon('moon')+'<span><strong>Кошелёк и Premium</strong><small>Луны, подарки и личный значок</small></span><span>›</span>';b.onclick=()=>open();home.append(b);}
  const style=$('profile-pane-style-v88');if(style){const section=document.createElement('section');section.className='ex-profile-badge-entry-v197';section.innerHTML='<div>'+icon('shield')+'<strong>Свой значок рядом с именем</strong></div><p>Твоя картинка и форма. Доступно с Premium.</p><button type="button">Настроить значок</button><button type="button">Кошелёк и Premium</button>';section.querySelector('button').onclick=()=>window.exstraNicknameEditorV197?.open();section.querySelectorAll('button')[1].onclick=()=>open();style.prepend(section);}

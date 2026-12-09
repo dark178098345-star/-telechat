@@ -3,11 +3,12 @@
  'use strict';
  const screen=document.getElementById('chat-screen');if(!screen)return;
  const $=id=>document.getElementById(id),owner=()=>typeof me==='undefined'?'':me?.nick||'';
- const icon=name=>window.telechatIconsV125?.html(name)||'';
+ const icon=name=>name==='shop'?'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16l1 12H3L4 9Z"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>':window.telechatIconsV125?.html(name)||'';
  const desktop=()=>!document.body.classList.contains('telechat-phone-v159');
  const rail=document.querySelector('.section-rail-v109'),extras=$('rail-extras-v194');
  const sites=()=>window.telechatDesktop?.isDesktop&&window.telechatDesktop.browserVersion>=2&&typeof window.exstraBrowserV202?.open==='function';
  const map={
+  shop:{title:'Магазин',icon:'shop',open:()=>window.exstraShopV263?.open()},
   music:{title:'Музыка',icon:'music',open:()=>window.telechatMusicHubV117?.open()},
   sites:{title:'Сайты',icon:'globe',open:()=>window.exstraBrowserV202?.open()},
   qr:{title:'Мой QR',icon:'qr',open:()=>window.telechatQrV131?.open()},
@@ -55,7 +56,7 @@
   if(railPinned){
    rail.dataset.customShortcutsV243=String(!!(who&&prefs.rail));
    railPinned.replaceChildren(...(who&&prefs.rail?prefs.rail.map(id=>shortcut(id)):[]));
-   const other=prefs.rail?options().filter(id=>!prefs.rail.includes(id)):['wallet'];
+   const other=prefs.rail?options().filter(id=>!prefs.rail.includes(id)):['shop','wallet'];
    railUnpinned.replaceChildren(...(who?other.map(id=>shortcut(id)):[]));
   }
   if(phoneSlot){

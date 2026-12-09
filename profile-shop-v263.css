@@ -1,0 +1,34 @@
+#profile-shop-v263{--shop-bg:#151620;--shop-ink:#f5f1fa;--shop-muted:#b2abc3;--shop-card:#222333;--shop-line:#ffffff1a;--shop-mark:#d6c3ff;box-sizing:border-box;width:min(840px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;overflow:auto;overscroll-behavior:contain;border:1px solid var(--shop-line);border-radius:24px;background:var(--shop-bg);color:var(--shop-ink);box-shadow:0 25px 100px #0009;font-family:inherit;text-align:left}
+body.theme-light #profile-shop-v263{--shop-bg:#f8f6fb;--shop-ink:#262037;--shop-muted:#645d72;--shop-card:#eeebf6;--shop-line:#42395923;--shop-mark:#654698}
+#profile-shop-v263::backdrop{background:#080719a8}
+#profile-shop-v263 :is(h2,p){margin:0}
+#profile-shop-v263 button{font:inherit;color:inherit;cursor:pointer}
+#profile-shop-v263 button:focus-visible{outline:2px solid var(--shop-mark);outline-offset:-3px}
+.shop-head-v263{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:19px 24px;border-bottom:1px solid var(--shop-line)}
+.shop-head-v263 small{letter-spacing:.13em;font-size:10px;color:var(--shop-muted)}
+#profile-shop-v263 h2{margin-top:4px;font-size:clamp(22px,4.5vw,31px);letter-spacing:-.03em;line-height:1.1}
+#profile-shop-v263 [data-shop-close]{width:42px;height:42px;padding:0;border:0;border-radius:13px;background:var(--shop-card);font-size:26px;line-height:1}
+.shop-intro-v263{margin:16px 24px 14px;padding:20px;border:1px solid var(--shop-line);border-radius:18px;background:radial-gradient(ellipse at 87% -10%,#9870de36,transparent 72%),var(--shop-card)}
+.shop-intro-v263 strong{display:block;font-size:clamp(17px,3.2vw,23px);letter-spacing:-.025em;line-height:1.2}
+#profile-shop-v263 .shop-intro-v263 p{margin-top:6px;color:var(--shop-muted);font-size:13px;line-height:1.45}
+.shop-tabs-v263{display:flex;gap:5px;margin:0 24px;padding:4px;border:1px solid var(--shop-line);border-radius:13px;background:var(--shop-card)}
+.shop-tabs-v263 button{flex:1 1 0;min-width:0;min-height:42px;padding:6px 8px;border:0;border-radius:9px;background:transparent;font-weight:650!important;line-height:1.2}
+.shop-tabs-v263 button[aria-selected=true]{background:var(--shop-bg);color:var(--shop-mark)!important}
+.shop-collection-v263{padding:13px 24px 24px}
+#profile-shop-v263 .shop-status-v263{color:var(--shop-muted);font-size:12px;line-height:1.4;margin:0 0 10px}
+.shop-products-v263{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,151px),1fr));gap:10px}
+#profile-shop-v263 .shop-product-v263{--tone:#b3a5dd;position:relative;display:flex;min-width:0;flex-direction:column;align-items:flex-start;gap:4px;overflow:hidden;text-align:left;overflow-wrap:anywhere;line-height:1.2;padding:8px 10px 12px;border:1px solid var(--shop-line);border-radius:15px;background:var(--shop-card)}
+#profile-shop-v263 .shop-product-v263[data-rarity=epic]{--tone:#b79be9}
+#profile-shop-v263 .shop-product-v263[data-rarity=legendary]{--tone:#e2afcf}
+#profile-shop-v263 .shop-product-v263:disabled{opacity:.55;cursor:default}
+.shop-art-v263{height:108px;width:100%;display:grid;place-items:center;overflow:hidden;border-radius:10px;background:radial-gradient(ellipse,color-mix(in srgb,var(--tone),transparent 79%),transparent 74%);margin-bottom:3px}
+.shop-art-v263 :is(img,svg){display:block;width:84%;height:90px;max-width:100%;object-fit:contain;margin:auto}
+.shop-product-v263 strong{font-size:13px}
+.shop-product-v263 small,.shop-product-v263>span:last-child{font-size:11px;color:var(--shop-muted)}
+.shop-product-v263>span:last-child{margin-top:auto;padding-top:4px}
+@media(hover:hover){#profile-shop-v263 .shop-product-v263:not(:disabled):hover{border-color:var(--shop-mark)}}
+@media(max-width:560px){
+ #profile-shop-v263{width:calc(100vw - 14px);max-height:calc(100dvh - 14px);border-radius:17px}
+ .shop-head-v263{padding:12px 14px}.shop-intro-v263{margin:11px 13px;padding:13px}.shop-tabs-v263{margin:0 13px}.shop-collection-v263{padding:11px 13px 15px}
+ .shop-products-v263{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.shop-art-v263{height:83px}.shop-art-v263 :is(img,svg){height:72px}
+}

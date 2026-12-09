@@ -97,7 +97,7 @@
   }catch(error){if(ticket===session)note(error.message||'Не удалось сохранить');}
   finally{if(ticket===session){busy=false;paint();}}
  }
- async function open(){
+ async function open(preselected=''){
   const user=getUser();if(!user)return;
   if(!dialog)build();if(dialog.open)return;
   owner=user.nick;previous=document.activeElement;const ticket=++session;status=null;confirmed='';busy=false;
@@ -105,6 +105,7 @@
   if(!items.length)note('Загружаем рамки…');dialog.showModal();
   try{items=await renderer.catalog();}catch(error){if(ticket===session)note(error.message);return;}
   if(ticket!==session||!dialog.open)return;
+  if(items.some(frame=>frame.id===preselected))selected=preselected;
   selected=items.some(frame=>frame.id===selected)?selected:items[0].id;paintGrid();paint();note('Загружаем твою коллекцию…');void read(ticket);
  }
  const group=document.getElementById('profile-decor-v261')?.parentElement?.querySelector('.profile-settings-rows-v261');
