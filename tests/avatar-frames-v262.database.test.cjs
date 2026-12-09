@@ -1,0 +1,40 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path');
+const {PGlite}=require(process.env.EXSTRA_PGLITE_MODULE||'@electric-sql/pglite');
+const db=new PGlite(),read=file=>fs.readFileSync(path.join(__dirname,'..',file),'utf8');
+const run=async(sql,args)=>(await db.query(sql,args)).rows;
+async function rpc(nick,action,data={},pass=nick+'-fixture'){
+ return (await run('select public.exstra_avatar_frames_rpc_v262($1,$2,$3,$4) result',[nick,pass,action,data]))[0].result;
+}
+(async()=>{
+ await db.exec(`create role anon;create role authenticated;
+ create table public.users(nick text primary key,pass text not null);
+ create table public.exstra_wallets_v197(nick text primary key references public.users default 'x',balance bigint not null default 50 check(balance>=0));
+ alter table public.exstra_wallets_v197 enable row level security;
+ insert into public.users values ('alice','alice-fixture'),('bobby','bobby-fixture'),('creator','creator-fixture');
+ insert into public.exstra_wallets_v197(nick,balance) values('alice',10000),('bobby',5);`);
+ const sql=read('supabase-avatar-frames-v262.sql');await db.exec(sql);await db.exec(sql);
+ const catalog=JSON.parse(read('assets/frames/frames.json'));
+ assert.deepEqual((await rpc('alice','state')).prices,Object.fromEntries(catalog.map(f=>[f.id,f.price])));
+ await db.exec('set role anon');
+ await assert.rejects(run('select * from exstra_avatar_frames_v262.owned'),/permission denied/);
+ await assert.rejects(run("insert into public.exstra_avatar_frames_public_v262 values('alice','smoky-crown')"),/permission denied/);
+ await assert.rejects(rpc('alice','state',{},'wrong'),/Войди в аккаунт/);
+ await assert.rejects(rpc('alice','equip',{frame_id:'smoky-crown'}),/нет этой рамки/);
+ await assert.rejects(rpc('alice','buy',{frame_id:'smoky-crown',expected_price:1}),/Цена изменилась/);
+ await assert.rejects(rpc('bobby','buy',{frame_id:'midnight-roses',expected_price:2800}),/Недостаточно Лун/);
+ const order={frame_id:'smoky-crown',expected_price:7500};
+ const results=await Promise.all([rpc('alice','buy',order),rpc('alice','buy',order)]);
+ assert.deepEqual(results[0],results[1]);assert.equal(results[0].balance,2500);
+ assert.equal(results[0].equipped,null);assert.deepEqual(results[0].owned,['smoky-crown']);
+ assert.deepEqual(await run('select * from public.exstra_avatar_frames_public_v262'),[]);
+ await assert.rejects(rpc('bobby','equip',{frame_id:'smoky-crown'}),/нет этой рамки/);
+ await rpc('alice','equip',{frame_id:'smoky-crown'});
+ assert.deepEqual(await run('select * from public.exstra_avatar_frames_public_v262'),[{nick:'alice',frame_id:'smoky-crown'}]);
+ assert.equal((await rpc('creator','buy',{frame_id:'fallen-wings',expected_price:18000})).unlimited,true);
+ await rpc('alice','unequip');assert.deepEqual(await run('select * from public.exstra_avatar_frames_public_v262'),[]);
+ await db.exec('reset role');
+ assert.deepEqual(await run('select nick,charged from exstra_avatar_frames_v262.owned order by nick'),[{nick:'alice',charged:7500},{nick:'creator',charged:0}]);
+ console.log('PASS test DB: legacy accounts, RLS, owned-only equip, server quotes, atomic retry, creator balance, public equipped only.');
+})().finally(()=>db.close()).catch(e=>{console.error(e);process.exitCode=1;});
