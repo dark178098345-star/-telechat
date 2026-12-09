@@ -1,0 +1,50 @@
+[
+  {
+    "id": "midnight-roses",
+    "name": "Розы полуночи",
+    "file": "midnight-roses-1024.webp",
+    "compactFile": "midnight-roses-512.webp",
+    "rarity": "rare",
+    "acquisition": "moons",
+    "price": 2800,
+    "scale": 1.09,
+    "offsetX": 0,
+    "offsetY": 0.05859,
+    "innerDiameter": 0.62972,
+    "underlap": 1.015,
+    "blend": "normal",
+    "glow": "#aa87dc"
+  },
+  {
+    "id": "smoky-crown",
+    "name": "Венец дымчатой луны",
+    "file": "smoky-crown-1024.webp",
+    "compactFile": "smoky-crown-512.webp",
+    "rarity": "epic",
+    "acquisition": "moons",
+    "price": 7500,
+    "scale": 1.16,
+    "offsetX": 0,
+    "offsetY": 0,
+    "innerDiameter": 0.67206,
+    "underlap": 1.063,
+    "blend": "normal",
+    "glow": "#b4c6e4"
+  },
+  {
+    "id": "fallen-wings",
+    "name": "Крылья немого неба",
+    "file": "fallen-wings-1024.webp",
+    "compactFile": "fallen-wings-512.webp",
+    "rarity": "legendary",
+    "acquisition": "moons",
+    "price": 18000,
+    "scale": 1.12,
+    "offsetX": 0,
+    "offsetY": 0.00391,
+    "innerDiameter": 0.5767,
+    "underlap": 1.015,
+    "blend": "normal",
+    "glow": "#d6a1e8"
+  }
+]
