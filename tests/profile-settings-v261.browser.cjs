@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {chromium}=require('playwright'),{fixtureClient}=require('./runtime-v180.browser.cjs');
 const root=path.resolve(__dirname,'..');
-const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp'};
+const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.json':'application/json'};
 (async()=>{
  const browser=await chromium.launch({channel:'msedge',headless:true});
  try{
@@ -58,6 +58,13 @@ const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css'
    assert(await music.getByRole('button',{name:'Поставить текущий'}).isDisabled());
    assert(await music.getByRole('button',{name:'Убрать трек'}).isVisible());
    await styleTab.click();assert(await style.getByRole('radio',{name:'Мужской'}).isChecked(),'Changing tabs does not reset pending changes');
+   const frames=style.getByRole('button',{name:/Рамки профиля/});await frames.click();
+   const frameDialog=page.locator('#profile-frames-v262[open]');
+   await frameDialog.getByText(/только предпросмотр/).waitFor({state:'visible'});
+   assert.equal(await frameDialog.locator('[data-frame-tile]').count(),3);
+   await frameDialog.locator('.avatar-frame-v262[data-ready]').waitFor({state:'visible'});
+   assert.equal(await frameDialog.getByRole('button',{name:/Купить/}).count(),0);
+   await frameDialog.getByRole('button',{name:'Закрыть'}).click();
    if(width===320){
     await page.evaluate(()=>{closeAllPanels();telechatPhoneV159.open('you');});
     const phone=page.locator('#phone-you-v159');

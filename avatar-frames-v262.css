@@ -1,7 +1,8 @@
 /* Source artwork stays in a separate layer over the original portrait. */
 .frame-identity-v262[hidden]{display:none!important}
 html body :is(#view-profile-avatar,#chat-av,#contacts-list .av,#messages .message-avatar-v189,.frame-preview-avatar-v262)[data-avatar-frame-v262]{overflow:visible!important;isolation:isolate;background:transparent!important;border-color:transparent!important}
-:is(#view-profile-avatar,#chat-av,#contacts-list .av,#messages .message-avatar-v189,.frame-preview-avatar-v262)[data-avatar-frame-v262]>:is(img,video){transform:scale(var(--frame-inner-v262));border-radius:50%!important;clip-path:circle(50%);object-fit:cover}
+html body :is(#view-profile-avatar,#chat-av,#contacts-list .av,#messages .message-avatar-v189,.frame-preview-avatar-v262)[data-avatar-frame-v262]:not(:has(>:is(img,video,svg))){font-size:var(--frame-face-font-v262,inherit)!important}
+:is(#view-profile-avatar,#chat-av,#contacts-list .av,#messages .message-avatar-v189,.frame-preview-avatar-v262)[data-avatar-frame-v262]>:is(img,video,svg){transform:scale(var(--frame-inner-v262));border-radius:50%!important;clip-path:circle(50%);object-fit:cover}
 :is(#view-profile-avatar,#chat-av,#contacts-list .av)[data-avatar-frame-v262].av-online::after{z-index:3}
 .avatar-frame-v262{position:absolute;z-index:2;left:var(--frame-left-v262);top:var(--frame-top-v262);width:var(--frame-size-v262);height:auto;aspect-ratio:1;display:block;pointer-events:none!important;user-select:none;visibility:hidden}
 .avatar-frame-v262[data-ready]{visibility:visible}

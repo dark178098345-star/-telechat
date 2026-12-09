@@ -1,4 +1,4 @@
-const CACHE_NAME='telechat-shell-v261-profile-settings';
+const CACHE_NAME='telechat-shell-v262-avatar-frames';
 const appBasePath=new URL('./',self.location.href).pathname;
 const APP_SHELL=[
   './acrylic-surfaces-v231.css?v=231',
@@ -41,6 +41,11 @@ const APP_SHELL=[
   './profile-gender-badge-v260.css?v=260',
   './profile-settings-v261.js?v=261',
   './profile-settings-v261.css?v=261',
+  './avatar-frames-v262.css?v=262',
+  './avatar-frame-effects-v262.css?v=262',
+  './profile-frames-v262.css?v=262',
+  './avatar-frames-v262.js?v=262',
+  './profile-frames-v262.js?v=262',
   './nickname-editor-v197.js?v=197',
   './wallet-ui-v197.js?v=258',
   './profile-layout-v196.js?v=196',

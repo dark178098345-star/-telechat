@@ -14,7 +14,7 @@ body.theme-light #profile-frames-v262{--frame-panel:#f6f4fb;--frame-surface:#ede
 .frame-shop-list-v262{min-width:0;padding:15px 17px}
 .frame-shop-list-v262>section + section{margin-top:11px}
 #profile-frames-v262 .frame-shop-list-v262 h3{margin:0 0 5px;font-size:12px;color:var(--frame-muted);text-transform:uppercase;letter-spacing:.08em}
-.frame-shop-grid-v262{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,145px),1fr));gap:6px}
+.frame-shop-grid-v262{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:6px}
 #profile-frames-v262 .frame-tile-v262{position:relative;display:grid;min-width:0;grid-template-columns:50px minmax(0,1fr);grid-template-rows:auto auto;column-gap:8px;align-items:center;text-align:left;min-height:64px;padding:4px 7px;line-height:1.25;overflow-wrap:anywhere}
 #profile-frames-v262 .frame-tile-v262 img{grid-row:1/span 2;width:50px;height:50px;object-fit:contain}
 #profile-frames-v262 .frame-tile-v262.frame-locked-v262 img{opacity:.65}

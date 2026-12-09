@@ -85,13 +85,14 @@
   }
  }
  async function write(action,data){
-  if(busy||!canUse())return;busy=true;const ticket=session;paint();note('Сохраняем…');
+  if(busy||!canUse())return;busy=true;const ticket=session,actor=owner;paint();note('Сохраняем…');
   try{
    const value=await window.exstraWalletV197.call(action,data,null,rpc);
    if(value?.ok!==true)throw Error('Сервер не подтвердил действие');
-   if(ticket!==session||owner!==getUser()?.nick)return;
-   status=value;confirmed='';renderer.put(owner,value.equipped);
+   if(actor!==getUser()?.nick)return;
    if(action==='buy')void window.exstraWalletV197.load(true).catch(()=>{});
+   if(ticket!==session)return;
+   status=value;confirmed='';renderer.put(actor,value.equipped);
    note(action==='buy'?'Рамка теперь в твоей коллекции.':action==='equip'?'Рамка надета.':'Рамка снята.');
   }catch(error){if(ticket===session)note(error.message||'Не удалось сохранить');}
   finally{if(ticket===session){busy=false;paint();}}
