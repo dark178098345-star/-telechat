@@ -1,0 +1,15 @@
+/* No per-message animations. A fixed drop shadow is composited with transform/opacity. */
+.avatar-frame-v262[data-mode=profile],.avatar-frame-v262[data-mode=preview]{--frame-halo-v262:3px;--frame-breathe-v262:1.009;--frame-period-v262:7s}
+.avatar-frame-v262[data-rarity=epic]{--frame-halo-v262:4px;--frame-breathe-v262:1.014;--frame-period-v262:6s}
+.avatar-frame-v262[data-rarity=legendary]{--frame-halo-v262:6px;--frame-breathe-v262:1.024;--frame-period-v262:5.2s}
+.avatar-frame-v262:is([data-mode=profile],[data-mode=preview])[data-ready]>.avatar-frame-image-v262{filter:drop-shadow(0 0 var(--frame-halo-v262) color-mix(in srgb,var(--frame-glow-v262),transparent 58%))}
+.avatar-frame-v262:is([data-mode=profile],[data-mode=preview])[data-ready]:is([data-rarity=epic],[data-rarity=legendary])::after{position:absolute;inset:0;content:'';pointer-events:none;opacity:0;background:radial-gradient(circle at 22% 32%,#fff 0 1px,var(--frame-glow-v262) 1.4px,transparent 4px),radial-gradient(circle at 73% 19%,#fff 0 1px,var(--frame-glow-v262) 1.5px,transparent 4px),radial-gradient(circle at 82% 71%,var(--frame-glow-v262) 0 1px,transparent 3px)}
+@media(prefers-reduced-motion:no-preference){
+ body[data-ui-motion-v184=full] .avatar-frame-v262:is([data-mode=profile],[data-mode=preview])[data-ready]>.avatar-frame-image-v262{animation:frame-breathe-v262 var(--frame-period-v262) ease-in-out infinite}
+ body[data-ui-motion-v184=full] .avatar-frame-v262:is([data-mode=profile],[data-mode=preview])[data-ready]:is([data-rarity=epic],[data-rarity=legendary])::after{animation:frame-glint-v262 8.8s ease-in-out infinite}
+ body[data-ui-motion-v184=lite] .avatar-frame-v262:is([data-mode=profile],[data-mode=preview])[data-ready]>.avatar-frame-image-v262{animation:frame-soft-v262 8s ease-in-out infinite}
+ body[data-frame-effects-paused-v262] .avatar-frame-v262::after,body[data-frame-effects-paused-v262] .avatar-frame-v262>.avatar-frame-image-v262{animation-play-state:paused!important}
+}
+@keyframes frame-breathe-v262{0%,100%{transform:scale(1);opacity:.92}50%{transform:scale(var(--frame-breathe-v262));opacity:1}}
+@keyframes frame-soft-v262{0%,100%{opacity:.9}50%{opacity:1}}
+@keyframes frame-glint-v262{0%,22%,31%,67%,74%,100%{transform:translateY(1px);opacity:0}26%,70%{transform:translateY(-1px);opacity:.84}}

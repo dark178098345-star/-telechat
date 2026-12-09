@@ -126,5 +126,9 @@
   const root=document.getElementById(id);if(!root)continue;
   changes.observe(root,id==='messages'?{childList:true,subtree:true,attributeFilter:['data-sender']}:{childList:true,subtree:true});enqueue(root);
  }
+ let nativeHidden=false;
+ function motion(){document.body.toggleAttribute('data-frame-effects-paused-v262',nativeHidden||document.hidden||!document.hasFocus());}
+ document.addEventListener('visibilitychange',motion);addEventListener('blur',motion);addEventListener('focus',motion);
+ addEventListener('telechat-native-visibility',event=>{nativeHidden=event.detail?.background===true;motion();});motion();
  window.exstraAvatarFramesV262=Object.freeze({catalog,rarities,draw,put,url});
 })();
