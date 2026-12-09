@@ -21,13 +21,15 @@ const types={'.html':'text/html; charset=utf-8','.js':'application/javascript','
   await p.goto('https://app.test/');await p.evaluate(async()=>{
    document.getElementById('l-login').value='alice';document.getElementById('l-pass').value='fixture-only';await doLogin();
    document.querySelector('#whats-new-v181[open]')?.close();
-   const rpc=sb.rpc.bind(sb);window.shopRequests=[];
+   const rpc=sb.rpc.bind(sb);window.shopRequests=[];window.shopWrites=[];
    sb.rpc=(name,args)=>{
     if(name==='exstra_avatar_frames_rpc_v262')return Promise.resolve({error:{code:'PGRST202',message:'schema cache'}});
+    if(name==='exstra_gift_send_v258'){shopWrites.push(args);return Promise.resolve({data:{ok:true},error:null});}
     if(name==='exstra_wallet_v197')shopRequests.push(args.p_action);
     if(name==='exstra_wallet_v197'&&args.p_action==='catalog')return Promise.resolve({data:{gifts:[
      {id:'spark_seed',name:'Обычная искра',rarity:'common',theme:'violet',price:15,limited:false},
      {id:'smoky_quartz',name:'Дымчатый кварц',rarity:'rare',theme:'graphite',price:298000,limited:false},
+     {id:'solar_dragon',name:'Солнечный дракон',rarity:'mythic',theme:'amber',price:4000,limited:false},
      {id:'glass_butterfly',name:'Летняя серия',rarity:'rare',theme:'blue',price:45000,limited:true,available_until:Date.now()+60000},
      {id:'first_moon',name:'Закрытый тираж',rarity:'rare',theme:'amber',price:150000,limited:true,available_until:1}
     ]}});
@@ -38,16 +40,31 @@ const types={'.html':'text/html; charset=utf-8','.js':'application/javascript','
   else await p.getByRole('button',{name:'Дополнительные разделы'}).click();
   const entry=p.locator(width<600?'#phone-more-v159 [data-exstra-shortcut=shop]':'#rail-extras-v194 [data-exstra-shortcut=shop]');
   await entry.click();const shop=p.locator('#profile-shop-v263[open]');
-  const cards=shop.locator('[data-product-kind=gift]');await cards.last().waitFor({state:'visible'});
-  assert.equal(await cards.count(),3);assert.equal(await shop.getByText('Обычная искра').count(),0);
+  const cards=shop.locator('[data-product-kind=gift]');await cards.first().waitFor({state:'visible'});
+  assert.equal(await cards.count(),4);assert.equal(await shop.getByText('Обычная искра').count(),0);
+  assert(await shop.getByRole('button',{name:/Солнечный дракон.*Подарить/}).isVisible());
+  assert.equal(await shop.getByRole('button',{name:/Закрытый тираж/}).count(),0,'Expired series do not fill the storefront');
+  await shop.locator('.shop-archive-v264 summary').click();
   assert(await shop.getByRole('button',{name:/Закрытый тираж/}).isDisabled());
+  await shop.locator('.shop-archive-v264 summary').click();
   assert(await shop.evaluate(n=>n.scrollWidth<=n.clientWidth+1));
 
-  await shop.getByRole('button',{name:/Дымчатый кварц/}).click();
+  await shop.getByRole('button',{name:/Дымчатый кварц.*Подарить/}).click();
   const gift=p.locator('#gift-card-v207[open]');await gift.getByRole('heading',{name:'Дымчатый кварц'}).waitFor();
   assert.equal(await p.locator('[data-gift-target]').inputValue(),'','No recipient selected on the shopper’s behalf');
   assert((await p.evaluate(()=>shopRequests)).every(action=>['catalog','state'].includes(action)),'Opening the showcase never purchases');
-  await gift.getByRole('button',{name:'Закрыть карточку подарка'}).click();
+  await gift.getByRole('button',{name:'Выбрать получателя'}).click();
+  const wallet=p.locator('#exstra-wallet-v197[open]'),next=wallet.getByRole('button',{name:'Продолжить',exact:true});
+  assert(await next.isDisabled());await wallet.locator('[data-gift-target]').fill('@alice');assert(await next.isDisabled());
+  await wallet.locator('[data-gift-target]').fill('@bob');await next.click();
+  await gift.getByRole('heading',{name:'Дымчатый кварц'}).waitFor();
+  await gift.getByRole('button',{name:/Подарить за/}).click();
+  const confirm=p.locator('.ex-wallet-confirm-v197[open]');await confirm.getByText(/Дымчатый кварц для @bob/).waitFor();
+  await confirm.getByRole('button',{name:'Отмена',exact:true}).click();
+  assert.equal(await p.evaluate(()=>shopWrites.length),0,'Cancelling confirmation never charges');
+  await gift.getByRole('button',{name:/Подарить за/}).click();await confirm.getByRole('button',{name:'Подтвердить'}).click();
+  await gift.waitFor({state:'hidden'});
+  assert.deepEqual(await p.evaluate(()=>shopWrites.map(call=>call.p_data)),[{gift:'smoky_quartz',target:'bob',note:'',expected_price:298000}]);
   await p.locator('#exstra-wallet-v197').evaluate(n=>n.close());
   await shop.getByRole('tab',{name:'Редкие подарки'}).focus();await p.keyboard.press('ArrowRight');
   assert.equal(await shop.getByRole('tab',{name:'Рамки'}).getAttribute('aria-selected'),'true');
@@ -58,6 +75,6 @@ const types={'.html':'text/html; charset=utf-8','.js':'application/javascript','
   await shop.getByRole('tab',{name:'Редкие подарки'}).click();await cards.first().waitFor();
   assert(await shop.isVisible());assert.deepEqual(errors,[]);await context.close();
  }
- console.log('PASS profile store: mobile/desktop navigation, rare only, expired disabled, correct gift and frame panels, migration fallback and no implicit charge.');
+ console.log('PASS profile store: live and archived cards, mobile/desktop, selected gift survives recipient pick, cancel and exact confirmed quote, frame preview fallback.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

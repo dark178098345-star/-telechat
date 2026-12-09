@@ -7,7 +7,7 @@
   next:'<path d="m10 6 6 6-6 6"/>'
  };
  const detail=name=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+decoration[name]+'</svg>';
- let dialog,confirmDialog,owner='',collectionTarget='',epoch=0,collectionRevision=0,tab='overview',catalog=null,catalogAt=0,catalogFlight=null,giftDeadline=0,giftView='send',working=false,confirmResolve=null;
+ let dialog,confirmDialog,owner='',collectionTarget='',epoch=0,collectionRevision=0,tab='overview',catalog=null,catalogAt=0,catalogFlight=null,giftDeadline=0,giftView='send',working=false,confirmResolve=null,selectedGift='';
  const grayTones=new Set(['graphite','silver']);
  const themes=new Set(['violet','blue','cyan','rose','amber','red','green','black','orange','indigo',...grayTones]);
  const debut=new Set(['party_sparkler','glass_butterfly','polar_lantern','velvet_planet','wish_bottle','aurora_jelly']);
@@ -34,6 +34,7 @@
   <section data-wallet-pane="gifts" hidden><div class="ex-gift-switch-v197"><button type="button" data-gift-mode="send" aria-pressed="true">Выбрать подарок</button><button type="button" data-gift-mode="collection" aria-pressed="false">Моя коллекция</button></div><div data-gift-send>
   <div class="ex-gift-spotlight-v233" data-gift-spotlight><div class="ex-gift-spot-copy-v233"><small>ВИТРИНА EXSTRACHAT</small><h3>Подарок с характером</h3><p data-gift-spot-caption>Выбери подарок и посмотри его в движении.</p></div><div class="ex-gift-spot-art-v233" data-gift-spot-art aria-hidden="true"></div></div>
   <div class="ex-gift-fields-v233"><label class="ex-wallet-label-v197">Кому подарить<input data-gift-target placeholder="@ник" maxlength="64" autocomplete="off"></label><label class="ex-wallet-label-v197">Послание<input data-gift-note maxlength="120" placeholder="Необязательно"></label></div>
+  <section class="ex-gift-selection-v264" data-gift-selection hidden><strong data-gift-selection-label></strong><button type="button" class="ex-primary-v197" data-gift-continue>Продолжить</button></section>
   <div class="ex-wallet-gifts-v197" data-wallet-gifts></div><p class="ex-muted-v197">Лимитированная коллекция — по прежним правилам: один подарок раз в 21 день. У creator ограничений нет.</p></div><div data-gift-collection hidden><div class="ex-gift-collection-head-v233"><small>ЛИЧНАЯ ВИТРИНА</small><h3 data-collection-title>Коллекция</h3></div><div class="ex-wallet-gifts-v197" data-owned-gifts></div></div></section>
   <section data-wallet-pane="history" hidden><div class="ex-wallet-intro-v242"><span aria-hidden="true">${icon('clock')}</span><div><h3>Движение Лун</h3><p class="ex-muted-v197">Подтверждённые операции по кошельку.</p></div></div><div class="ex-wallet-history-v197" data-wallet-history></div></section>
   <p class="ex-wallet-status-v197" role="status" data-wallet-status></p></div>`;document.body.append(dialog);
@@ -43,10 +44,20 @@
    const next=button.dataset.walletJump;if(next==='gifts')giftMode('send',owner,false);setTab(next);
    dialog.scrollTop=0;dialog.querySelector('[data-wallet-tab][aria-current=page]').focus({preventScroll:true});
   });
-  dialog.querySelector('[data-wallet-transfer]').onsubmit=e=>{e.preventDefault();transfer(e.target,false);};dialog.querySelector('[data-wallet-grant]').onsubmit=e=>{e.preventDefault();transfer(e.target,true);};dialog.addEventListener('close',()=>{epoch++;collectionRevision++;clearTimeout(giftDeadline);confirmDialog?.close();});
+  dialog.querySelector('[data-wallet-transfer]').onsubmit=e=>{e.preventDefault();transfer(e.target,false);};dialog.querySelector('[data-wallet-grant]').onsubmit=e=>{e.preventDefault();transfer(e.target,true);};dialog.addEventListener('close',()=>{epoch++;collectionRevision++;clearTimeout(giftDeadline);selectedGift='';paintGiftSelection();confirmDialog?.close();});
   dialog.querySelector('[data-gift-mode=send]').onclick=()=>giftMode('send');dialog.querySelector('[data-gift-mode=collection]').onclick=()=>giftMode('collection',collectionTarget||owner);
+  dialog.querySelector('[data-gift-target]').addEventListener('input',paintGiftSelection);
+  dialog.querySelector('[data-gift-target]').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&selectedGift){e.preventDefault();dialog.querySelector('[data-gift-continue]').click();}});
+  dialog.querySelector('[data-gift-continue]').onclick=e=>{if(!working&&selectedGift)previewGift(selectedGift,e.currentTarget);};
  }
  function normalize(value){const nick=String(value||'').trim().replace(/^@/,'').toLowerCase();if(!/^[a-z0-9_]{1,64}$/.test(nick))throw Error('Введи ник получателя латиницей, без пробелов');return nick;}
+ function paintGiftSelection(){
+  const row=dialog.querySelector('[data-gift-selection]'),gift=catalog?.find(item=>item.id===selectedGift&&!ended(item));
+  row.hidden=!gift;if(!gift)return;
+  const button=row.querySelector('[data-gift-continue]');
+  try{button.disabled=normalize(dialog.querySelector('[data-gift-target]').value)===owner;}catch(_){button.disabled=true;}
+  row.querySelector('[data-gift-selection-label]').textContent=gift.name+' · '+fmt(gift.price)+' Лун';
+ }
  async function confirm(title,description){if(confirmResolve)return false;if(!confirmDialog){confirmDialog=document.createElement('dialog');confirmDialog.className='ex-wallet-dialog-v197 ex-wallet-confirm-v197';confirmDialog.setAttribute('aria-labelledby','ex-wallet-confirm-title-v197');confirmDialog.innerHTML='<header><h2 id="ex-wallet-confirm-title-v197"></h2><button type="button" data-confirm-no aria-label="Закрыть">'+icon('close')+'</button></header><div class="ex-wallet-content-v197"><p data-confirm-description></p><div class="ex-wallet-footer-v197"><button type="button" data-confirm-no>Отмена</button><button type="button" class="ex-primary-v197" data-confirm-yes>Подтвердить</button></div></div>';document.body.append(confirmDialog);confirmDialog.querySelectorAll('[data-confirm-no]').forEach(b=>b.onclick=()=>confirmDialog.close());confirmDialog.querySelector('[data-confirm-yes]').onclick=()=>confirmDialog.close('yes');confirmDialog.addEventListener('close',()=>{const resolve=confirmResolve;confirmResolve=null;resolve?.(confirmDialog.returnValue==='yes');});}confirmDialog.querySelector('h2').textContent=title;confirmDialog.querySelector('[data-confirm-description]').textContent=description;confirmDialog.returnValue='';confirmDialog.showModal();return new Promise(resolve=>confirmResolve=resolve);}
  async function write(action,data,success){if(working)return {cancelled:true};const nick=owner;buttons(true);message('Ожидаем подтверждения сервера…');try{const reply=await api.mutate(action,data);if(owner!==nick||api.owner()!==nick)return {cancelled:true};message(success);try{await api.load(true);paint();}catch(_){message(success+' Баланс можно обновить кнопкой справа.');}
   const toast=window.exstraGiftToastsV257;
@@ -67,12 +78,21 @@
    if(nick!==api.owner())return {cancelled:true};if(ended(gift))throw Error('Коллекция уже закрыта');
    notify?.('Отправляем подарок…');
    const result=await write('gift',{gift:id,target,note,...(quote!=null?{expected_price:quote}:{})},'Подарок отправлен');
-   if(result?.ok)window.exstraProfileGiftOrbitV233?.invalidate(target);
+   if(result?.ok){selectedGift='';paintGiftSelection();window.exstraProfileGiftOrbitV233?.invalidate(target);}
    else if(result?.error?.startsWith('Цена подарка изменилась')){catalogAt=0;loadCatalog();}
    return result;
   }catch(e){message(e.message);return {ok:false,error:e.message};}
  }
- function previewGift(id,trigger,draft){const gift=catalog?.find(g=>g.id===id);if(!gift||working)return;let target='';try{target=normalize(dialog.querySelector('[data-gift-target]').value);}catch(_){}const note=String(draft??dialog.querySelector('[data-gift-note]').value).trim().slice(0,120);window.exstraGiftCardV207?.open(gift,{host:dialog,trigger,recipient:target,note,catalog:catalog.filter(g=>!ended(g)),onPick:(next,caption)=>previewGift(next,trigger,caption),onChoose:caption=>{dialog.querySelector('[data-gift-note]').value=caption??note;dialog.querySelector('[data-gift-target]').focus();},onSend:(notify,caption)=>sendGift(id,{target,note:caption??note},notify)});}
+ function previewGift(id,trigger,draft){
+  const gift=catalog?.find(g=>g.id===id);if(!gift||working)return;
+  if(ended(gift)){renderCatalog();message('Срок выпуска закончился. Выбери другой подарок.');return;}
+  const input=dialog.querySelector('[data-gift-target]');let target='';
+  try{const nick=normalize(input.value);if(nick!==owner)target=nick;}catch(_){}
+  const note=String(draft??dialog.querySelector('[data-gift-note]').value).trim().slice(0,120);
+  window.exstraGiftCardV207?.open(gift,{host:dialog,trigger,recipient:target,note,catalog:catalog.filter(g=>!ended(g)),onPick:(next,caption)=>previewGift(next,trigger,caption),onChoose:caption=>{
+   selectedGift=id;dialog.querySelector('[data-gift-note]').value=caption??note;paintGiftSelection();input.focus();
+  },onSend:(notify,caption)=>sendGift(id,{target,note:caption??note},notify)});
+ }
  function paint(){const s=state();if(!dialog||!s)return;text('[data-wallet-balance]',s.unlimited?'∞':fmt(s.balance));const premium=dialog.querySelector('[data-premium-state]');premium.dataset.active=String(s.forever||s.premium);premium.textContent=s.forever?'Навсегда':s.premium?'Активен':'Не подключён';text('[data-premium-detail]',s.forever?'Premium без ограничения срока.':s.premium?'Действует до '+date(s.until)+'. После окончания значок скроется, но картинка сохранится.':'2500 Лун на 30 дней или 40 000 навсегда.');dialog.querySelector('[data-creator-zone]').hidden=owner!=='creator';
   const list=dialog.querySelector('[data-wallet-history]');
   if(!s.history.length){
@@ -138,6 +158,7 @@
   group(fragment,'Редкая коллекция',active);group(fragment,'Серый спектр',gray);group(fragment,'Новые подарки',fresh);group(fragment,'Подарки на любой день',regular);group(fragment,'Архив коллекции',archive,true);
   if(!fragment.childNodes.length)fragment.append('Коллекция пока недоступна.');
   list.replaceChildren(fragment);
+  paintGiftSelection();
   const store=dialog.querySelector('[data-gift-spotlight]'),spot=store.querySelector('[data-gift-spot-art]');
   store.dataset.live=String(!!active.length);
   const closeAt=active.length?Math.min(...active.map(gift=>Number(gift.available_until))):0;
@@ -151,7 +172,7 @@
  function contacts(){window.exstraWalletRecipientsV198?.mount(dialog);}
  async function open(options={}){
   if(!api.owner())return;if(!dialog)build();window.exstraGiftCardV207?.close(false);confirmDialog?.close();owner=api.owner();const g=++epoch;
-  collectionTarget=options.target||owner;dialog.querySelector('[data-gift-mode=collection]').textContent=collectionTarget===owner?'Моя коллекция':'Коллекция @'+collectionTarget;
+  selectedGift='';paintGiftSelection();collectionTarget=options.target||owner;dialog.querySelector('[data-gift-mode=collection]').textContent=collectionTarget===owner?'Моя коллекция':'Коллекция @'+collectionTarget;
   if(!dialog.open)dialog.showModal();
   if(options.target){dialog.querySelector('[data-gift-target]').value='@'+options.target;dialog.querySelector('[data-wallet-transfer] [name=target]').value='@'+options.target;}
   else if(typeof options.giftId==='string'){dialog.querySelector('[data-gift-target]').value='';dialog.querySelector('[data-gift-note]').value='';}

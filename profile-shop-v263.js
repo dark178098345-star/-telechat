@@ -2,7 +2,7 @@
 (()=>{'use strict';
  const account=()=>{try{return me?.nick||'';}catch(_){return '';}};
  const giftId=/^[a-z0-9_-]{1,64}$/;
- const rarity={rare:'Редкий',epic:'Эпический',legendary:'Легендарный'};
+ const rarity={rare:'Редкий',epic:'Эпический',legendary:'Легендарный',mythic:'Мифический'};
  const ikon=name=>window.telechatIconsV125?.html(name)||'';
  const setText=(node,value)=>{node.textContent=value;return node;};
  const moon=value=>Number(value).toLocaleString('ru-RU')+' Лун';
@@ -15,7 +15,7 @@
   dialog.innerHTML=`<header class="shop-head-v263"><div><small>EXSTRACHAT · КОЛЛЕКЦИИ</small><h2 id="profile-shop-title-v263">Магазин</h2></div><button type="button" data-shop-close aria-label="Закрыть">×</button></header>
    <div class="shop-intro-v263"><strong>Особенные вещи для твоего профиля</strong><p>Выбери подарок для друга или примерь рамку на свою аватарку.</p></div>
    <div class="shop-tabs-v263" role="tablist" aria-label="Разделы магазина"><button type="button" role="tab" id="shop-tab-gifts-v263" aria-controls="shop-collection-v263" aria-selected="true" data-shop-tab="gifts">Редкие подарки</button><button type="button" role="tab" id="shop-tab-frames-v263" aria-controls="shop-collection-v263" aria-selected="false" data-shop-tab="frames" tabindex="-1">Рамки</button></div>
-   <section id="shop-collection-v263" class="shop-collection-v263" role="tabpanel" aria-labelledby="shop-tab-gifts-v263"><p class="shop-status-v263" role="status"></p><div class="shop-products-v263"></div></section>`;
+   <section id="shop-collection-v263" class="shop-collection-v263" role="tabpanel" aria-labelledby="shop-tab-gifts-v263"><p class="shop-status-v263" role="status"></p><div class="shop-products-v263"></div><details class="shop-archive-v264" hidden><summary>Закрытые серии <span></span></summary><p>Срок выпуска закончился. Эти подарки больше не продаются.</p><div class="shop-products-v263"></div></details></section>`;
   document.body.append(dialog);
   $('[data-shop-close]').onclick=()=>dialog.close();
   dialog.addEventListener('close',()=>{clearTimeout(deadline);revision++;if(origin?.isConnected)origin.focus({preventScroll:true});});
@@ -64,15 +64,17 @@
    const image=new Image(144,144);image.alt='';image.loading='lazy';image.decoding='async';image.src=window.exstraAvatarFramesV262.url(item.compactFile);art.append(image);
   }
   const label=type==='gift'?(item.limited?'Лимитированный':rarity[item.rarity]):window.exstraAvatarFramesV262.rarities[item.rarity];
-  node.append(art,setText(document.createElement('small'),label),setText(document.createElement('strong'),item.name),
-   setText(document.createElement('span'),closed?'Серия закрыта':type==='gift'?moon(item.price):'Примерить'));
+  node.append(art,setText(document.createElement('small'),label),setText(document.createElement('strong'),item.name));
+  if(type==='gift'&&!closed)node.append(setText(document.createElement('small'),moon(item.price)));
+  const action=setText(document.createElement('span'),closed?'Серия закрыта':type==='gift'?'Подарить':'Примерить');
+  if(!closed)action.className='shop-action-v264';node.append(action);
   return node;
  }
  async function show(next){
-  const nick=owner,id=++revision,list=$('.shop-products-v263');view=next;clearTimeout(deadline);
+  const nick=owner,id=++revision,list=$('.shop-products-v263'),archiveBox=$('.shop-archive-v264'),archiveList=archiveBox.querySelector('.shop-products-v263');view=next;clearTimeout(deadline);
   for(const tab of dialog.querySelectorAll('[data-shop-tab]')){const selected=tab.dataset.shopTab===view;tab.setAttribute('aria-selected',String(selected));tab.tabIndex=selected?0:-1;}
   $('#shop-collection-v263').setAttribute('aria-labelledby',`shop-tab-${view}-v263`);
-  list.replaceChildren();window.exstraGiftArtV198?.watch?.(list);report(view==='gifts'?'Загружаем редкие подарки…':'Загружаем рамки…');
+  list.replaceChildren();archiveBox.hidden=true;archiveBox.open=false;archiveList.replaceChildren();window.exstraGiftArtV198?.watch?.(list);window.exstraGiftArtV198?.watch?.(archiveList);report(view==='gifts'?'Загружаем редкие подарки…':'Загружаем рамки…');
   const current=()=>dialog.open&&id===revision&&nick===account();
   try{
    const items=await (view==='gifts'?gifts(nick):window.exstraAvatarFramesV262.catalog());
@@ -80,9 +82,11 @@
    const now=Date.now();
    if(view==='gifts'){
     const active=items.filter(item=>!ended(item,now)),archive=items.filter(item=>ended(item,now));
-    list.append(...active.map(item=>card(item,'gift')),...archive.map(item=>card(item,'gift',true)));
+    list.append(...active.map(item=>card(item,'gift')));
+    archiveBox.hidden=!archive.length;archiveBox.querySelector('summary span').textContent=archive.length?' · '+archive.length:'';
+    archiveList.append(...archive.map(item=>card(item,'gift',true)));window.exstraGiftArtV198?.watch?.(archiveList);
     window.exstraGiftArtV198?.watch?.(list);
-    report(!items.length?'Редких подарков пока нет.':!active.length?'Сейчас ни одна редкая серия не открыта.':'Подарки отправляются через кошелёк.');
+    report(!items.length?'Редких подарков пока нет.':!active.length?'Сейчас нет редких подарков в продаже.':'В продаже · выбери подарок и получателя');
     const endTimes=active.filter(item=>item.limited).map(item=>item.until);
     if(endTimes.length)deadline=setTimeout(()=>{if(current())void show('gifts');},Math.min(2147483647,Math.max(20,Math.min(...endTimes)-now+20)));
    }else{
