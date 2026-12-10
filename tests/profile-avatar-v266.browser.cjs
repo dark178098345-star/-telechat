@@ -66,6 +66,8 @@ async function measure(page) {
           await page.waitForFunction(id => document.querySelector('#view-profile-avatar .avatar-frame-v262[data-ready] img')?.src.includes(id), id);
           const { host, face, frame, name, card, dotInset } = await measure(page);
           const label = `${width}px ${panel ? 'panel' : 'classic'} ${id}`;
+          const size = panel ? (width <= 560 ? 82 : 103) : (width <= 560 ? 104 : 112);
+          assert.equal(host.width, size, `${label}: uses the compact profile size`);
           assert(face.width >= unframed.face.width - 1, `${label}: portrait should not shrink to make room for the frame`);
           assert(Math.abs(face.width - face.height) < 1, `${label}: portrait stays square before its circular crop`);
           assert(Math.abs(host.x + host.width / 2 - face.x - face.width / 2) < 1, `${label}: portrait stays centered`);

@@ -8,16 +8,16 @@ html body :is(#view-profile-avatar,#chat-av,#contacts-list .av,#messages .messag
    space so the portrait fits the opening without shrinking to a chat-sized avatar. */
 html body #user-profile-modal .user-profile-card #view-profile-avatar[data-avatar-frame-v262=profile]{
   box-sizing:border-box;
-  width:124px!important;height:124px!important;border-width:0;
+  width:112px!important;height:112px!important;border-width:0;
 }
 html body:not([data-profile-layout-v196=panel]) #user-profile-modal #view-profile-avatar[data-avatar-frame-v262=profile]{
-  margin-top:-48px;margin-bottom:22px;
+  margin-top:-44px;margin-bottom:20px;
 }
 html body[data-profile-layout-v196=panel] #user-profile-modal .user-profile-card>.user-profile-body:has(>#view-profile-avatar[data-avatar-frame-v262=profile]){
   grid-template-columns:max-content minmax(0,1fr);
 }
 html body[data-profile-layout-v196=panel] #user-profile-modal .user-profile-card #view-profile-avatar[data-avatar-frame-v262=profile]{
-  width:110px!important;height:110px!important;
+  width:103px!important;height:103px!important;
 }
 #user-profile-modal #view-profile-avatar[data-avatar-frame-v262=profile].av-online:not(.v74-blocked-avatar)::after{
   /* Center the 14px dot on the portrait's lower-right edge, not the artwork's corner. */
@@ -29,10 +29,10 @@ html body[data-profile-layout-v196=panel] #user-profile-modal .user-profile-card
 }
 @media(max-width:560px){
   html body #user-profile-modal .user-profile-card #view-profile-avatar[data-avatar-frame-v262=profile]{
-    width:112px!important;height:112px!important;
+    width:104px!important;height:104px!important;
   }
   html body[data-profile-layout-v196=panel] #user-profile-modal .user-profile-card #view-profile-avatar[data-avatar-frame-v262=profile]{
-    width:88px!important;height:88px!important;
+    width:82px!important;height:82px!important;
   }
   #user-profile-modal .user-profile-card:has(#view-profile-avatar[data-avatar-frame-v262=profile]) .profile-gift-satellite-v233{
     --gift-orb-size:min(28px,calc(var(--gift-orbit-size) * .4));
