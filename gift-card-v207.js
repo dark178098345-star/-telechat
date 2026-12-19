@@ -205,6 +205,14 @@
   get('[data-gift-card-series]').textContent=gift.limited?'Лимитированная серия':grayTones.has(gift.theme)?'Серый спектр':'Коллекция ExstraChat';
   get('[data-gift-card-subtitle]').textContent=view.owned&&gift.id!==undefined?'Подарок №'+gift.id:'Маленький знак большого внимания';
   get('[data-gift-card-details]').replaceChildren();
+  if(view.owned&&window.exstraXRC?.eligible(gift)&&/^[1-9][0-9]{0,18}$/.test(String(gift.id))){
+   const number=window.exstraXRC.serial(gift.id);
+   get('[data-gift-card-subtitle]').textContent=number;
+   if(nick(gift.owner_nick||options.ownerNick)===view.account){
+    const manage=document.createElement('button');manage.type='button';manage.className='xrc-entry';manage.textContent='Открыть в XRC ↗';
+    manage.onclick=()=>window.exstraXRC.open(gift.id);row('Коллекция',manage);
+   }
+  }
   if(view.owned){row('От кого',person(gift.sender_nick,view));row('Владелец',person(gift.owner_nick||options.ownerNick,view));row('Получен',date(gift.created_at));if(gift.price!==undefined)row('Стоимость при получении',price(gift.price));}
   else{row('Получатель',view.recipient?person(view.recipient,view):'Пока не выбран');row('Стоимость',price(gift.price));}
   row('Редкость',rarities[gift.rarity]||(gift.limited?'Лимитированный':'Коллекционный'));

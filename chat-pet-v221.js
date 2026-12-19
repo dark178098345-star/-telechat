@@ -126,6 +126,7 @@
   }
   function paint(svg,mood,talking,extras) {
     if(!svg)return;
+    window.exstraCompanion?.dress(svg);
     const feeling=moods.get(mood)||'calm';
     if(svg.dataset.feeling!==feeling)svg.dataset.feeling=feeling;
     if(svg.hasAttribute('data-talk')!==talking)svg.toggleAttribute('data-talk',talking);

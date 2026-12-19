@@ -138,7 +138,7 @@
  }
  function currentMood(now){if(now<until)return mood;if($('record-btn')?.dataset.voiceState==='recording')return 'record';if(document.activeElement?.id==='message-edit-input-v36')return 'think';if(musicPlaying)return 'dance';if(now<typingUntil)return 'typing';if(now<readingUntil)return 'read';if(document.activeElement===input)return 'focus';return remoteTyping?'curious':'idle';}
  function clearSpeech(){speechUntil=0;if(speech){speech.hidden=true;speech.textContent='';}stage?.classList.remove('pe-talking-v165');}
- function say(text){const now=performance.now();if(!prefs.speech||!prefs.enabled||stage.hidden||now<speechUntil||now-lastSpeech<3000)return false;lastSpeech=now;speechUntil=lastSpeech+4200;speech.textContent=text;speech.hidden=false;stage.classList.add('pe-talking-v165');if(isPet())renderPet();return true;}
+ function say(text){const now=performance.now();if(!text||!prefs.speech||!prefs.enabled||stage.hidden||now<speechUntil||now-lastSpeech<3000||isPet()&&window.exstraCompanion?.quiet())return false;lastSpeech=now;speechUntil=lastSpeech+4200;speech.textContent=text;speech.hidden=false;stage.classList.add('pe-talking-v165');if(isPet())renderPet();return true;}
  function reply(expression,text){
   const model=window.telechatPixelEmotionsV163,value=messageText(text),analysis=model?.analyze?.(value);
   const topic=analysis?.mood===expression?analysis.topic:expression,list=model?.replies?.[topic]||replies[expression];if(!list)return;
@@ -146,7 +146,8 @@
   let fingerprint=2166136261;for(const char of value.normalize('NFKC').toLowerCase().replace(/\s+/g,' ').trim())fingerprint=Math.imul(fingerprint^char.codePointAt(0),16777619);
   const now=performance.now(),id=topic+':'+(fingerprint>>>0);for(const [item,ts] of recentReplies)if(now-ts>=30000)recentReplies.delete(item);
   if(recentReplies.has(id))return;const count=replyCounts.get(topic)||0;
-  if(say(list[count%list.length])){replyCounts.set(topic,count+1);recentReplies.set(id,now);if(recentReplies.size>32)recentReplies.delete(recentReplies.keys().next().value);}
+  const original=list[count%list.length],line=isPet()?window.exstraCompanion?.line(expression,original,count):null;
+  if(say(line||original)){replyCounts.set(topic,count+1);recentReplies.set(id,now);if(recentReplies.size>32)recentReplies.delete(recentReplies.keys().next().value);}
  }
  function tick(now){
   if(!running)return;frame=requestAnimationFrame(tick);if(now-lastFrame<50)return;lastFrame=now;
@@ -266,6 +267,11 @@
    const source=row._messageSourceV136;if(!source)continue;
    const id=String(source.id||source.client_id||row.dataset.messageKeyV105||row.dataset.id||'');if(!id||seen.has(id))continue;seen.add(id);
    if(first||source.from_nick===owner||source.deleted||source.chat_key&&source.chat_key!==key||!Number.isFinite(Number(source.ts))||Math.abs(Date.now()-Number(source.ts))>30000)continue;
+   const game=window.exstraPlay?.parse(source.text);
+   if(game){
+    if(game.ply===1&&game.b===owner&&game.actor===source.from_nick)window.dispatchEvent(new CustomEvent('exstra-play-result',{detail:{owner,result:'invite'}}));
+    continue;
+   }
    const expression=emotion(source.text);react(expression||'curious',expression?emotionDuration(expression):1500,!!expression);if(expression)reply(expression,source.text);
    if(window.exstraNimbFlightV222?.celebrates(expression)&&Math.abs(Date.now()-Number(source.ts))<=6000){flightRow=row;flightMood=expression;}
   }
@@ -296,6 +302,7 @@
   $('pe-aura-v158').checked=prefs.aura;dialog.classList.toggle('pe-has-aura-v158',prefs.aura&&!pet);
   if(nimb){
    $('pe-title-v155').textContent=pet?'Питомец Нимб':'Живые глазки';
+   window.exstraCompanion?.mount(dialog,testMood);
    dialog.querySelector('.pe-preview-v155>span').textContent=pet?nimb.localSky().label+' · Нажми на каплю, чтобы она поплыла по инерции.':'Смотрят, радуются и переживают вместе с тобой';
    dialog.querySelector('.pe-catalog-v155').hidden=pet;
    dialog.querySelectorAll('[data-nimb-control],[data-pe-pet-demo]').forEach(node=>node.hidden=!pet);
@@ -408,5 +415,5 @@
  }
  document.addEventListener('visibilitychange',sync);window.addEventListener('pagehide',()=>{nativeHidden=true;sync();});window.addEventListener('pageshow',()=>{nativeHidden=false;sync();});window.addEventListener('telechat-native-visibility',event=>{nativeHidden=event.detail?.background===true;sync();});
  document.addEventListener('keydown',event=>{if(dialog?.open&&event.key==='Escape'){event.preventDefault();event.stopImmediatePropagation();dialog.close();}},true);
- window.telechatPixelEyesV155=Object.freeze({open,react,refresh:sync,getState:()=>({owner,enabled:prefs.enabled,style:prefs.style,shake:prefs.shake,aura:prefs.aura,speech:prefs.speech,character:prefs.character,petSound:prefs.petSound,petFlight:prefs.petFlight,petSize:prefs.petSize,petDragging:!!drag?.away(),talking:prefs.speech&&performance.now()<speechUntil,musicPlaying,mood:currentMood(performance.now()),running})});sync();scheduleScan();
+ window.telechatPixelEyesV155=Object.freeze({open,react,refresh:sync,celebrate:(expression,line)=>{if(!isPet()||!prefs.enabled)return;react(expression,2200,true);say(line);},getState:()=>({owner,enabled:prefs.enabled,style:prefs.style,shake:prefs.shake,aura:prefs.aura,speech:prefs.speech,character:prefs.character,petSound:prefs.petSound,petFlight:prefs.petFlight,petSize:prefs.petSize,petDragging:!!drag?.away(),talking:prefs.speech&&performance.now()<speechUntil,musicPlaying,mood:currentMood(performance.now()),running})});sync();scheduleScan();
 })();

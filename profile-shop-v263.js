@@ -17,6 +17,10 @@
    <div class="shop-tabs-v263" role="tablist" aria-label="Разделы магазина"><button type="button" role="tab" id="shop-tab-gifts-v263" aria-controls="shop-collection-v263" aria-selected="true" data-shop-tab="gifts">Редкие подарки</button><button type="button" role="tab" id="shop-tab-frames-v263" aria-controls="shop-collection-v263" aria-selected="false" data-shop-tab="frames" tabindex="-1">Рамки</button></div>
    <section id="shop-collection-v263" class="shop-collection-v263" role="tabpanel" aria-labelledby="shop-tab-gifts-v263"><p class="shop-status-v263" role="status"></p><div class="shop-products-v263"></div><details class="shop-archive-v264" hidden><summary>Закрытые серии <span></span></summary><p>Срок выпуска закончился. Эти подарки больше не продаются.</p><div class="shop-products-v263"></div></details></section>`;
   document.body.append(dialog);
+  if(window.exstraXRC){
+   const market=control('Биржа XRC  ↗',()=>window.exstraXRC.open());
+   market.className='xrc-entry';$('.shop-intro-v263').append(market);
+  }
   $('[data-shop-close]').onclick=()=>dialog.close();
   dialog.addEventListener('close',()=>{clearTimeout(deadline);revision++;if(origin?.isConnected)origin.focus({preventScroll:true});});
   dialog.addEventListener('click',event=>{
