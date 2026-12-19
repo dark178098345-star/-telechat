@@ -116,9 +116,14 @@
       if(now){
         // Opening a whole dialog and its initial tab are one visual entrance.
         if(!item.closest('[inert]')&&![...active.keys()].some(parent=>parent!==item&&parent.contains(item))){
+          if(item.matches('.user-profile-card')){
+            // One short reveal; moving the name and the bio separately makes live updates jump.
+            play(item,[{opacity:.88},{opacity:1}],125,{easing:curves.out,opacityOnly:true});
+            return;
+          }
           reveal(item,rule[2]);
           if(rule[2]==='dialog'&&policy()==='full'){
-            const blocks=item.matches('.user-profile-card')?item.querySelectorAll('.user-profile-name,.user-profile-bio,.user-profile-actions'):item.querySelectorAll(':scope > header,:scope > footer');
+            const blocks=item.querySelectorAll(':scope > header,:scope > footer');
             [...blocks].slice(0,2).forEach((block,i)=>play(block,[{opacity:.62,transform:'translateY(4px)'},{opacity:1,transform:'none'}],duration.fast,{delay:38+i*34,opacityOnly:false}));
           }
         }

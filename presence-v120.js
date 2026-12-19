@@ -175,7 +175,12 @@
   window.updateStatusBar=function(){if(!chat()){avatar($('chat-av'),{state:'offline'});return oldStatus?.apply(this,arguments);}paintHeader();return refresh(false,chat()).then(()=>paintHeader());};
   window.updateOnline=()=>publish();
   const oldContacts=window.renderContacts;if(typeof oldContacts==='function')window.renderContacts=async function(...args){const result=await oldContacts.apply(this,args);paint();refresh();return result;};
-  const oldProfile=window.openUserProfile;if(typeof oldProfile==='function')window.openUserProfile=async function(nick,...args){const result=await oldProfile.call(this,nick,...args);paintProfile(nick);await refresh(false,nick);paintProfile(nick);return result;};
+  const oldProfile=window.openUserProfile;
+  if(typeof oldProfile==='function')window.openUserProfile=async function(nick,...args){
+    const pending=oldProfile.call(this,nick,...args);
+    const presence=refresh(false,nick).then(()=>paintProfile(nick));
+    const [result]=await Promise.all([pending,presence]);return result;
+  };
   const oldLogin=window.doLogin;if(typeof oldLogin==='function')window.doLogin=async function(...args){const result=await oldLogin.apply(this,args);wake();return result;};
   window.addEventListener('telechat-music-state-v97',event=>{
     musicPlaying=event.detail?.playing===true;musicOwner=account();publish();schedulePaint();

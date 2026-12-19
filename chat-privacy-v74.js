@@ -64,10 +64,11 @@
   function applyProfile(){
     ensureProfileUi();const nick=normalize(viewedProfileNickV5),self=nick&&nick===normalize(me?.nick);
     const row=document.getElementById('user-profile-privacy-v74');if(row)row.hidden=!nick||self;
-    if(!nick||self)return;
+    if(!nick||self){document.getElementById('view-profile-avatar')?.classList.remove('v74-blocked-avatar');return;}
     const blockOn=isBlocked(nick),muteOn=isMuted(nick),avatar=document.getElementById('view-profile-avatar'),seen=document.getElementById('view-profile-seen');
     avatar?.classList.toggle('v74-blocked-avatar',blockOn);
-    if(seen){
+    if(window.telechatPresenceV120?.paintProfile)window.telechatPresenceV120.paintProfile(nick);
+    else if(seen){
       if(blockOn){seen.textContent='был давно';seen.style.color='#ff7189';}
       else{
         const user=userCache[viewedProfileNickV5]||userCache[nick];
@@ -124,7 +125,12 @@
   }
 
   const previousProfile=openUserProfile;
-  openUserProfile=async function(nick){const result=await previousProfile(nick);applyProfile();return result;};
+  openUserProfile=function(nick,...args){
+    const pending=previousProfile(nick,...args);
+    // Local privacy controls must already target this person on the first frame.
+    if(normalize(viewedProfileNickV5)===normalize(nick))applyProfile();
+    return pending;
+  };
   const previousOpenChat=openChat;
   openChat=async function(nick){const result=await previousOpenChat(nick);applyHeader();return result;};
   const previousStatus=updateStatusBar;

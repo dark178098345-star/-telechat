@@ -250,7 +250,16 @@
   };
 
   const openProfileBeforeV19=openUserProfile;
-  openUserProfile=async function(nick,...args){const profileTask=openProfileBeforeV19(nick,...args),moderationTask=loadModerationUserV19(nick);const [value,user]=await Promise.all([profileTask,moderationTask]);if(lower(viewedProfileNickV5)===lower(nick))renderProfileRoleV19(user||userCache[lower(nick)]);return value;};
+  openUserProfile=async function(nick,...args){
+    const key=lower(nick),actor=me?.nick,profileTask=openProfileBeforeV19(nick,...args);
+    const current=()=>key&&actor===me?.nick&&lower(viewedProfileNickV5)===key;
+    const cached=actor===key?me:userCache[key];
+    if(current())renderProfileRoleV19(cached);
+    const roleTask=loadModerationUserV19(key).then(user=>{
+      if(current()&&user&&(user.role!==cached?.role||user.verified!==cached?.verified||!cached))renderProfileRoleV19(user);
+    }).catch(()=>{}); // A failed role lookup must not block the profile.
+    const [value]=await Promise.all([profileTask,roleTask]);return value;
+  };
   const closeProfileBeforeV19=closeUserProfile;closeUserProfile=function(){closeModerationV19();targetV19=null;return closeProfileBeforeV19();};
 
   // Moderation owns role badges, including creator. Retire the older whole-body watcher.

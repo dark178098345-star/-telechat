@@ -48,7 +48,13 @@
  function open(nick){if(!self()||nick===self()||!/^[a-z0-9_]{1,64}$/i.test(nick))return;begin({peer:nick,key:chatKey(self(),nick),title:'Материалы с @'+nick});}
  async function openRoom(room,initial='image'){const actor=self();if(!actor||!room?.id||(typeof currentRoom==='undefined'||String(currentRoom?.id)!==String(room.id)))return;if(dialog?.open)close();const version=++epoch;try{const data=await window.exstraRoomsModelV177?.details(room);if(version!==epoch||actor!==self()||String(currentRoom?.id)!==String(room.id)||!data?.room)return;begin({room:true,key:'room_'+room.id,title:'Материалы · '+data.room.name},initial);}catch(_){if(actor===self())window.showToast?.('Не удалось открыть материалы. Проверь доступ к группе или каналу.');}}
  function mount(nick){const body=document.querySelector('#user-profile-modal .user-profile-body');if(!body)return;let b=$('shared-media-profile-v152');if(!b){b=document.createElement('button');b.type='button';b.id='shared-media-profile-v152';b.innerHTML=symbol('folder')+'<span>Фото, файлы и ссылки</span><span aria-hidden="true">›</span>';body.append(b);}b.hidden=!self()||nick===self();b.onclick=()=>open(nick);}
- const before=window.openUserProfile;if(typeof before==='function')window.openUserProfile=async function(nick,...args){const result=await before.call(this,nick,...args);if(typeof viewedProfileNickV5!=='undefined'&&viewedProfileNickV5===nick)mount(nick);return result;};
+ const before=window.openUserProfile;
+ if(typeof before==='function')window.openUserProfile=function(nick,...args){
+  const pending=before.call(this,nick,...args);
+  const target=String(nick||'').toLowerCase();
+  if(typeof viewedProfileNickV5!=='undefined'&&target&&viewedProfileNickV5===target)mount(target);
+  return pending;
+ };
  window.telechatSharedMediaV152=Object.freeze({open,openRoom,close,mount,links,classify});
  window.addEventListener('telechat-account-ready-v175',()=>{if(owner&&owner!==self())close();});
 })();
