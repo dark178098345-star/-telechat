@@ -12,6 +12,7 @@ async function fixture(b) {
       body: '<style>body{background:#171820;color:#eee;font:14px system-ui}#messages{padding:20px}.msg-bubble{background:#2b2835;padding:16px;border-radius:18px}.ctx-menu{position:fixed;left:20px;top:170px;background:#24222e;padding:10px;border-radius:22px;display:none}.ctx-menu.show{display:block}.ctx-reactions-v36{display:grid}.ctx-item{display:block;color:white;background:none;border:0;padding:10px}.msg-meta{padding:5px}</style><div id="messages"><div class="msg" data-id="1"><div class="msg-bubble">Привет! Нажми или удерживай реакцию.</div><div class="msg-meta">12:00</div></div></div><div class="ctx-menu" id="ctx-menu"></div>',
     }),
   );
+  await require('./emoji-assets.cjs')(p);
   await p.goto('https://reaction.test/');
   await p.addStyleTag({ path: path.join(root, 'reactions-v126.css') });
   await p.evaluate(() => {
@@ -150,7 +151,8 @@ async function fixture(b) {
     );
     const preview = await p.locator('.reaction-preview-v213').boundingBox();
     assert(preview.x >= 0 && preview.x + preview.width <= 390);
-    await p.screenshot({ path: path.join(root, 'outputs/reaction-hold-v213.png') });
+    assert(await p.locator('.reaction-preview-v213 svg image').isVisible());
+    await p.screenshot({ path: path.join(root, 'outputs/reaction-hold-fluent.png') });
     await p.mouse.up();
     await p.waitForTimeout(30);
     assert.equal(

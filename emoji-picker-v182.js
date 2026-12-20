@@ -16,9 +16,11 @@
  let group='all',view='emoji',query='',items=[],offset=0,grid,search,more,observer,tabs,track,marker,activeTab,searchIndex,searchMotion,footerCount;
  const motion=()=>!matchMedia('(prefers-reduced-motion:reduce)').matches&&!['off','lite'].includes(document.body.dataset.uiMotionV184);
  const normalize=value=>value.normalize('NFKC').toLocaleLowerCase('ru').replaceAll('ё','е').replaceAll('\uFE0F','').trim();
+ // Keep the rendered set together without reordering per-account recents.
+ const choices=[...art.all,art.get('🔥')].sort((a,b)=>Number(art.has3D(b.id))-Number(art.has3D(a.id)));
  function matches(item,words){
   if(!words.length)return true;
-  searchIndex??=new Map(art.all.map(x=>[x.id,normalize([x.label,x.keywords,x.token,x.emoji,x.id].join(' '))]));
+  searchIndex??=new Map(choices.map(x=>[x.id,normalize([x.label,x.keywords,x.token,x.emoji,x.id,art.has3D(x.id)?'3d 3д':''].join(' '))]));
   const haystack=searchIndex.get(item.id);return words.every(word=>haystack?.includes(word));
  }
  function stopSearchMotion(){searchMotion?.cancel();searchMotion=null;}
@@ -79,7 +81,7 @@
  }
  function chunk(){if(offset>=items.length)return;const fragment=document.createDocumentFragment();for(const item of items.slice(offset,offset+24)){const b=document.createElement('button');b.type='button';b.className='emoji-item-v80';b.dataset.teleEmoji=item.token;b.dataset.emojiId=item.id;b.title=item.label;b.setAttribute('aria-label','Вставить '+item.label);b.innerHTML=item.html;b.onclick=()=>choose(item);fragment.append(b);}offset+=24;more.before(fragment);more.hidden=offset>=items.length;more.textContent='Ещё эмоции ('+Math.max(0,items.length-offset)+')';}
  function observeMore(){if(more&&!more.hidden&&picker.classList.contains('open')&&!document.hidden)observer?.observe(more);}
- function render(){if(!grid||view!=='emoji')return false;observer?.disconnect();const q=normalize(query),words=q?q.split(/\s+/u):[];items=(group==='recent'?recent().map(t=>art.get(t)):art.all.filter(x=>group==='all'||x.group===group)).filter(x=>matches(x,words));
+ function render(){if(!grid||view!=='emoji')return false;observer?.disconnect();const q=normalize(query),words=q?q.split(/\s+/u):[];items=(group==='recent'?recent().map(t=>art.get(t)):choices.filter(x=>group==='all'||x.group===group)).filter(x=>matches(x,words));
   footerCount.textContent=items.length+' эмодзи';
   const emptyKind=items.length?'':group==='recent'&&!q?'emoji':'emoji-search';
   if(emptyKind&&grid.querySelector('.emoji-empty-v80')?.dataset.emptyKindV219===emptyKind)return false;
@@ -142,7 +144,7 @@
  function close(){picker.classList.remove('open');observer?.disconnect();stopSearchMotion();}
  function toggle(event){event?.stopPropagation();mount();if(picker.classList.contains('open'))close();else{if(document.body.classList.contains('telechat-phone-v159')&&document.activeElement?.id==='msg-input')document.activeElement.blur();picker.classList.add('open');placeMarker();if(view==='emoji'){if(!more||group==='recent')render();else observeMore();}}}
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&picker.classList.contains('open')){event.preventDefault();close();document.querySelector('.composer-tool[onclick*="toggleEmojiPicker"]')?.focus({preventScroll:true});}});
- window.buildEmojiPicker=mount;window.toggleEmojiPicker=toggle;window.exstraEmojiPickerV182=Object.freeze({mount,close,count:()=>art.all.length});
+ window.buildEmojiPicker=mount;window.toggleEmojiPicker=toggle;window.exstraEmojiPickerV182=Object.freeze({mount,close,count:()=>choices.length});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)observer?.disconnect();else if(view==='emoji')observeMore();});
  window.addEventListener('telechat-account-ready-v175',()=>{if(group==='recent'&&picker.classList.contains('open'))render();});
 })();

@@ -1,5 +1,5 @@
-/* Original code-native artwork: shared sculpted shapes, per-expression features.
- * No fonts, downloaded pictures, raster sheets, filters or perpetual animation. */
+/* Microsoft Fluent Emoji 3D (1ffb34c7), MIT: assets/emoji-fluent/LICENSE.
+ * Custom expressions and unavailable files use the local vector artwork. */
 (()=>{'use strict';const catalog=window.exstraEmojiCatalogV182;if(!catalog)return;let serial=0;
  const p=(d,fill='#624439',stroke='',width=2)=>'<path d="'+d+'" fill="'+fill+'"'+(width===0?'':' stroke="'+(stroke||fill)+'" stroke-width="'+(stroke?width:.65)+'"')+' stroke-linecap="round" stroke-linejoin="round"/>';
  const e=(x,y,rx,ry,fill,extra='')=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+fill+'" '+extra+'/>';
@@ -119,14 +119,36 @@
   case 'heart':return heart(50,23,2.8);
   default:if(prop.startsWith('hand-'))return g('hand',gesture(prop.slice(5)));throw Error('Missing emoji artwork: '+prop);
  }}
- function html(item){const id='ex182-'+(++serial)+'-',prop=item.prop,headless=prop.startsWith('hand-')||['67','heart','skull','fire-symbol'].includes(prop),tint=prop==='devil'?['#f1dcff','#c89ce9','#9867c4']:prop==='pale'?['#fcfae9','#dfdfd1','#b2b6ae']:item.id==='curse'?['#ffd09d','#ff9361','#e05543']:['#fff1bd','#ffdb76','#efa83e'];
+ const fluent=new Set([
+  'smile','heart-eyes','laugh','cry','surprise','cool','joy-tears','shush','tongue','sad',
+  'smirk','eye-roll','sleep','fever','unamused','nerd','star-eyes','blank','grin','kiss',
+  'mind-blown','curse','bandage','rofl','zip','think','scream','relaxed','devil','money',
+  'hearts','party','sweat-laugh','hug','skull','heart-hands','thumb','clap','heart','fire'
+ ]);
+ function svg(item,content,revision){
+  return '<svg class="tele-emoji-art-v127 reaction-art-v126 exstra-emoji-art-v182" data-emoji-id="'+item.id+'" data-emoji-motion="'+item.motion+'" data-art-revision="'+revision+'" viewBox="-3 -3 106 106" fill="none" aria-hidden="true" focusable="false">'+content+'</svg>';
+ }
+ function html(item){
+  if(!fluent.has(item.id))return vector(item);
+  const image='<image href="./assets/emoji-fluent/'+item.id+'.png" width="100" height="100" pointer-events="none"/>';
+  return svg(item,g('body',item.id==='fire'?g('flame',image):image),'fluent');
+ }
+ function vector(item){const id='ex182-'+(++serial)+'-',prop=item.prop,headless=prop.startsWith('hand-')||['67','heart','skull','fire-symbol'].includes(prop),tint=prop==='devil'?['#f1dcff','#c89ce9','#9867c4']:prop==='pale'?['#fcfae9','#dfdfd1','#b2b6ae']:item.id==='curse'?['#ffd09d','#ff9361','#e05543']:['#fff1bd','#ffdb76','#efa83e'];
   const defs='<defs><radialGradient id="IDskin" cx=".34" cy=".24" r=".86"><stop stop-color="'+tint[0]+'"/><stop offset=".52" stop-color="'+tint[1]+'"/><stop offset="1" stop-color="'+tint[2]+'"/></radialGradient><radialGradient id="IDiris" cx=".35" cy=".25" r=".85"><stop stop-color="#8b5c3a"/><stop offset=".6" stop-color="#503022"/><stop offset="1" stop-color="#35251f"/></radialGradient><radialGradient id="IDheart" cx=".3" cy=".15" r=".95"><stop stop-color="#ff91a4"/><stop offset=".36" stop-color="#ff486e"/><stop offset="1" stop-color="#cb244b"/></radialGradient><linearGradient id="IDwater" x2="0" y2="1"><stop stop-color="#c4f3ff"/><stop offset="1" stop-color="#51b6e7"/></linearGradient><radialGradient id="IDred" cx=".3" cy=".2" r=".9"><stop stop-color="#ffba8a"/><stop offset=".4" stop-color="#fa7052"/><stop offset="1" stop-color="#d73c39"/></radialGradient><radialGradient id="IDbubble"><stop stop-color="#ffd8ec"/><stop offset="1" stop-color="#f485c0"/></radialGradient><radialGradient id="IDbone" cx=".35" cy=".2" r=".9"><stop stop-color="#fffdf0"/><stop offset="1" stop-color="#c4b4a0"/></radialGradient><linearGradient id="IDmouth" x2="0" y2="1"><stop stop-color="#63352f"/><stop offset="1" stop-color="#964c46"/></linearGradient><linearGradient id="IDtongue" x2="0" y2="1"><stop stop-color="#ffb1b5"/><stop offset="1" stop-color="#e7778e"/></linearGradient><linearGradient id="IDglasses" x2=".3" y2="1"><stop stop-color="#62616e"/><stop offset="1" stop-color="#2b303f"/></linearGradient><radialGradient id="IDblush"><stop stop-color="#f5986b" stop-opacity=".4"/><stop offset="1" stop-color="#f5986b" stop-opacity="0"/></radialGradient><linearGradient id="IDfire" x2=".2" y2="1"><stop stop-color="#ffb94e"/><stop offset=".55" stop-color="#ff803b"/><stop offset="1" stop-color="#ee4c40"/></linearGradient></defs>';
   const face=headless?'':e(50,89,27,2.5,'#26180b0d')+e(50,51,36.5,37,'url(#IDskin)')+p('M23 35C27 17 47 12 62 19C46 15 30 22 23 35Z','#fff7dc50')+e(27,60,13,9,'url(#IDblush)')+e(73,60,13,9,'url(#IDblush)')+eyes(item.eyes)+mouth(item.mouth)+(item.eyes==='cry'?g('tears',p('M28 48Q33 46 38 48C37 58 39 72 36 79Q33 84 30 79C27 72 29 57 28 48ZM62 48Q67 46 72 48C71 58 73 72 70 79Q67 84 64 79C61 72 63 57 62 48Z','url(#IDwater)')+line('M31 53v18m34-18v18','#fff7',1.6)):'');
   const artwork=prop==='fire-symbol'?g('flame',p('M51 7C55 28 79 31 80 53C87 45 86 41 86 41C103 70 83 93 53 94C20 94 6 76 13 55C16 46 22 40 22 40C22 51 27 56 31 58C28 32 48 28 51 7Z','url(#IDfire)'))+g('core',p('M53 44C57 58 71 63 69 76C68 88 58 93 49 91C33 89 29 76 37 66Q41 62 42 56Q44 65 47 67Q52 57 53 44Z','#ffdd78')+p('M50 72Q61 83 52 90Q42 91 43 82Z','#fff1b2')):background(prop)+face+props(prop);
-  return '<svg class="tele-emoji-art-v127 reaction-art-v126 exstra-emoji-art-v182" data-emoji-id="'+item.id+'" data-emoji-motion="'+item.motion+'" data-art-revision="213" viewBox="-3 -3 106 106" fill="none" aria-hidden="true" focusable="false">'+(defs+g('body',artwork)).replaceAll('ID',id)+'</svg>';
+  return svg(item,(defs+g('body',artwork)).replaceAll('ID',id),'213');
  }
  const all=catalog.all.map(item=>Object.freeze({...item,color:item.group==='love'?'#f46b8d':'#ffcf43',get html(){return html(item);}})),byId=new Map(all.map(x=>[x.id,x]));
  // Preserve renderer/reaction API, not the retired artwork or picker.
- const fire=Object.freeze({id:'fire',emoji:'🔥',token:'🔥',label:'Огонь',color:'#ff924e',motion:'fire',prop:'fire-symbol',get html(){return html(this);}});
- window.telechatEmojiArtV127=Object.freeze({all,get:token=>{if(token==='🔥')return fire;const item=token==='🥰'?catalog.get('hearts'):catalog.get(token);return item?byId.get(item.id):undefined;}});
+ const fire=Object.freeze({id:'fire',emoji:'🔥',token:'🔥',label:'Огонь',group:'characters',color:'#ff924e',motion:'fire',prop:'fire-symbol',get html(){return html(this);}});
+ // A cold offline cache must never leave an empty message or reaction.
+ if(typeof document!=='undefined')document.addEventListener('error',event=>{
+  if(event.target.localName!=='image')return;
+  const root=event.target.closest('.tele-emoji-art-v127[data-art-revision="fluent"]');
+  if(!root)return;
+  const item=root.dataset.emojiId==='fire'?fire:byId.get(root.dataset.emojiId);
+  if(item)root.outerHTML=vector(item);
+ },true);
+ window.telechatEmojiArtV127=Object.freeze({all,has3D:id=>fluent.has(id),get:token=>{if(token==='🔥')return fire;const item=token==='🥰'?catalog.get('hearts'):catalog.get(token);return item?byId.get(item.id):undefined;}});
 })();

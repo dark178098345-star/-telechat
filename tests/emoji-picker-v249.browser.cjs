@@ -7,7 +7,8 @@ async function fixture(browser,width){
  await page.route('https://emoji.test/**',route=>route.fulfill({contentType:'text/html',body:
   '<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{--bg:#151522;--bg2:#1c1a2b;--bg3:#26243c;--text:#eee;--text2:#bab6cd;--text3:#9894ae;--border:#4b4565;--accent:#9372ec;--accent3:#c8b4fb;margin:0;min-height:130vh}.emoji-picker{position:fixed}.emoji-picker:not(.open){visibility:hidden}</style>'+
   '<textarea id="msg-input"></textarea><button class="composer-tool" onclick="toggleEmojiPicker(event)">Эмодзи</button><div id="emoji-picker" class="emoji-picker"></div>'}));
- await page.goto('https://emoji.test/');
+ await require('./emoji-assets.cjs')(page);
+ await page.goto('https://emoji.test/app/');
  await page.evaluate(phone=>{document.body.classList.toggle('telechat-phone-v159',phone);window.me={nick:'alice'};},width<600);
  await page.addStyleTag({content:read('emoji-studio-v182.css')});
  for(const script of ['emoji-catalog-v182.js','emoji-art-v182.js','emoji-picker-v182.js'])await page.addScriptTag({content:read(script)});
@@ -23,6 +24,7 @@ async function fixture(browser,width){
    const art=await item.locator('.tele-emoji-art-v127').boundingBox();
    assert(art.width>=36&&art.width<=40&&art.height===art.width);
    const initial=await panel.boundingBox();
+   if(width===390)await panel.screenshot({path:path.join(__dirname,'../outputs/emoji-fluent-phone.png')});
    assert(initial.x>=0&&initial.x+initial.width<=width+1);
    assert.equal(await panel.evaluate(n=>getComputedStyle(n).backdropFilter),width<600?'blur(6px)':'blur(10px)');
    const footer=panel.locator('.emoji-studio-foot-v80'),counter=footer.locator('span');
@@ -59,6 +61,11 @@ async function fixture(browser,width){
    assert.equal(await counter.textContent(),'14 эмодзи');
    await page.locator('[data-category=all]').click();
    const field=panel.locator('input[type=search]');
+   for(const query of ['3D','3д']){
+    await field.fill(query);
+    assert.equal(await counter.textContent(),'40 эмодзи');
+    assert.equal(await grid.locator('.emoji-item-v80 svg:not([data-art-revision=fluent])').count(),0);
+   }
    await field.fill('СЛЕЗЫ РАДОСТИ');
    assert.equal(await grid.locator('button[data-emoji-id=joy-tears]').count(),1);
    await field.fill('🥊');

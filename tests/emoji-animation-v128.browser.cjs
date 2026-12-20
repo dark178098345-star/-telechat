@@ -4,7 +4,9 @@ const root=path.resolve(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f
  const browser=await chromium.launch({channel:'msedge',headless:true});
  try{
   const p=await browser.newPage({viewport:{width:1100,height:850}}),errors=[];p.on('pageerror',e=>errors.push(e.message));
-  await p.setContent('<div id="messages"></div>');
+  await require('./emoji-assets.cjs')(p);
+  await p.route('https://emoji.test/app/',route=>route.fulfill({contentType:'text/html',body:'<div id="messages"></div>'}));
+  await p.goto('https://emoji.test/app/');
   await p.addStyleTag({content:'body{background:#10101b;color:#eee;font:15px Arial;margin:20px}#messages{height:420px;overflow:auto;display:flex;flex-wrap:wrap;align-content:start;gap:12px}.msg{padding:10px;border-radius:20px;background:#242035}.tele-emoji-v127{cursor:pointer}'});
   for(const f of ['reactions-v126.css','tele-emoji-v127.css'])await p.addStyleTag({content:read(f)});
   await p.evaluate(()=>{
@@ -22,7 +24,7 @@ const root=path.resolve(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f
    const result=await p.evaluate(mode=>{telechatEmojiMotionV128.stopAll();const svg=document.querySelector(`[data-emoji-motion="${mode}"]`);const ok=telechatEmojiMotionV128.animate(svg);const animations=svg.getAnimations({subtree:true}).filter(a=>a.constructor.name==='Animation');return {ok,parts:animations.map(a=>a.effect.target.dataset.emojiPart),frames:animations.map(a=>a.effect.getKeyframes()),bounded:animations.every(a=>{const t=a.effect.getTiming();return t.iterations<Infinity&&t.duration*t.iterations+t.delay<=1800;})};},mode);
    assert(result.ok&&result.parts.length,mode+' has a real animation');assert(result.bounded,mode+' is short and finite');signatures.push(JSON.stringify(result.frames));
    if(mode==='heart')assert.deepEqual(result.parts,['body']);
-   if(mode==='sleep')assert(result.parts.includes('sleep')||result.parts.includes('mouth'),'Sleepy variants animate Zs or breathing');
+   if(mode==='sleep')assert(result.parts.some(x=>['sleep','mouth','body'].includes(x)),'Sleepy variants animate Zs or breathing');
   }
   assert(new Set(signatures).size>=10,'semantic animations must not all be the same bounce');
   await p.waitForTimeout(1900);assert.equal(await p.evaluate(()=>telechatEmojiMotionV128.info().active),0,'completed animations release all tracking');
@@ -42,7 +44,7 @@ const root=path.resolve(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f
   await p.evaluate(()=>appendMessage({id:100,text:'😀 😀 😀 😀 😀 😀'}));await p.waitForFunction(()=>telechatEmojiMotionV128.info().active===4);await p.evaluate(()=>telechatEmojiMotionV128.stopAll());
   await p.evaluate(()=>{window.pending=appendMessage({id:101,text:'❤️',wait:true});key='b';finishAppend();});await p.evaluate(()=>pending);await p.waitForTimeout(50);assert.equal(await p.evaluate(()=>telechatEmojiMotionV128.info().active),0,'late append after chat navigation does not animate');
   await p.evaluate(()=>{document.querySelector('#messages').replaceChildren();for(const emoji of ['❤️','😡','😭','😴','😘','😈']){const div=document.createElement('div');div.className='msg';div.innerHTML=renderMessageContent(emoji);document.querySelector('#messages').append(div);telechatEmojiMotionV128.animate(div);}});
-  fs.mkdirSync(path.join(root,'outputs'),{recursive:true});await p.waitForTimeout(180);await p.screenshot({path:path.join(root,'outputs','emoji-motion-v128.png')});
+  fs.mkdirSync(path.join(root,'outputs'),{recursive:true});await p.waitForTimeout(180);await p.screenshot({path:path.join(root,'outputs','emoji-motion-fluent.png')});
   await p.waitForTimeout(1900);assert.equal(await p.evaluate(()=>telechatEmojiMotionV128.info().active),0);assert.deepEqual(errors,[]);
   console.log('PASS semantic emoji motion: 14 current semantic modes, detail targets, finite duration, capped concurrency, history/new-message/duplicate handling, DOM removal, off-screen, native/browser background, reduced motion, chat switch');
  }finally{await browser.close();}

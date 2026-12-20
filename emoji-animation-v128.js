@@ -44,11 +44,15 @@
     play('drop',[{transform:'translate(1px,-3px)',opacity:0},{transform:'translate(0,0)',opacity:1,offset:.3},{transform:'translate(-2px,5px)',opacity:0}],420,{iterations:3,stagger:100});break;
    case 'moon':play('star',[{transform:'scale(1) rotate(0deg)',opacity:1},{transform:'scale(.65) rotate(-15deg)',opacity:.4},{transform:'scale(1.3) rotate(20deg)',opacity:1},{transform:'scale(1) rotate(0deg)',opacity:1}],1400);break;
    case 'sleep':
+    if(svg.dataset.artRevision==='fluent'){
+     play('body',transforms('scale(1)','translateY(2px) rotate(-5deg) scale(1.02,.96)','scale(1)'),1600,{origin:'50% 90%'});
+     break;
+    }
     play('sleep',[{transform:'translateY(0)',opacity:1},{transform:'translateY(-5px)',opacity:0,offset:.65},{transform:'translateY(0)',opacity:1}],1600);
     play('mouth',transforms('scale(1)','scale(1.3,.8)','scale(1)'),1600);break;
    case 'laugh':play('body',transforms('rotate(0deg)','rotate(-7deg) translateY(-2px)','rotate(7deg)','rotate(-5deg) translateY(-2px)','rotate(0deg)'),1100);play('tears',transforms('translateY(0)','translateY(2px)','translateY(0)'),550,{iterations:2});break;
    case 'joy':play('body',transforms('translateY(0)','translateY(-3px) scale(1.04)','translateY(0)','translateY(-1px)','translateY(0)'),900);play('eyes',transforms('scaleY(1)','scaleY(.15)','scaleY(1)'),350,{delay:200});break;
-   case 'love':play('hearts',pulse,1150);break;
+   case 'love':play(svg.dataset.artRevision==='fluent'?'body':'hearts',pulse,1150);break;
    case 'tender':play('body',transforms('rotate(0deg)','rotate(-5deg)','rotate(4deg)','rotate(0deg)'),1200);play('hearts',transforms('scale(1)','scale(1.2)','scale(1)'),1000,{stagger:120});break;
    case 'kiss':play('body',transforms('rotate(0deg)','rotate(-4deg) scale(1.02)','rotate(0deg)'),1200);play('hearts',[{transform:'translate(0,0) scale(1)',opacity:1},{transform:'translate(3px,-4px) scale(1.25)',opacity:1,offset:.4},{transform:'translate(5px,-7px) scale(.7)',opacity:0,offset:.8},{transform:'translate(0,0) scale(1)',opacity:1}],1200);break;
    case 'cool':play('body',transforms('rotate(0deg)','rotate(-3deg)','rotate(0deg)'),1000);play('glasses',transforms('translateY(0)','translateY(2px) rotate(-3deg)','translateY(0)'),1000);play('shine',[{opacity:1},{opacity:.2},{opacity:1}],1000);break;
