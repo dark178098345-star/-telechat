@@ -7,6 +7,14 @@
 }
 body.theme-light #music-dock-v230{--md-accent:#207657}
 #music-dock-v230[hidden],#music-dock-v230 [hidden]{display:none!important}
+#music-dock-v230[data-site-active] :is(.md-controls-v230,.md-timeline-v230,[data-dock-elapsed]),
+#music-dock-v230[data-site-active] [data-dock-music=compact]::after{display:none}
+#music-dock-v230[data-site-active] .md-title-v230{margin-bottom:0}
+#music-dock-v230[data-site-active] .md-cover-v230{background:linear-gradient(135deg,#347a8d,#294566)}
+#music-dock-v230 .md-sites{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+#music-dock-v230 [data-site]{background:var(--md-deck);font-size:12px;font-weight:600;min-height:36px;padding:6px}
+#music-dock-v230 [data-site=off],#music-dock-v230 [data-site=switch]{grid-column:1/-1;background:none;color:var(--md-muted);width:100%;overflow-wrap:anywhere}
+#music-dock-v230 [data-site=switch]{border-top:1px solid var(--md-line);border-radius:0;color:var(--md-accent)}
 #music-dock-v230,#music-dock-v230 *,#app-restart-v216,#app-restart-v216 *{box-sizing:border-box}
 #music-dock-v230:not([hidden]){animation:md-enter-v245 .19s ease-out both}
 #music-dock-v230 .md-head-v230{

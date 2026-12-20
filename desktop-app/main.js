@@ -186,6 +186,11 @@ ipcMain.handle('telechat:get-version', event => {
   return isMainAppFrame(event) ? app.getVersion() : '';
 });
 
+ipcMain.handle('telechat:site-listening', (event, id, action) => {
+  if (!isMainAppFrame(event) || !sitesWorkspace) return null;
+  if (action === 'state') return sitesWorkspace.listening();
+  return sitesWorkspace.listeningAction(id, action);
+});
 ipcMain.handle('telechat:open-browser', (event, url, mode) => {
   if (!isMainAppFrame(event) || typeof url !== 'string' || !['embedded','window'].includes(mode)) return { ok: false };
   return sitesWorkspace?.open(url, mode) || { ok: false, error: 'Окно сайтов ещё не готово' };
@@ -246,7 +251,10 @@ if (!hasSingleInstanceLock) {
     Menu.setApplicationMenu(null);
     desktopUpdater = new DesktopUpdater({ app, net, quit: () => { isQuitting = true; setTimeout(() => app.quit(), 500); } });
     createTray();
-    sitesWorkspace = new SitesWorkspace(require('electron'), () => { showMainWindow(); return mainWindow; });
+    sitesWorkspace = new SitesWorkspace(require('electron'), () => { showMainWindow(); return mainWindow; }, snapshot => {
+      const wc = mainWindow?.webContents;
+      if (wc && !wc.isDestroyed() && isTelechatUrl(wc.getURL())) wc.send('telechat:site-listening-changed', snapshot);
+    });
 
     session.defaultSession.setPermissionCheckHandler((_webContents, permission, requestingOrigin) => {
       let origin = ''; try { origin = new URL(requestingOrigin).origin; } catch {}

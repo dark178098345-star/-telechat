@@ -11,7 +11,9 @@ const { SiteHistory } = require('./history');
 const { showPageMenu } = require('./context-menu');
 
 class SitesWorkspace {
-  constructor(electron, getMainWindow = () => null) {
+  constructor(electron, getMainWindow = () => null, onListening = () => {}) {
+    this.onListening = onListening;
+    this.listeningMark = 'null';
     this.e = electron; this.getMainWindow = getMainWindow;
     this.window = null; this.host = null; this.chrome = null; this.mode = 'hidden';
     this.tabs = []; this.active = 0; this.nextId = 0; this.notice = ''; this.mark = '';
@@ -150,6 +152,7 @@ class SitesWorkspace {
     for (const tab of this.tabs) this.destroyView(tab);
     if (this.chrome?.webContents && !this.chrome.webContents.isDestroyed()) this.chrome.webContents.close({ waitForBeforeUnload: false });
     this.chrome = null; this.tabs = []; this.active = 0; this.mark = ''; this.mode = 'hidden'; this.editorOpen = false; this.alwaysOnTop = false;
+    this.publishListening();
     this.shortcuts = new ShortcutStore(); this.favicons = new FaviconCache();
   }
   current() { return this.tabs.find(tab => tab.id === this.active); }
@@ -170,7 +173,38 @@ class SitesWorkspace {
         canBack: !!tab.view?.webContents?.navigationHistory.canGoBack(), canForward: !!tab.view?.webContents?.navigationHistory.canGoForward(),
         audible: !!tab.view?.webContents?.isCurrentlyAudible(), muted: !!tab.view?.webContents?.isAudioMuted(), background: !!tab.background })) };
   }
+  // Only the single explicitly selected source is visible outside the browser.
+  listening() {
+    const tab = this.profileActive && this.tabs.find(item => item.background);
+    const wc = tab?.view?.webContents;
+    if (!wc || wc.isDestroyed() || !safePage(tab.url)) return null;
+    return { id: tab.id, host: new URL(tab.url).hostname, muted: wc.isAudioMuted(),
+      playing: !tab.error && (!!tab.mediaPlaying || wc.isCurrentlyAudible()) };
+  }
+  publishListening() {
+    const snapshot = this.listening(), mark = JSON.stringify(snapshot);
+    if (mark === this.listeningMark) return;
+    this.listeningMark = mark;
+    this.onListening(snapshot);
+  }
+  listeningAction(id, action) {
+    if (!Number.isInteger(id) || this.listening()?.id !== id || this.profileBusy) return false;
+    const tab = this.tabs.find(item => item.id === id);
+    if (action === 'open') {
+      this.select(id);
+      return this.open('', this.mode === 'window' ? 'window' : 'embedded').ok;
+    }
+    if (action === 'off') this.setBackground(tab, false);
+    else if (action === 'mute') {
+      const wc = tab.view.webContents;
+      tab.muted = !wc.isAudioMuted();
+      wc.setAudioMuted(tab.muted);
+      this.publish();
+    } else return false;
+    return true;
+  }
   publish() {
+    this.publishListening();
     if (!this.chrome?.webContents || this.chrome.webContents.isDestroyed()) return;
     const state = this.state(), mark = JSON.stringify(state);
     if (this.mark === mark) return;
@@ -230,7 +264,10 @@ class SitesWorkspace {
     wc.on('did-navigate-in-page', (_event, url, main) => { if (main && safePage(url)) { tab.url = url; if (valid()) history.visit(tab.url, tab.title); } changed(); });
     wc.on('page-title-updated', (_event, title) => { tab.title = String(title || new URL(tab.url).hostname).slice(0, 120); if (valid() && !tab.loading) history.visit(tab.url, tab.title); changed(); });
     wc.on('page-favicon-updated', (_event, urls) => { if (valid()) icons.observe(tab.url,urls); });
-    wc.on('media-started-playing', changed); wc.on('media-paused', changed);
+    wc.on('media-started-playing', () => { tab.mediaPlaying = true; changed(); });
+    wc.on('media-paused', () => { tab.mediaPlaying = false; changed(); });
+    wc.on('audio-state-changed', changed);
+    wc.on('did-navigate', () => { tab.mediaPlaying = false; changed(); });
     wc.on('did-fail-load', (_event, code, _description, _url, main) => {
       if (!main || code === -3) return;
       tab.loading = false; tab.error = [-200, -201, -202, -203].includes(code) ? 'Не удалось проверить безопасность соединения.' : 'Не удалось открыть страницу. Проверь адрес и подключение.'; changed();

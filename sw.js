@@ -1,4 +1,4 @@
-const CACHE_NAME='telechat-shell-v269-instant-profiles';
+const CACHE_NAME='telechat-shell-v270-site-player';
 const appBasePath=new URL('./',self.location.href).pathname;
 const APP_SHELL=[
   './acrylic-surfaces-v231.css?v=231',
@@ -199,8 +199,8 @@ const APP_SHELL=[
   './music-card-v97.css?v=247',
   './profile-music-v97.js?v=247',
   './music-library-v96.js?v=246',
-  './music-start-v216.js?v=245',
-  './music-start-v216.css?v=245',
+  './music-start-v216.js?v=270',
+  './music-start-v216.css?v=270',
   './music-library-v96.css?v=230',
   './appearance-mode-v95.js?v=95',
   './chat-foundation-v94.css?v=94',

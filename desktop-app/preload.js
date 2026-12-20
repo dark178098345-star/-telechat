@@ -139,6 +139,15 @@ contextBridge.exposeInMainWorld('telechatDesktop', {
   isDesktop: true,
   updaterVersion: 2,
   browserVersion: 3,
+  siteListening(id, action) {
+    return ipcRenderer.invoke('telechat:site-listening', id, action);
+  },
+  onSiteListening(callback) {
+    if (typeof callback !== 'function') return () => {};
+    const receive = (_event, snapshot) => callback(snapshot);
+    ipcRenderer.on('telechat:site-listening-changed', receive);
+    return () => ipcRenderer.removeListener('telechat:site-listening-changed', receive);
+  },
   openBrowser(url = '', mode = 'embedded') {
     return ipcRenderer.invoke('telechat:open-browser', String(url || ''), mode === 'window' ? 'window' : 'embedded');
   },

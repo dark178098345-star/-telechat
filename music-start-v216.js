@@ -21,6 +21,13 @@
  const time=value=>{const n=Math.floor(seconds(value));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');};
  let card,parts,latest,owner='',meta='',artURL='',trackKey='',expanded=false,started=false,dragging=false;
  let layoutFrame=0,seekMark=0;
+ const desktop=window.telechatDesktop;
+ let site=null,music=null,showSite=false,revision=0;
+ function siteAction(action){
+  if(!site||owner!==nick())return;
+  desktop.siteListening(site.id,action).catch(()=>window.showToast?.('Не удалось связаться с вкладкой'));
+  if(action==='open')setExpanded(false);
+ }
  function cover(value){
   if(typeof value!=='string'||!value)return '';
   if(/^data:image\/(png|jpeg|webp|avif|gif);base64,[a-z0-9+/=]+$/i.test(value))return value.length<=300000?value:'';
@@ -55,6 +62,16 @@
    button('toggle','Воспроизвести',icon('play'))+button('next','Следующий трек',icon('next'))+
    button('stop','Остановить музыку и закрыть плеер',icon('stop'))+'</div><p data-dock-error role="status" hidden></p></div>';
   const $=s=>card.querySelector(s);
+  if(desktop?.onSiteListening){
+   $('#music-dock-controls-v230').insertAdjacentHTML('beforeend',
+    '<div class="md-sites" hidden><button type="button" data-site="open">К сайту</button><button type="button" data-site="mute"></button><button type="button" data-site="off">Отключить фоновый режим</button></div><button type="button" data-site="switch" hidden></button>');
+   card.addEventListener('click',event=>{
+    const action=event.target.closest('[data-site]')?.dataset.site;
+    if(!action||!site||card.hidden||owner!==nick())return;
+    if(action==='switch'){showSite=!showSite;renderSource();}
+    else if(showSite)siteAction(action);
+   });
+  }
   parts={image:$('img'),title:$('.md-title-v230'),fullTitle:$('.md-detail-v245 strong'),artist:$('small'),controls:$('#music-dock-controls-v230'),
    compact:$('[data-dock-music=compact]'),toggle:$('[data-dock-music=toggle]'),previous:$('[data-dock-music=previous]'),
    next:$('[data-dock-music=next]'),repeat:$('[data-dock-music=repeat]'),seek:$('input'),elapsed:$('[data-dock-elapsed]'),
@@ -65,6 +82,10 @@
   card.addEventListener('click',event=>{
    const action=event.target.closest('[data-dock-music]')?.dataset.dockMusic;
    if(!action||card.hidden||!owner||nick()!==owner)return;
+   if(showSite&&action!=='compact'){
+    if(action==='library')siteAction('open');
+    return;
+   }
    const player=core();
    if(action==='library'){if(window.telechatMusicHubV117?.open)window.telechatMusicHubV117.open();else player?.openLocal?.(parts.library);}
    else if(action==='compact')setExpanded(!expanded);
@@ -84,7 +105,7 @@
   parts.seek.addEventListener('input',()=>showTimes(Number(parts.seek.value),Number(parts.seek.max),false));
   parts.seek.addEventListener('change',()=>{
    dragging=false;
-   if(nick()!==owner||!latest?.track||card.hidden)return;
+   if(showSite||nick()!==owner||!latest?.track||card.hidden)return;
    seekMark=performance.now()+350;core()?.seek?.(Number(parts.seek.value));
   });
   const finish=()=>{dragging=false;};
@@ -193,9 +214,71 @@
   setText(parts.error,info.error?'Не удалось воспроизвести. Нажми повтор.':'');
   if(!previous)present();
  }
- window.addEventListener('telechat-music-progress-v117',event=>update(event.detail));
- window.addEventListener('telechat-account-ready-v175',reset);
- window.addEventListener('pagehide',reset);
+ function renderSource(){
+  if(!nick())return;
+  if(owner!==nick())reset();
+  if(!site)showSite=false;
+  if(showSite){
+   if(!mount())return;
+   const title=site.host.replace(/^www\./i,'');
+   const playing=site.playing&&!site.muted;
+   started=true;dragging=false;seekMark=0;
+   latest={track:{title,artist:site.muted?'Звук выключен':playing?'Сейчас играет':'Нет воспроизведения'}};
+   updateMeta(latest.track);
+   card.dataset.playing=String(playing);
+   card.removeAttribute('data-track-error');
+   parts.error.hidden=true;
+   setText(card.querySelector('[data-site=mute]'),site.muted?'Включить звук':'Без звука');
+   present();
+  }else update(music);
+  if(!card)return;
+  card.toggleAttribute('data-site-active',showSite);
+  card.querySelector('.md-sites').hidden=!showSite;
+  setText(card.querySelector('.md-detail-v245>span'),showSite?'Фоновое прослушивание':'Сейчас играет');
+  const label=showSite?'Открыть сайт':'Открыть раздел музыки';
+  parts.library.setAttribute('aria-label',label);parts.library.title=label;
+  const change=card.querySelector('[data-site=switch]');
+  change.hidden=!site||!music?.track;
+  setText(change,showSite?'К плееру музыки':'К сайту · '+(site?.host||''));
+ }
+ function receive(value){
+  revision++;
+  const next=value&&Number.isInteger(value.id)&&typeof value.host==='string'?value:null;
+  if(!next&&!site)return;
+  if(next&&(!site||site.id!==next.id||!music?.track))showSite=true;
+  site=next;
+  renderSource();
+ }
+ function syncSite(){
+  if(!desktop?.onSiteListening||!nick())return;
+  const stamp=++revision;
+  desktop.siteListening(0,'state').then(value=>{if(stamp===revision)receive(value);}).catch(()=>{});
+ }
+ window.addEventListener('telechat-music-progress-v117',event=>{
+  const info=event.detail;
+  if(!desktop?.onSiteListening)return update(info);
+  if(info?.track&&info.track.owner!==nick())return;
+  const wasPlaying=music?.track&&!music.paused&&!music.loading;
+  const hadTrack=!!music?.track;
+  music=info;
+  if(!site)return update(info);
+  if(!info?.track)showSite=true;
+  else if(!wasPlaying&&!info.paused&&!info.loading&&!info.error)showSite=false;
+  if(showSite!==!!card?.hasAttribute('data-site-active')||hadTrack!==!!info?.track)renderSource();
+  else if(!showSite)update(info);
+ });
+ function clearSources(){revision++;site=music=null;showSite=false;reset();
+  if(card?.hasAttribute('data-site-active')){
+   card.removeAttribute('data-site-active');card.querySelector('.md-sites').hidden=true;
+   setText(card.querySelector('.md-detail-v245>span'),'Сейчас играет');
+   parts.library.setAttribute('aria-label','Открыть раздел музыки');
+  }
+  const change=card?.querySelector('[data-site=switch]');if(change)change.hidden=true;
+ }
+ desktop?.onSiteListening?.(receive);
+ window.addEventListener('telechat-account-ready-v175',()=>{clearSources();syncSite();});
+ window.addEventListener('pagehide',clearSources);
+ window.addEventListener('pageshow',syncSite);
  window.addEventListener('resize',scheduleLayout,{passive:true});
  document.addEventListener('visibilitychange',()=>{
   card?.toggleAttribute('data-page-hidden',document.hidden);
@@ -205,4 +288,5 @@
  for(const node of [body,screen,sidebar])if(node)observer.observe(node,{attributes:true,attributeFilter:['class','data-phone-page']});
  if(active)observer.observe(active,{attributes:true,attributeFilter:['style']});
  owner=nick();
+ syncSite();
 })();

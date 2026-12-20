@@ -8,7 +8,7 @@ function wav(){
  b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(8000,24);
  b.writeUInt32LE(16000,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(size,40);return b;
 }
-async function fixture(browser,width){
+async function fixture(browser,width,sites=false){
  const p=await browser.newPage({viewport:{width,height:860},hasTouch:width<600,isMobile:width<600}),errors=[],requests=[];
  p.on('pageerror',error=>errors.push(error.message));p.on('request',req=>requests.push(req.url()));
  await p.route('https://music-start.test/**',r=>r.fulfill({contentType:'text/html',body:
@@ -31,12 +31,40 @@ async function fixture(browser,width){
   window.telechatMusicHubV117={open:()=>{calls.push('open');document.body.classList.add('music-hub-open-v117');}};
  },width<600);
  await p.addStyleTag({content:read('music-start-v216.css')});
+ if(sites)await p.evaluate(()=>{
+  window.site={id:7,host:'radio.test',playing:true,muted:false};
+  window.telechatDesktop={onSiteListening(cb){window.changeSite=cb;},async siteListening(id,action){
+   if(action==='state')return site;
+   calls.push([id,action]);
+   if(action==='mute')changeSite({...site,muted:true});
+   if(action==='off')changeSite(null);
+   return true;
+  }};
+ });
  await p.addScriptTag({content:read('music-start-v216.js')});
  return {p,errors,requests};
 }
 (async()=>{
  const browser=await chromium.launch({channel:'msedge',headless:true,args:['--mute-audio']});
  try{
+  {
+   const {p,errors}=await fixture(browser,1440,true),dock=p.locator('#music-dock-v230');
+   const click=action=>dock.locator('[data-dock-music='+action+']').click();
+   const site=action=>dock.locator('[data-site='+action+']').click();
+   await dock.waitFor({state:'visible',timeout:4000});
+   assert.equal(await dock.locator('.md-title-v230').textContent(),'radio.test');
+   assert.equal(await dock.getAttribute('data-playing'),'true');
+   await click('compact');assert(await dock.locator('.music-seek').isHidden());
+   await site('mute');assert.equal(await dock.getAttribute('data-playing'),'false');
+   await p.evaluate(()=>emit());assert(await dock.locator('.music-seek').isVisible());
+   await site('switch');await p.evaluate(()=>emit({time:5}));
+   assert.equal(await dock.locator('.md-title-v230').textContent(),'radio.test');
+   await click('library');await click('compact');await site('off');
+   assert.deepEqual(await p.evaluate(()=>calls),[[7,'mute'],[7,'open'],[7,'off']]);
+   assert.equal(await dock.locator('[data-dock-elapsed]').textContent(),'0:05');
+   await p.evaluate(()=>{emit({track:null,paused:true});changeSite(site);changeSite(null);});
+   assert(await dock.isHidden());assert.deepEqual(errors,[]);await p.close();
+  }
   for(const width of [320,390,1440]){
    const {p,errors,requests}=await fixture(browser,width),card=p.locator('#music-dock-v230');
    const b=action=>card.locator('[data-dock-music='+action+']');
