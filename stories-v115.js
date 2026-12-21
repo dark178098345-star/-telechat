@@ -304,7 +304,8 @@
   }
   async function deleteCurrentStory() {
     const story = state.viewerItems[state.viewerIndex], user = currentUser(); if (!story || !user || safeNick(story.author_nick) !== safeNick(user.nick)) return;
-    if (typeof confirm === 'function' && !confirm('Удалить эту историю?')) return;
+    if (!await window.exstraConfirm('Удалить историю?', 'Эту историю больше никто не увидит. Восстановить её не получится.', 'Удалить')) return;
+    if (currentUser()?.nick !== user.nick || state.viewerItems[state.viewerIndex]?.id !== story.id) return;
     const button = byId('story-delete-v115'); if (button) { button.disabled = true; button.textContent = 'Удаляем…'; }
     const result = await sb.from('stories').delete().eq('id', story.id).eq('author_nick', user.nick);
     if (result.error) { if (button) { button.disabled = false; button.textContent = '🗑 Удалить'; } showToast?.('Не удалось удалить историю'); return; }

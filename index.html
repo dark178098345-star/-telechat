@@ -412,6 +412,7 @@ body[data-ui-motion-v184=off] #startup-loader{transition:none}
 <link rel="stylesheet" href="./sound-studio-v53.css?v=53">
 <link rel="stylesheet" href="./chat-experience-v62.css?v=133">
 <link rel="stylesheet" href="./interaction-v65.css?v=68">
+<link rel="stylesheet" href="./action-dialog.css?v=272">
 <link rel="stylesheet" href="./saved-accounts-v75.css?v=210">
 <link rel="stylesheet" href="./device-presence-v72.css?v=72">
 <link rel="stylesheet" href="./chat-privacy-v74.css?v=75">
@@ -854,6 +855,7 @@ body[data-ui-motion-v184=off] #startup-loader{transition:none}
   </div>
 </div>
 
+<script src="./action-dialog.js?v=272"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL='https://xvnazoervzccixtfhuaa.supabase.co';
@@ -1291,7 +1293,8 @@ async function ctxPin(){
 async function ctxDelete(){
   document.getElementById('ctx-menu').classList.remove('show');
   if(!ctxMsg||ctxMsg.from_nick!==me.nick)return;
-  if(!confirm('Удалить у всех?'))return;
+  const id=ctxMsg.id,actor=me.nick;
+  if(!await exstraConfirm('Удалить сообщение?','Оно исчезнет у всех участников чата.','Удалить')||me?.nick!==actor||ctxMsg?.id!==id)return;
   await sb.from('messages').update({deleted:true,text:'Сообщение удалено'}).eq('id',ctxMsg.id);
   showToast('Удалено');renderMessages();
 }
@@ -1473,7 +1476,8 @@ async function sendMsg(){
 
 async function clearChat(){
   if(!currentChat)return;
-  if(!confirm('Очистить чат?'))return;
+  const chat=currentChat,actor=me.nick;
+  if(!await exstraConfirm('Очистить чат?','Сообщения и опросы удалятся у обоих участников. Отменить это не получится.','Очистить')||me?.nick!==actor||currentChat!==chat)return;
   await sb.from('messages').delete().eq('chat_key',chatKey(me.nick,currentChat));
   await sb.from('polls').delete().eq('chat_key',chatKey(me.nick,currentChat));
   document.getElementById('messages').innerHTML='<div style="text-align:center;padding:30px;font-size:13px;color:var(--text3)">Чат очищен 🗑️</div>';
@@ -1657,6 +1661,7 @@ doSearch=async function(){
       const el=document.createElement('div');el.className='search-result-item';
       const actionText=joined?'Открыть':'Вступить';
       el.innerHTML='<div class="room-avatar">'+roomAvatarMarkupV113(room)+'</div><div class="search-room-copy"><div class="search-room-name">'+escHtml(room.name)+'<span class="room-type-badge">'+(room.type==='channel'?'канал':'группа')+'</span>'+roomVisibilityBadge(room)+'</div><div class="search-room-meta">'+escHtml(room.description||'Без описания')+'</div></div><button class="search-room-action'+(joined?'':' join')+'" type="button">'+actionText+'</button>';
+      window.exstraRoomsV177?.paintBadge?.(el.querySelector('.search-room-name'),room);
       el.onclick=async()=>{
         if(joined){closeGlobalSearch();await openRoom(Object.assign({},room,{my_role:memberRoles.get(String(room.id))||'member'}));}
         else await joinPublicRoom(room,el.querySelector('.search-room-action'));
@@ -1774,6 +1779,7 @@ renderContacts=async function(){
       const el=document.createElement('div');el.className='contact'+(currentRoom&&String(currentRoom.id)===String(room.id)?' active':'');
       el.dataset.chatKey='room_'+room.id;el.dataset.chatKind='room';el.dataset.roomId=String(room.id);
       el.innerHTML='<div class="room-avatar">'+roomAvatarMarkupV113(room)+'</div><div class="contact-info"><div class="contact-name">'+escHtml(room.name)+'<span class="room-type-badge">'+(room.type==='channel'?'канал':'группа')+'</span>'+roomVisibilityBadge(room)+(room.owner_nick===me.nick?'<span class="room-owner-star">★</span>':'')+'</div><div class="contact-last">'+(last?escHtml(messagePreviewText(last.text).substring(0,38)):escHtml(room.description||'Пока без сообщений'))+'</div></div><div class="contact-time">'+(last?formatMsgTime(last.ts):'')+'</div>';
+      window.exstraRoomsV177?.paintBadge?.(el.querySelector('.contact-name'),room);
       const more=document.createElement('button');more.type='button';more.className='contact-more';more.textContent='•••';more.title='Действия чата';more.setAttribute('aria-label','Действия чата');more.onclick=event=>openContactMenuV111(event,'room',room.id);el.appendChild(more);
       el.onclick=()=>openRoom(room);list.appendChild(el);rendered++;
     }
@@ -1821,6 +1827,7 @@ async function openRoom(room){
   const ac=document.getElementById('active-chat');ac.style.display='flex';window.exstraMotionV184?.reveal(ac,'screen');
   const av=document.getElementById('chat-av');av.className='room-avatar';av.innerHTML=roomAvatarMarkupV113(room);
   document.getElementById('chat-name-hdr').textContent=room.name;document.getElementById('room-info-btn').style.display='';
+  window.exstraRoomsV177?.paintBadge?.(document.getElementById('chat-name-hdr'),room);
   document.getElementById('clear-chat-btn').style.display=room.owner_nick===me.nick?'':'none';
   cancelReply();closeChatSearch();updateComposerAccess();await renderMessages();await updateStatusBar();await markAsRead();renderContacts();subscribeRealtime();subscribeTyping();
   if(lastSeenTimer){clearInterval(lastSeenTimer);lastSeenTimer=null;}
@@ -1913,7 +1920,9 @@ sendMsg=async function(){
   const {error}=await sb.from('messages').insert({chat_key:key,from_nick:me.nick,text,ts,reply_text,read_by:[],deleted:false});if(error)showToast('Не удалось отправить сообщение');else {playSendSound();window.telechatChatSpeedV51?.refreshActive?.();}
 };
 clearChat=async function(){
-  const key=conversationKey(),actor=me?.nick;if(!key||!actor)return;if(currentRoom&&currentRoom.owner_nick!==actor){showToast('Очистить пространство может только владелец');return;}if(!confirm('Очистить все сообщения?'))return;
+  const key=conversationKey(),actor=me?.nick;if(!key||!actor)return;if(currentRoom&&currentRoom.owner_nick!==actor){showToast('Очистить пространство может только владелец');return;}
+  if(!await exstraConfirm('Очистить чат?','Все сообщения и опросы удалятся для всех участников. Это нельзя отменить.','Очистить'))return;
+  if(actor!==me?.nick||key!==conversationKey()||(currentRoom&&currentRoom.owner_nick!==actor))return;
   const [messagesResult,pollsResult]=await Promise.all([sb.from('messages').delete().eq('chat_key',key),sb.from('polls').delete().eq('chat_key',key)]);
   if(messagesResult.error||pollsResult.error){showToast('Не удалось очистить чат');return;}
   if(actor!==me?.nick||key!==conversationKey())return;
@@ -1957,7 +1966,8 @@ let bulkAddingAccountsV114=false;
 async function addAllAccountsToChannel(){
   if(bulkAddingAccountsV114||me?.nick!=='creator'||currentRoom?.owner_nick!=='creator'||currentRoom?.type!=='channel')return;
   const roomId=currentRoom.id,button=document.getElementById('room-add-all-creator'),status=document.getElementById('room-add-all-result');
-  if(!confirm('Добавить все зарегистрированные аккаунты в канал «'+currentRoom.name+'»?'))return;
+  if(!await exstraConfirm('Добавить всех в канал?','Все зарегистрированные аккаунты станут подписчиками канала «'+currentRoom.name+'».','Добавить всех','add'))return;
+  if(bulkAddingAccountsV114||me?.nick!=='creator'||currentRoom?.id!==roomId||currentRoom.owner_nick!=='creator'||currentRoom.type!=='channel')return;
   bulkAddingAccountsV114=true;button.disabled=true;let added=0;
   const allowed=()=>me?.nick==='creator';
   const show=text=>{if(String(currentRoom?.id)===String(roomId))status.textContent=text;};
@@ -2378,7 +2388,7 @@ openChat=async function(nick){const value=await openChatBeforeVerified(nick);enh
 <script src="./profile-performance-v11.js?v=269"></script>
 <script src="./followers-v12.js?v=211"></script>
 <script src="./room-media-v113.js?v=177"></script>
-<script src="./app-performance-v17.js?v=248"></script>
+<script src="./app-performance-v17.js?v=272"></script>
 <script src="./ui-polish-v16.js"></script>
 <script src="./moderation-v19.js?v=269"></script>
 <script src="./transport-v172.js?v=190"></script>
@@ -2388,7 +2398,7 @@ openChat=async function(nick){const value=await openChatBeforeVerified(nick);enh
 <script src="./emoji-catalog-v182.js?v=182"></script>
 <script src="./emoji-art-v182.js?v=271"></script>
 <script src="./reaction-art-v126.js?v=213"></script>
-<script src="./message-context-v36.js?v=244"></script>
+<script src="./message-context-v36.js?v=272"></script>
 <script src="./desktop-notifications-v37.js?v=214"></script>
 <script src="./ui-symbols-v125.js?v=125"></script>
 <script src="./voice-send-v38.js?v=125"></script>
@@ -2397,13 +2407,13 @@ openChat=async function(nick){const value=await openChatBeforeVerified(nick);enh
 <script src="./fluid-ui-v42.js?v=184"></script>
 <script src="./chat-open-loader-v44.js?v=244"></script>
 <script src="./chat-speed-v51.js?v=244"></script>
-<script src="./chat-actions-v52.js?v=244"></script>
+<script src="./chat-actions-v52.js?v=272"></script>
 <script src="./sound-studio-v53.js?v=181"></script>
 <script src="./chat-experience-v62.js?v=244"></script>
 <script src="./chat-flow-v64.js?v=181"></script>
 <script src="./interaction-v65.js?v=66"></script>
-<script src="./saved-accounts-v75.js?v=211"></script>
-<script src="./chat-privacy-v74.js?v=269"></script>
+<script src="./saved-accounts-v75.js?v=272"></script>
+<script src="./chat-privacy-v74.js?v=272"></script>
 <script src="./smooth-ui-v76.js?v=133"></script>
 <script src="./mobile-optimization-v100.js?v=214"></script>
 <script src="./emoji-picker-v182.js?v=271"></script>
@@ -2413,7 +2423,7 @@ openChat=async function(nick){const value=await openChatBeforeVerified(nick);enh
 <script src="./profile-studio-v92.js?v=246"></script>
 <script src="./soundcloud-v98.js?v=117"></script>
 <script src="./profile-music-v97.js?v=247"></script>
-<script src="./music-library-v96.js?v=246"></script>
+<script src="./music-library-v96.js?v=272"></script>
 <script src="./music-start-v216.js?v=270"></script>
 <script src="./profile-follow-compact-v102.js?v=167"></script>
 <script src="./message-core-v104.js?v=206"></script>
@@ -2422,7 +2432,7 @@ openChat=async function(nick){const value=await openChatBeforeVerified(nick);enh
 <script src="./performance-v107.js?v=188"></script>
 <link rel="stylesheet" href="./navigation-readers-v109.css?v=230">
 <script src="./navigation-readers-v109.js?v=244"></script>
-<script src="./stories-v115.js?v=201"></script>
+<script src="./stories-v115.js?v=272"></script>
 <script src="./music-intro-v118.js?v=161"></script>
 <script src="./music-hub-v117.js?v=231"></script>
 <script src="./chat-wallpaper-v119.js?v=124"></script>
@@ -2487,7 +2497,7 @@ openChat=async function(nick){const value=await openChatBeforeVerified(nick);enh
 <script src="./utilities-v176.js?v=226"></script>
 <link rel="stylesheet" href="./rooms-studio-v177.css?v=177">
 <script src="./rooms-model-v177.js?v=177"></script>
-<script src="./rooms-studio-v177.js?v=193"></script>
+<script src="./rooms-studio-v177.js?v=272"></script>
 <link rel="stylesheet" href="./media-auto-v179.css?v=241">
 <script src="./media-policy-v179.js?v=248"></script>
 <script src="./media-auto-v179.js?v=248"></script>
@@ -2511,7 +2521,7 @@ openChat=async function(nick){const value=await openChatBeforeVerified(nick);enh
 <link rel="stylesheet" href="./my-center-v187.css?v=187">
 <script src="./my-center-v187.js?v=219"></script>
 <link rel="stylesheet" href="./bubble-styles-v189.css?v=189">
-<link rel="stylesheet" href="./room-info-v193.css?v=193">
+<link rel="stylesheet" href="./room-info-v193.css?v=272">
 <link rel="stylesheet" href="./profile-layout-v196.css?v=246">
 <script src="./profile-layout-v196.js?v=196"></script>
 <link rel="stylesheet" href="./wallet-v197.css?v=242">

@@ -87,7 +87,7 @@
  }
  function commitRoom(room){
   if(typeof roomRows!=='undefined'){const old=roomRows.find(r=>String(r.id)===String(room.id));roomRows=old?roomRows.map(r=>String(r.id)===String(room.id)?{...r,...room}:r):[{...room,my_role:room.owner_nick===model.account()?'owner':'member'},...roomRows];}
-  if(typeof currentRoom!=='undefined'&&String(currentRoom?.id)===String(room.id)){currentRoom={...currentRoom,...room};$('chat-name-hdr').textContent=room.name;$('chat-av').innerHTML=roomAvatarMarkupV113(room);}
+  if(typeof currentRoom!=='undefined'&&String(currentRoom?.id)===String(room.id)){currentRoom={...currentRoom,...room};$('chat-name-hdr').textContent=room.name;paintBadge($('chat-name-hdr'),room);$('chat-av').innerHTML=roomAvatarMarkupV113(room);}
  }
  async function submit(event){
   event?.preventDefault();if(busy||photoBusy||!draft||draft.owner!==model.account())return;
@@ -103,15 +103,57 @@
   if(actor!==model.account())return;
   try{await window.renderContacts?.();if(kind==='create'){model.check(actor);await window.openRoom?.(result);}else if(view&&String(view.room.id)===String(target.id))await loadManager(false);if(actor===model.account())Promise.resolve(window.updateStatusBar?.()).catch(()=>{});}catch(_){window.showToast?.('Сохранено. Если чат не открылся, выбери его в списке.');}
  }
+ function paintBadge(node,room){
+  if(!node)return;
+  const existing=node.querySelector('.channel-verified-v272');
+  if(room?.type!=='channel'||room.channel_verified!==true){existing?.remove();return;}
+  if(existing)return;
+  const badge=document.createElement('span');
+  badge.className='channel-verified-v272';
+  badge.title='Подтверждённый канал';
+  badge.setAttribute('role','img');
+  badge.setAttribute('aria-label',badge.title);
+  badge.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0l3 2.1 3.7.1 1.2 3.5 3 2.2-1 3.6 1 3.6-3 2.3-1.2 3.5-3.7.1-3 2.2L9 21l-3.7-.1-1.2-3.5-3-2.3 1-3.6-1-3.6 3-2.2 1.2-3.5L9 2.1Z"/><path d="m7.4 11.8 3.1 3.1 6.1-6.4" fill="none" stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"/></svg>';
+  node.insertBefore(badge,node.querySelector(':scope > .room-type-badge'));
+ }
+ let badgeBusy=false;
+ async function changeBadge(){
+  const current=view,room=current?.room;
+  if(badgeBusy||model.account()!=='creator'||room?.type!=='channel')return;
+  const enabled=room.channel_verified!==true;
+  const valid=()=>current===view&&model.account()==='creator'&&currentRoom?.id===room.id&&
+    current.room.owner_nick===room.owner_nick&&current.room.type==='channel';
+  const action=enabled?'Выдать галочку':'Снять галочку';
+  if(!await window.exstraConfirm(action+'?', 'Канал «'+room.name+'» '+(enabled?'получит синюю галочку. Её увидят все пользователи.':'больше не будет отмечен как подтверждённый.'),enabled?'Выдать':'Снять',enabled?'verify':'remove'))return;
+  if(!valid()||badgeBusy||current.room.channel_verified!==room.channel_verified)return;
+  badgeBusy=true;$('room-badge-toggle').disabled=true;
+  try{
+   const result=await window.exstraWalletV197.call(enabled?'verify':'revoke',{room_id:String(room.id),owner:room.owner_nick},null,'exstra_channel_badge_v272');
+   if(result?.room_id!==String(room.id)||result.verified!==enabled)throw Error('Сервер не подтвердил изменение');
+   if(!valid())return;
+   syncRoom({...current.room,channel_verified:enabled});
+   window.showToast?.(enabled?'Канал подтверждён':'Галочка снята');
+   await window.renderContacts?.();
+  }catch(error){
+   if(valid())$('rooms-manager-error-v177').textContent=error.message;
+  }finally{badgeBusy=false;$('room-badge-toggle').disabled=false;}
+ }
  function buildManager(){
   if(panel.dataset.roomsStudioV177)return;panel.dataset.roomsStudioV177='true';
   panel.innerHTML='<header class="rooms-head-v177"><h2 class="panel-title">Управление</h2><button type="button" id="rooms-manager-close-v177" aria-label="Закрыть">'+icon('close')+'</button></header><div class="rooms-manager-body-v177"><div class="rooms-manager-hero-v177"><button type="button" id="rooms-manager-avatar-v177" aria-label="Аватарка пространства"></button><h2 id="room-panel-name"></h2><p id="room-panel-meta"></p><button type="button" id="rooms-manager-edit-v177">'+icon('edit')+'Изменить</button></div><p id="rooms-manager-error-v177" role="status"></p><button type="button" id="rooms-manager-retry-v177" hidden>Повторить загрузку</button><section class="rooms-manager-section-v177"><h3>Описание</h3><p id="room-panel-description"></p><div class="rooms-manager-access-v177"><span id="rooms-manager-access-icon-v177"></span><span><strong id="room-access-title"></strong><small id="room-access-text"></small></span></div></section><section class="rooms-manager-section-v177"><div class="rooms-members-heading-v177"><h3 id="rooms-manager-member-title-v177">Участники</h3><button type="button" id="rooms-manager-add-v177">'+icon('plus')+'Добавить</button></div><div id="room-member-list"></div><button type="button" id="rooms-manager-more-v177" hidden>Показать ещё</button></section><div class="rooms-manager-bottom-v177"><button type="button" id="room-add-all-creator" hidden>Добавить все аккаунты</button><p id="room-add-all-result" role="status"></p><button type="button" id="room-leave-btn"></button></div></div>';
+  const toggle=document.createElement('button');toggle.id='room-badge-toggle';toggle.type='button';toggle.hidden=true;
+  toggle.onclick=changeBadge;$('room-add-all-creator').before(toggle);
   $('rooms-manager-close-v177').onclick=()=>window.closeAllPanels?.();$('rooms-manager-retry-v177').onclick=()=>loadManager(false);$('rooms-manager-more-v177').onclick=()=>loadManager(true);
   $('rooms-manager-edit-v177').onclick=()=>openEditor('edit',view.room);$('rooms-manager-add-v177').onclick=()=>openEditor('add',view.room);$('rooms-manager-avatar-v177').onclick=()=>{if(view.room.owner_nick===model.account())openEditor('edit',view.room,true);};$('room-add-all-creator').onclick=()=>window.addAllAccountsToChannel?.();$('room-leave-btn').onclick=()=>danger();
  }
  function paintManager(){
   if(!view)return;buildInfo();const r=view.room,owner=r.owner_nick===model.account(),publicRoom=r.visibility==='public';
+  const badgeToggle=$('room-badge-toggle');
+  badgeToggle.hidden=model.account()!=='creator'||r.type!=='channel';
+  badgeToggle.textContent=r.channel_verified?'Снять галочку':'Выдать галочку';
+  badgeToggle.disabled=badgeBusy;
   $('room-panel-name').textContent=r.name;const managerAvatar=$('rooms-manager-avatar-v177'),managerMarkup=roomAvatarMarkupV113(r);if(managerAvatar._roomMarkup!==managerMarkup){managerAvatar.innerHTML=managerMarkup;managerAvatar._roomMarkup=managerMarkup;}managerAvatar.disabled=!owner;
+  paintBadge($('room-panel-name'),r);
   panel.querySelector('.panel-title').textContent=r.type==='channel'?'О канале':'О группе';
   $('room-panel-meta').textContent=title(r)+' · '+(r.type==='channel'?'Подписчиков: ':'Участников: ')+(view.count??(view.members.size||'…'));$('room-panel-description').textContent=r.description||'Описание пока не добавлено.';
   $('room-access-title').textContent=publicRoom?'Публичный доступ':'Приватный доступ';$('room-access-text').textContent=publicRoom?'Можно найти в поиске и вступить.':'Добавлять людей может владелец.';$('rooms-manager-access-icon-v177').innerHTML=icon(publicRoom?'public':'lock');
@@ -140,11 +182,18 @@
  }
  async function openManager(){if(typeof currentRoom==='undefined'||!currentRoom)return;buildManager();view={room:{...currentRoom},members:new Map(),count:null,more:false,loading:false};paintManager();window.openPanel?.('room-panel');return loadManager(false);}
  async function renderManager(){if(typeof currentRoom==='undefined'||!currentRoom)return;if(!view||String(view.room.id)!==String(currentRoom.id)){buildManager();view={room:{...currentRoom},members:new Map(),count:null,more:false,loading:false};}return loadManager(false);}
- async function removeMember(nick,button){const current=view,actor=model.account();if(!current||!confirm('Удалить @'+nick+' из '+(current.room.type==='channel'?'канала':'группы')+'?'))return;button.disabled=true;try{await model.remove(current.room,nick);if(actor===model.account()&&view===current){await loadManager(false);Promise.resolve(window.updateStatusBar?.()).catch(()=>{});}}catch(error){if(view===current)$('rooms-manager-error-v177').textContent=error.message;}finally{button.disabled=false;}}
- async function danger(){const current=view,actor=model.account();if(!current||current.deleting)return;const owner=current.room.owner_nick===actor;if(!confirm(owner?'Удалить '+current.room.name+' и всю переписку? Это нельзя отменить.':'Покинуть '+current.room.name+'?'))return;current.deleting=true;$('room-leave-btn').disabled=true;try{if(owner)await model.destroy(current.room);else await model.leave(current.room);if(actor===model.account()&&view===current){window.closeAllPanels?.();if(String(currentRoom?.id)===String(current.room.id))window.goBack?.();await window.renderContacts?.();window.showToast?.(owner?'Пространство удалено':'Ты вышел из пространства');}}catch(error){if(view===current)$('rooms-manager-error-v177').textContent=error.message;}finally{current.deleting=false;$('room-leave-btn').disabled=false;}}
+ async function removeMember(nick,button){const current=view,actor=model.account();
+  if(!current||!await window.exstraConfirm('Убрать участника?', '@'+nick+' больше не будет '+(current.room.type==='channel'?'подписчиком канала':'участником группы')+' «'+current.room.name+'».','Убрать'))return;
+  if(view!==current||actor!==model.account())return;
+  button.disabled=true;try{await model.remove(current.room,nick);if(actor===model.account()&&view===current){await loadManager(false);Promise.resolve(window.updateStatusBar?.()).catch(()=>{});}}catch(error){if(view===current)$('rooms-manager-error-v177').textContent=error.message;}finally{button.disabled=false;}}
+ async function danger(){const current=view,actor=model.account();if(!current||current.deleting)return;const owner=current.room.owner_nick===actor;
+  const label=current.room.type==='channel'?'канал':'группу';
+  if(!await window.exstraConfirm((owner?'Удалить ':'Покинуть ')+label+'?', owner?'«'+current.room.name+'» и вся переписка будут удалены без возможности восстановления.':'Ты выйдешь из '+(label==='канал'?'канала':'группы')+' «'+current.room.name+'».',owner?'Удалить':'Выйти',owner?'remove':'leave'))return;
+  if(view!==current||actor!==model.account()||current.deleting||owner!==(current.room.owner_nick===actor))return;
+  current.deleting=true;$('room-leave-btn').disabled=true;try{if(owner)await model.destroy(current.room);else await model.leave(current.room);if(actor===model.account()&&view===current){window.closeAllPanels?.();if(String(currentRoom?.id)===String(current.room.id))window.goBack?.();await window.renderContacts?.();window.showToast?.(owner?'Пространство удалено':'Ты вышел из пространства');}}catch(error){if(view===current)$('rooms-manager-error-v177').textContent=error.message;}finally{current.deleting=false;$('room-leave-btn').disabled=false;}}
  window.openCreateRoomModal=()=>openEditor();window.closeCreateRoomModal=()=>{if(!busy&&!photoBusy)dialog?.close();};window.createRoom=()=>submit();window.openRoomPanel=openManager;window.renderRoomPanel=renderManager;
  function syncRoom(room){if(!room?.id)return;const known=typeof roomRows!=='undefined'&&roomRows.some(r=>String(r.id)===String(room.id));if(!known&&String(currentRoom?.id)!==String(room.id))return;commitRoom(room);if(view&&String(view.room.id)===String(room.id)){view.room={...view.room,...room};paintManager();}window.updateComposerAccess?.();}
- window.exstraRoomsV177=Object.freeze({openCreate:()=>openEditor(),openManager,renderManager,syncRoom,openEdit:()=>view&&openEditor('edit',view.room),getState:()=>({mode,step,busy,photoBusy,pending:!!creation?.started})});
+ window.exstraRoomsV177=Object.freeze({openCreate:()=>openEditor(),openManager,renderManager,syncRoom,paintBadge,openEdit:()=>view&&openEditor('edit',view.room),getState:()=>({mode,step,busy,photoBusy,pending:!!creation?.started})});
  function dock(){const active=panel.classList.contains('open')&&innerWidth>=1100&&!document.body.classList.contains('telechat-phone-v159');document.body.classList.toggle('room-info-docked-v193',active);if(active){const r=$('chat-screen')?.getBoundingClientRect();if(r){panel.style.setProperty('--room-info-top-v193',Math.max(8,r.top+8)+'px');panel.style.setProperty('--room-info-right-v193',Math.max(8,innerWidth-r.right+8)+'px');panel.style.setProperty('--room-info-height-v193',Math.max(240,r.height-16)+'px');}}}
  new MutationObserver(dock).observe(panel,{attributes:true,attributeFilter:['class']});window.addEventListener('resize',dock,{passive:true});
  window.addEventListener('telechat-account-ready-v175',()=>{if(draft?.owner!==model.account()){++photoToken;++searchToken;dialog?.close();panel.classList.remove('open','v65-full-panel','v65-closing');draft=null;creation=null;view=null;++viewVersion;}});

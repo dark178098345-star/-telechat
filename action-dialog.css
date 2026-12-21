@@ -1,0 +1,42 @@
+html body dialog.ex-action-dialog {
+  --tone:var(--accent,#8273f8);
+  --deep:var(--accent2,#6751d9);
+  --surface:var(--bg2,#171723);
+  position:fixed;inset:0;margin:auto;box-sizing:border-box;
+  width:min(360px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 36px);
+  padding:26px 22px 20px;overflow:auto;overscroll-behavior:contain;
+  background:radial-gradient(ellipse 80% 65% at 50% 0%,color-mix(in srgb,var(--tone) 15%,transparent),transparent),var(--surface);
+  border:1px solid color-mix(in srgb,var(--tone) 22%,var(--border,#323243));border-radius:26px;
+  box-shadow:0 25px 85px #0006,inset 0 1px #ffffff0a;
+  font-family:inherit;color:var(--text,#f8f8ff);text-align:center;overflow-wrap:anywhere;
+}
+html body dialog.ex-action-dialog:is([data-kind=remove],[data-kind=block],[data-kind=leave]){
+  --tone:#ed5776;--deep:#ca3354;
+}
+.ex-action-dialog::backdrop{background:rgba(6,6,16,.56);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.ex-action-dialog svg{display:block;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+.ex-action-dialog .ex-action-symbol{
+  width:58px;height:58px;margin:0 auto 17px;display:grid;place-items:center;
+  color:color-mix(in srgb,var(--tone) 79%,var(--text,#fff));border-radius:21px;
+  background:linear-gradient(140deg,color-mix(in srgb,var(--tone) 24%,transparent),color-mix(in srgb,var(--tone) 7%,transparent));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tone) 32%,transparent),0 8px 26px color-mix(in srgb,var(--tone) 11%,transparent);
+}
+.ex-action-symbol svg{width:28px;height:28px}
+.ex-action-dialog #ex-action-title{margin:0;font-family:inherit;font-size:21px;line-height:1.22;font-weight:700;letter-spacing:-.55px;color:inherit}
+.ex-action-dialog #ex-action-detail{margin:9px auto 23px;font-size:14px;line-height:1.5;color:var(--text2,#bcbccf);text-wrap:pretty}
+.ex-action-dialog .ex-action-buttons{display:flex;gap:9px;flex-wrap:wrap}
+.ex-action-dialog button{appearance:none;border:0;display:grid;place-items:center;cursor:pointer;box-sizing:border-box;
+  min-height:44px;border-radius:14px;padding:10px 14px;font:inherit;font-size:14px;font-weight:600;
+  background:var(--bg3,#2b2b39);color:inherit;transition:transform .15s,opacity .15s}
+.ex-action-buttons button{flex:1 0 auto}
+.ex-action-dialog .ex-action-close{position:absolute;top:9px;right:9px;width:40px;min-height:40px;background:transparent;padding:10px;color:var(--text2,#bcbccf)}
+.ex-action-close svg{width:18px;height:18px}
+.ex-action-dialog .ex-action-accept{color:white;background:linear-gradient(120deg,var(--tone),var(--deep));box-shadow:0 5px 16px color-mix(in srgb,var(--tone) 20%,transparent)}
+.ex-action-dialog button:focus-visible{outline:2px solid var(--tone);outline-offset:2px}
+@media(hover:hover){.ex-action-dialog button:hover{transform:translateY(-1px);opacity:.9}}
+.ex-action-dialog button:active{transform:scale(.96)}
+@keyframes ex-action-in{from{transform:translateY(7px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+  body:not([data-ui-motion-v184=off],[data-ui-motion-v184=lite]) .ex-action-dialog[open]{animation:ex-action-in .19s ease-out}
+}
+@media(prefers-reduced-motion:reduce){.ex-action-dialog button{transition:none;transform:none!important}}

@@ -229,7 +229,7 @@
 
   async function removeAccount(nick){
     const target=normalizeNick(nick);if(!target)return;
-    if(typeof confirm==='function'&&!confirm('Убрать @'+target+' из списка аккаунтов?'))return;
+    if(!await window.exstraConfirm('Убрать аккаунт?','@'+target+' исчезнет из списка быстрого входа на этом устройстве. Сам аккаунт сохранится.','Убрать','leave'))return;
     await changeAccounts(async()=>{const accounts=(await loadAccounts(true)).filter(account=>account.nick!==target);
     await persistAccounts(accounts);await accountLimit(accounts);if(selectedNick===target)selectedNick='';renderAccounts();});
     try{window.showToast?.('Аккаунт убран с этого устройства');}catch(error){}

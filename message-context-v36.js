@@ -385,8 +385,8 @@
     closeContextMenuV36();
     if (!message?.id || message.deleted || (message.from_nick !== me?.nick && me?.nick !== SUPER_ADMIN_V36)) return;
     const actionOwner=me.nick,actionKey=message.chat_key||conversationKey();
-    const prompt = me?.nick === SUPER_ADMIN_V36 && message.from_nick !== me.nick ? 'Удалить это сообщение как creator?' : 'Удалить сообщение у всех?';
-    if (!confirm(prompt)) return;
+    const detail = actionOwner === SUPER_ADMIN_V36 && message.from_nick !== actionOwner ? 'Ты удаляешь чужое сообщение от имени creator. Оно исчезнет у всех.' : 'Сообщение исчезнет у всех участников чата.';
+    if (!await window.exstraConfirm('Удалить сообщение?', detail, 'Удалить') || me?.nick !== actionOwner || conversationKey() !== actionKey) return;
     const result = await sb.from('messages').update({ deleted: true, text: 'Сообщение удалено', edited_at: Date.now(), pinned: false }).eq('id', message.id).select('id').maybeSingle();
     if (result.error || !result.data) { showToast('Не удалось удалить сообщение'); return; }
     window.dispatchEvent(new CustomEvent('telechat-chat-action-v155',{detail:{action:'delete',owner:actionOwner,key:actionKey}}));
@@ -550,8 +550,8 @@
   async function deleteSelectedMessagesV36(messages) {
     const allowed = messages.filter(message => message.id && !message.deleted && (message.from_nick === me?.nick || me?.nick === SUPER_ADMIN_V36));
     if (!allowed.length) { showToast('Среди выбранных нет сообщений, которые можно удалить'); return; }
-    if (!confirm(`Удалить сообщений: ${allowed.length}?`)) return;
     const actionOwner=me.nick,actionKey=conversationKey();
+    if (!await window.exstraConfirm('Удалить выбранное?', 'Сообщений к удалению: '+allowed.length+'. Они исчезнут у всех участников.', 'Удалить') || me?.nick !== actionOwner || conversationKey() !== actionKey) return;
     const result = await sb.from('messages').update({ deleted: true, text: 'Сообщение удалено', edited_at: Date.now(), pinned: false }).in('id', allowed.map(message => message.id));
     if (result.error) { showToast('Не удалось удалить выбранные сообщения'); return; }
     window.dispatchEvent(new CustomEvent('telechat-chat-action-v155',{detail:{action:'delete',owner:actionOwner,key:actionKey}}));

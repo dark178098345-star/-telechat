@@ -396,9 +396,11 @@
         position();
       });
       row.querySelector('.music-track-remove').addEventListener('click',async event => {
-        if (busy || owner() !== track.owner || !confirm(`Удалить «${track.title}» из своей библиотеки?`)) return;
-        const context=scope();
-        const button = event.currentTarget;button.disabled = true;
+        if (busy || owner() !== track.owner) return;
+        const context=scope(), button=event.currentTarget;
+        if (!await window.exstraConfirm('Удалить трек?', '«'+track.title+'» исчезнет из твоей библиотеки.', 'Удалить')) return;
+        if (!valid(context) || busy || !button.isConnected) return;
+        button.disabled = true;
         try {
           await write(track,null,true,context);check(context);libraryRevision++;
           if (current?.id === track.id) stop();

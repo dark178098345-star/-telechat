@@ -8,7 +8,7 @@ async function setup(context){
  await context.route('https://accounts.test/**',r=>r.fulfill({contentType:'text/html',body:html}));
  await context.addInitScript(()=>{
   window.premiums={};window.premiumFailure=false;window.premiumStall=false;window.toasts=[];window.queryCount=0;window.loginCount=0;
-  window.confirm=()=>true;window.showToast=t=>toasts.push(t);window.me=null;
+  window.exstraConfirm=async()=>true;window.showToast=t=>toasts.push(t);window.me=null;
   const realNow=Date.now.bind(Date);window.shiftNow=0;Date.now=()=>realNow()+shiftNow;
   window.sb={from(table){if(table!=='exstra_badges_public_v197')throw Error('Unexpected table');let names=[];return {select(fields){if(fields!=='nick,premium,premium_until,premium_forever')throw Error('Unexpected fields');return this;},in(_,values){names=values;return this;},abortSignal(){return this;},then(resolve,reject){queryCount++;return (premiumStall?new Promise(()=>{}):Promise.resolve(premiumFailure?{error:{message:'fixture network failure'}}:{data:names.filter(n=>premiums[n]).map(n=>({nick:n,...premiums[n]})),error:null})).then(resolve,reject);}};}};
   window.doLogin=async()=>{loginCount++;if(document.getElementById('l-pass').value==='bad')return false;const nick=document.getElementById('l-login').value;window.me={nick,name:nick,av:1};document.getElementById('auth-screen').classList.remove('active');document.getElementById('chat-screen').classList.add('active');return true;};

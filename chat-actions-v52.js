@@ -312,7 +312,11 @@
     const key = activeKeyV52();
     if (!key) return;
     const alias = readStateV52().aliases[key];
-    if (alias) document.getElementById('chat-name-hdr').textContent = alias;
+    if (alias) {
+      const title=document.getElementById('chat-name-hdr');
+      title.textContent=alias;
+      if(typeof currentRoom!=='undefined')window.exstraRoomsV177?.paintBadge?.(title,currentRoom);
+    }
   }
 
   const renderContactsBeforeV52 = renderContacts;

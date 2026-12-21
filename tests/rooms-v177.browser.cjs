@@ -1,7 +1,7 @@
 const fs=require('fs'),path=require('path'),assert=require('assert/strict'),{chromium}=require('playwright'),{fixture}=require('./phone-shell-v159.browser.cjs');
 const root=path.resolve(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f),'utf8');
 async function setup(browser,width){
- const {p,errors}=await fixture(browser,width,900,width<600);p.on('dialog',d=>d.accept());
+ const {p,errors}=await fixture(browser,width,900,width<600);
  await p.evaluate(()=>{
   window.roomRows=[];window.roomDB=new Map();window.memberDB=new Map();window.roomRequests=[];window.roomMode='ok';window.roomInserts=0;
   window.roomUsers=[me,...Object.values(userCache)];
@@ -22,7 +22,7 @@ async function setup(browser,width){
    }).then(resolve,reject);}
   };return q;}};
  });
- for(const f of ['room-media-v113.js','rooms-model-v177.js','rooms-studio-v177.js'])await p.addScriptTag({content:read(f)});
+ for(const f of ['action-dialog.js','room-media-v113.js','rooms-model-v177.js','rooms-studio-v177.js'])await p.addScriptTag({content:read(f)});
  return {p,errors};
 }
 module.exports={setup};
@@ -53,7 +53,7 @@ if(require.main===module)(async()=>{const browser=await chromium.launch({channel
   assert.equal(await p.locator('#room-panel').evaluate(n=>getComputedStyle(n).opacity),'1');
   await p.locator('#rooms-manager-edit-v177').click();await p.locator('#rooms-name-v177').fill('Обновлённая команда');await p.locator('[data-color=blue]').click();await p.locator('#rooms-submit-v177').click();await p.locator('[data-access=private]').click();await p.locator('#rooms-submit-v177').click();await p.waitForFunction(()=>currentRoom?.name==='Обновлённая команда');assert.equal(await p.evaluate(()=>currentRoom.icon),'exstra-room:v177:blue');assert.equal(await p.evaluate(()=>currentRoom.visibility),'private');
   await p.locator('#rooms-manager-add-v177').click();await p.locator('#rooms-find-v177').fill('friend3');await p.waitForFunction(()=>document.querySelectorAll('#rooms-candidates-v177 button').length===1);await p.locator('#rooms-candidates-v177 button').click();await p.locator('#rooms-submit-v177').click();await p.waitForFunction(()=>memberDB.size===4);
-  await p.waitForFunction(()=>document.querySelectorAll('.rooms-member-v177').length===4);await p.locator('[aria-label="Удалить @friend3"]').click();await p.waitForFunction(()=>memberDB.size===3);
+  await p.waitForFunction(()=>document.querySelectorAll('.rooms-member-v177').length===4);await p.locator('[aria-label="Удалить @friend3"]').click();await p.locator('.ex-action-accept').click();await p.waitForFunction(()=>memberDB.size===3);
   // Existing owner/admin roles are never downgraded by adding an existing nick.
   await p.evaluate(async()=>{await exstraRoomsModelV177.add(currentRoom,['creator','friend0']);});assert.equal(await p.evaluate(()=>memberDB.get(currentRoom.id+'|creator').role),'owner');
   await p.evaluate(()=>{me={nick:'friend0'};window.dispatchEvent(new Event('telechat-account-ready-v175'));});await p.evaluate(()=>openRoomPanel());await p.waitForFunction(()=>document.querySelector('#rooms-manager-edit-v177').hidden);assert(!(await p.locator('#rooms-manager-add-v177').isVisible()));assert.equal(await p.locator('.rooms-member-remove-v177').count(),0);const refused=await p.evaluate(()=>exstraRoomsModelV177.edit(currentRoom,{name:'hijack',description:'',icon:'exstra-room:v177:rose',visibility:'public'}).then(()=>false,()=>true));assert(refused,'Fresh owner check rejects non-owner edits');

@@ -101,7 +101,8 @@
   }
   async function toggleBlocked(nick){
     const target=normalize(nick),next=!isBlocked(target);
-    if(next&&!confirm(`Заблокировать @${target}? Его новые сообщения, звонки и уведомления будут скрыты.`))return;
+    const actor=me?.nick;
+    if(next&&(!await window.exstraConfirm('Заблокировать @'+target+'?','Новые сообщения, звонки и уведомления от этого пользователя будут скрыты.','Заблокировать','block')||actor!==me?.nick))return;
     if(await setPreference('block',target,next)){
       if(next)showToast('Пользователь заблокирован ⛔');
       else{
