@@ -1,0 +1,534 @@
+/* Prism • one static light field per surface. Keep v175 palette, v167/v189
+   message choices and v119 personal wallpapers independent of the shell. */
+body {
+  --pr-base: var(--bg);
+  --pr-glass: var(--bg2);
+  --pr-key: var(--accent);
+  --pr-light: var(--accent3);
+  --pr-pink: var(--accent3);
+  --pr-shine: #ffffff17;
+  --pr-shade: #0003;
+  --pr-line: color-mix(in srgb, var(--text) 14%, transparent);
+  --pr-tint: color-mix(in srgb, var(--pr-light) 12%, transparent);
+  --pr-field: color-mix(in srgb, var(--pr-base) 62%, transparent);
+  --pr-edge: inset 0 1px 0 var(--pr-shine), inset 0 -1px 0 var(--pr-tint), inset 1px 0 0 #ffffff07;
+  --pr-lift: var(--pr-edge), 0 9px 23px var(--pr-shade);
+  --pr-surface: linear-gradient(146deg, var(--pr-shine), transparent 32%, var(--pr-tint) 145%), color-mix(in srgb, var(--pr-glass) 86%, transparent);
+  --pr-plate: linear-gradient(145deg, var(--pr-shine), transparent 65%), var(--pr-tint);
+  --pr-button: linear-gradient(168deg, #ffffff38, transparent 42%), linear-gradient(112deg, var(--pr-key), color-mix(in srgb, var(--pr-key), #190c30 23%));
+  --pr-relief: inset 0 1px 1px #fff7, inset 0 -2px 3px #2c024655, 0 2px 0 var(--pr-shade), 0 4px 15px color-mix(in srgb, var(--pr-key) 34%, transparent);
+  --pr-room: radial-gradient(ellipse at 87% 75%, var(--pr-tint), transparent 51%), var(--pr-base);
+  --pr-sky: radial-gradient(ellipse at 14% -12%, var(--pr-tint), transparent 65%), var(--pr-room);
+}
+body:is([data-theme-v175=dark],:not([data-theme-v175])) {
+  --pr-base: #0e0b16;
+  --pr-glass: #211d2c;
+  --pr-line: #ead9ff2d;
+  --pr-shine: #f2e6ff1f;
+  --pr-key: #9051ce;
+  --pr-button: linear-gradient(171deg,#ffffff54,transparent 43%),linear-gradient(119deg,#a351c2,#693db3);
+  --pr-relief: inset 0 1px 1px #fff9, inset 0 -2px 4px #42095899, 0 2px 0 #411d56, 0 4px 18px #c66eff45;
+  --pr-light: #ddb9ff;
+  --pr-pink: #ffa4e6;
+  --pr-surface: linear-gradient(127deg,#fff1 2%,#ffffff04 17%,transparent 18%,#49305d36 93%),
+    linear-gradient(157deg,#433c4b82,transparent 32%),#1b1726c9;
+  --pr-room: url("./prism-v273.svg?v=273") center / 100% 100% no-repeat,
+    radial-gradient(ellipse at 12% 0%, #65468755, transparent 47%),
+    radial-gradient(ellipse at 94% 103%, #552b7352, transparent 49%),
+    linear-gradient(122deg, #181524, #100e19 56%, #1b1223);
+  --pr-sky: radial-gradient(ellipse at 24% -14%, #9d7fac77, transparent 43%),
+    radial-gradient(ellipse at 7% 105%, #5c248379, transparent 48%),
+    radial-gradient(ellipse at 91% 57%, #843b8759, transparent 49%), #08070f;
+}
+body.theme-light {
+  --pr-shine: #fffa;
+  --pr-shade: #251c480e;
+}
+html body #chat-screen.active { background: var(--pr-sky) !important }
+html body #chat-screen.active > .chat-main {
+  background: var(--pr-room) !important;
+  isolation: isolate;
+}
+html body #chat-screen.active #empty-state,
+html body #chat-screen.active #sidebar .sidebar-top,
+html body #chat-screen.active #sidebar #contacts-list:not(.has-wallpaper-v119),
+html body #chat-screen.active #active-chat #messages:not(.has-wallpaper-v119,[data-chat-backdrop-v181]) {
+  background-color: transparent !important;
+}
+html body:not([data-interface-v200=drawings]) #chat-screen.active #active-chat #messages:not(.has-wallpaper-v119,[data-chat-backdrop-v181]) {
+  background-image: none !important;
+}
+
+/* Desktop dock and split view. The rail and footer share one glass plate. */
+@media (min-width:901px), (min-width:721px) and (pointer:fine) {
+  html body:not(.telechat-phone-v159) #chat-screen.active {
+    padding: clamp(8px, 1.1vw, 19px) !important;
+    gap: clamp(9px, 1vw, 18px) !important;
+  }
+  html body:not(.telechat-phone-v159) #chat-screen.active > .chat-main {
+    border: 1px solid var(--pr-line) !important;
+    border-radius: 26px !important;
+    box-shadow: var(--pr-lift) !important;
+  }
+  html body:not(.telechat-phone-v159) #chat-screen.active #sidebar {
+    padding-left: 84px !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+  }
+  html body #chat-screen.active #sidebar::before,
+  html body #chat-screen.active #sidebar::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 84px;
+    width: auto;
+    height: auto;
+    background: var(--pr-surface) !important;
+    border: 1px solid var(--pr-line) !important;
+    box-shadow: var(--pr-edge) !important;
+    border-radius: 25px;
+    pointer-events: none;
+    z-index: -1;
+  }
+  html body #chat-screen.active #sidebar::before {
+    inset: 0 auto 0 0;
+    width: 72px;
+    background: linear-gradient(162deg,var(--pr-shine),transparent 42%),var(--pr-field) !important;
+  }
+  html body #chat-screen.active #sidebar { isolation: isolate }
+  html body #chat-screen.active #sidebar > :is(.section-rail-v109,.sidebar-footer.telechat-bottom-nav) {
+    background: transparent !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  html body #chat-screen.active #sidebar > .section-rail-v109 { padding: 8px 6px !important }
+  html body #chat-screen.active #sidebar .section-rail-v109 button {
+    gap: 5px !important;
+    font-size: 10px !important;
+    border-radius: 19px !important;
+  }
+  html body #chat-screen.active #sidebar .section-rail-v109 button.active::before { display:none }
+  html body #chat-screen.active #sidebar .sidebar-top {
+    padding: 20px 16px 8px !important;
+    border: none !important;
+    background: none !important;
+    box-shadow: none !important;
+  }
+  html body #chat-screen.active #sidebar .sidebar-logo { font-size: 23px !important; letter-spacing: -.95px }
+  html body #chat-screen.active #sidebar .sidebar-logo span { color: var(--pr-light) !important }
+  html body #chat-screen.active #sidebar .sidebar-tagline-v77 { display: none !important }
+  html body #chat-screen.active #sidebar .sidebar-brand-row { margin-bottom: 14px !important }
+  html body #chat-screen.active #sidebar #contacts-list { padding: 0 9px 12px !important }
+}
+html body #chat-screen.active #sidebar :is(#search-inp,.search-inp) {
+  border: 1px solid var(--pr-line) !important;
+  border-radius: 40px !important;
+  background: var(--pr-field) !important;
+  box-shadow: inset 0 2px 4px var(--pr-shade),0 1px var(--pr-shine) !important;
+}
+html body #chat-screen.active #sidebar #search-inp:focus {
+  border-color: var(--pr-light) !important;
+}
+html body #chat-screen.active #sidebar .search-icon {
+  width: 16px; height: 16px; border: 1.7px solid currentColor;
+  border-radius: 50%; font-size: 0 !important; color: var(--text2) !important;
+  pointer-events: none;
+}
+html body #chat-screen.active #sidebar .search-icon::after {
+  content: ""; position: absolute; bottom:-2px; right:-4px;
+  width: 6px; height: 2px; background: currentColor;
+  border-radius: 2px; transform: rotate(45deg);
+}
+html body #chat-screen.active #sidebar #contacts-list .list-section-title {
+  padding: 11px 10px 7px !important;
+  color: var(--text2) !important; letter-spacing: 1.2px !important;
+  font-size: 10px !important; font-weight: 650 !important;
+}
+html body #chat-screen.active #sidebar #contacts-list .contact {
+  border-radius: 19px !important;
+  border: 1px solid transparent !important;
+}
+html body #chat-screen.active #sidebar #contacts-list .contact-name {
+  font-weight: 650 !important;
+}
+html body #chat-screen.active #sidebar #contacts-list .contact.active {
+  background: linear-gradient(112deg,var(--pr-tint),transparent),var(--pr-plate) !important;
+  border-color: var(--pr-line) !important;
+  box-shadow: var(--pr-edge) !important;
+}
+html body #chat-screen.active #sidebar #stories-strip-v115 {
+  padding: 6px 0 8px !important;
+  margin: 0 !important; background: none !important;
+  border-bottom: 1px solid var(--pr-line) !important; box-shadow: none !important;
+}
+html body #chat-screen.active #sidebar .stories-head-v115 {
+  margin: 0 0 4px !important;
+}
+html body #chat-screen.active #sidebar .stories-add-v115 {
+  background: none !important; border: 0 !important; color: var(--pr-light) !important;
+}
+html body #chat-screen.active #sidebar .stories-list-v115 { padding: 2px 0 !important }
+html body #chat-screen.active #sidebar .stories-title-v115 { color: var(--text2) !important }
+
+/* Header, thread and input. No filter or animated glow on list items. */
+html body #chat-screen.active #active-chat .chat-header {
+  background: linear-gradient(119deg,var(--pr-shine),transparent 48%), var(--pr-field) !important;
+  border-bottom: 1px solid var(--pr-line) !important;
+  box-shadow: inset 0 1px var(--pr-shine) !important;
+}
+html body #chat-screen.active #active-chat .chat-header-actions {
+  background: var(--pr-plate) !important;
+  border: 1px solid var(--pr-line) !important;
+  border-radius: 28px !important;
+  box-shadow: var(--pr-edge) !important;
+}
+html body #chat-screen.active #active-chat .chat-header-actions .hdr-btn {
+  border: none !important; color: var(--text) !important;
+}
+html body #chat-screen.active #active-chat #chat-status-text { color:var(--text2) !important }
+html body #chat-screen.active #active-chat #messages:not([data-bubble-v189]) > .msg.them > .msg-bubble:not(:has(> .tele-emoji-run-v127,> .chat-gift-card,> .call-history-card)) {
+  background: linear-gradient(139deg,var(--pr-shine),transparent),var(--pr-glass) !important;
+  border-color: var(--pr-line) !important;
+}
+html body[data-chat-color-v167=violet] #chat-screen.active #active-chat #messages:not([data-bubble-v189],[data-chat-color-v181]) > .msg.me > .msg-bubble:not(:has(> .tele-emoji-run-v127,> .chat-gift-card,> .call-history-card)) {
+  background: linear-gradient(116deg,#8b50be,#64449a) !important;
+  border-color: #ffffff23 !important;
+  box-shadow: inset 0 1px #ffffff29 !important;
+}
+html body #chat-screen.active #active-chat #input-area {
+  background: transparent !important;
+  border: none !important; box-shadow: none !important;
+}
+html body #chat-screen.active #active-chat #input-area .composer-shell {
+  border-radius: 27px !important;
+  border: 1px solid var(--pr-line) !important;
+  background: var(--pr-surface) !important;
+  box-shadow: var(--pr-lift) !important;
+}
+html body #chat-screen.active #active-chat #input-area .composer-shell:focus-within {
+  border-color: color-mix(in srgb,var(--pr-light) 57%,transparent) !important;
+  box-shadow: 0 0 0 3px var(--pr-tint), var(--pr-edge) !important;
+  outline: 0 !important;
+}
+html body #chat-screen.active #active-chat #input-area .composer-shell #msg-input {
+  color: var(--text) !important; background: transparent !important;
+  border: 0 !important; outline: none !important; box-shadow: none !important;
+}
+html body:not(.telechat-phone-v159) #chat-screen.active #active-chat #input-area {
+  align-items: end !important;
+  padding: 12px clamp(12px,2vw,40px) 18px !important;
+  gap: 10px !important;
+}
+html body:not(.telechat-phone-v159) #chat-screen.active #input-area .composer-shell {
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: end; min-width: 0;
+}
+html body:not(.telechat-phone-v159) #chat-screen.active #input-area #pending-media { grid-column: 1/-1 }
+html body:not(.telechat-phone-v159) #chat-screen.active #input-area .composer-shell #msg-input {
+  padding: 13px 10px 12px 19px !important;
+  min-height: 48px !important;
+  border-radius: 24px !important;
+}
+html body:not(.telechat-phone-v159) #chat-screen.active #input-area .composer-tools {
+  padding: 6px 8px 6px 0 !important;
+  min-height: 48px; width: auto !important; gap: 5px !important;
+  border: none !important; background: none !important;
+}
+html body:not(.telechat-phone-v159) #chat-screen.active #input-area .composer-tools .composer-tool {
+  height: 36px !important; width:36px !important; border-radius: 50% !important;
+}
+html body #chat-screen.active #active-chat #input-area .send-btn,
+html body #chat-screen.active #sidebar .create-room-btn,
+html body #chat-screen.active #sidebar .section-rail-v109 button.active,
+html body.telechat-phone-v159 #chat-screen #phone-nav-v159 button.active,
+html body #auth-screen .auth-box :is(.auth-btn,.auth-tab.active),
+html body #chat-screen.active #empty-state .empty-search-btn-v77 {
+  background: var(--pr-button) !important;
+  border: 1px solid #ffffff38 !important;
+  color: #fff !important;
+  box-shadow: var(--pr-relief) !important;
+}
+html body #chat-screen.active #sidebar .create-room-btn,
+html body #chat-screen.active #active-chat #input-area .send-btn { border-radius: 50% !important }
+
+/* No second "add" tile while Stories has no content. */
+html body #chat-screen.active #sidebar #stories-list-v115:has(> .story-chip-v115:only-child .empty-v146) {
+  display: none !important;
+}
+html body #chat-screen.active #sidebar > .sidebar-footer.telechat-bottom-nav .telechat-nav-btn:not(:hover) {
+  background: transparent !important;
+}
+html body #chat-screen.active #active-chat,
+html body #chat-screen.active #active-chat #pixel-eyes-stage-v155 {
+  background: transparent !important;
+}
+html body #chat-screen.active #sidebar .section-rail-v109 .music-entry-v96 { font-size: 9px !important }
+html body #chat-screen.active #sidebar .sidebar-top .search-wrap { margin-bottom: 9px !important }
+@media (min-width:1150px) {
+  html body:not(.telechat-phone-v159) #chat-screen.active #sidebar {
+    width: clamp(382px,30vw,423px) !important;
+    min-width: clamp(382px,30vw,423px) !important;
+  }
+}
+html body #chat-screen.active #sidebar .sidebar-top #search-inp { padding-left: 39px !important }
+
+/* iPhone / touch layout. Respect the existing keyboard and safe-area logic. */
+html body.telechat-phone-v159 #chat-screen.active #sidebar {
+  background: var(--pr-room) !important;
+}
+html body.telechat-phone-v159 #chat-screen.active #phone-home-head-v159 {
+  padding: calc(12px + env(safe-area-inset-top,0px)) 15px 4px;
+  background: transparent !important; border: none;
+}
+html body.telechat-phone-v159 #phone-home-head-v159 .phone-home-row-v159 {
+  margin: 0 0 10px;
+}
+html body.telechat-phone-v159 #phone-home-head-v159 .phone-home-row-v159 > div:first-child {
+  display: flex; align-items: center; gap: 10px;
+}
+html body.telechat-phone-v159 #phone-home-head-v159 .phone-home-row-v159 > div > span {
+  font-size: 0 !important; gap: 0 !important;
+}
+html body.telechat-phone-v159 #phone-home-head-v159 .brand-icon-v178 {
+  width: 32px !important; height: 32px !important; margin: 0;
+}
+html body.telechat-phone-v159 #phone-home-head-v159 h1 { margin:0; font-size: 26px }
+html body.telechat-phone-v159 #phone-home-head-v159 .phone-home-actions-v159 button:first-child {
+  background: var(--pr-plate); border: 1px solid var(--pr-line); border-radius: 50%;
+  box-shadow: var(--pr-edge);
+}
+html body.telechat-phone-v159 #chat-screen.active #phone-home-head-v159 .search-wrap { margin-bottom: 12px !important }
+html body.telechat-phone-v159 #chat-screen.active #phone-home-head-v159 #search-inp {
+  height: 44px !important; min-height: 44px !important;
+}
+html body.telechat-phone-v159 #chat-screen.active #phone-home-head-v159 .sidebar-tabs {
+  gap: 2px !important; padding: 3px !important; border-radius: 24px !important;
+  background: var(--pr-field) !important; border: 1px solid var(--pr-line) !important;
+}
+html body.telechat-phone-v159 #chat-screen.active #phone-home-head-v159 .sidebar-tab {
+  font-size: clamp(11px,3.25vw,13px) !important;
+  font-weight: 600 !important; padding: 0 6px !important;
+  flex: 1 0 auto !important; min-height: 36px; height: 36px;
+}
+html body.telechat-phone-v159 #chat-screen.active #phone-home-head-v159 .sidebar-tab.active {
+  background: var(--pr-plate) !important; color: var(--pr-light) !important;
+  border-radius: 22px !important; box-shadow: var(--pr-edge) !important;
+}
+html body.telechat-phone-v159 #chat-screen.active #sidebar #stories-strip-v115 {
+  padding: 0 17px 3px !important;
+}
+html body.telechat-phone-v159 #chat-screen.active #phone-nav-v159 {
+  inset: auto 10px calc(6px + env(safe-area-inset-bottom,0px));
+  height: calc(var(--phone-nav) - 8px) !important;
+  padding: 4px !important;
+  border: 1px solid var(--pr-line) !important;
+  border-radius: 27px !important;
+  box-shadow: var(--pr-lift) !important;
+  background: var(--pr-surface) !important;
+}
+html body.telechat-phone-v159 #chat-screen.active #phone-nav-v159 button {
+  min-height: 45px; border-radius: 22px !important; gap: 4px;
+}
+html body.telechat-phone-v159 #chat-screen.active #phone-nav-v159 button.active svg {
+  background: transparent !important; outline: 0 !important;
+}
+html body.telechat-phone-v159 #chat-screen.active .phone-page-v159 {
+  background: var(--pr-room) !important;
+}
+
+/* Entry and empty conversation share an illuminated, stacked app mark. */
+html body #auth-screen.active {
+  background: radial-gradient(ellipse at 50% 42%,var(--pr-tint),transparent 67%),var(--pr-room) !important;
+}
+html body #auth-screen.active .auth-box {
+  background: linear-gradient(140deg,var(--pr-shine),transparent 28%,var(--pr-field) 88%),var(--pr-surface) !important;
+  box-shadow: var(--pr-edge),0 22px 55px var(--pr-shade) !important;
+  border: 1px solid var(--pr-line) !important;
+  border-radius: 32px !important;
+}
+html body #auth-screen .auth-box .auth-logo { color:var(--text) !important; letter-spacing:-1.25px !important }
+html body #auth-screen .auth-box .auth-logo span,
+html body #chat-screen #empty-state .empty-kicker-v77 { color:var(--pr-light) !important }
+html body #auth-screen .auth-box .auth-brand-icon-v178 {
+  width: 72px !important; height: 72px !important;
+  border-radius: 21px !important; border: 1px solid var(--pr-light);
+  box-shadow: 2px 3px 0 var(--pr-key), 0 2px 34px var(--pr-key) !important;
+  transform: rotate(-9deg);
+}
+html body #auth-screen .auth-box :is(.auth-tabs,.field-input,#saved-accounts-v75) {
+  background: var(--pr-field) !important;
+  border: 1px solid var(--pr-line) !important;
+  box-shadow: inset 0 2px 4px var(--pr-shade),0 1px var(--pr-shine) !important;
+  border-radius: 18px !important;
+}
+html body #auth-screen .auth-box :is(.auth-sub,.field-label,.auth-tab:not(.active)) {
+  color: var(--text2) !important;
+}
+html body #auth-screen .auth-box .field-input:focus {
+  border-color: var(--pr-light) !important;
+  box-shadow: 0 0 0 3px var(--pr-tint) !important;
+}
+html body #auth-screen .auth-box :is(.auth-tab,.auth-btn) { border-radius: 14px !important }
+html body #auth-screen .auth-box #saved-accounts-v75:has(#saved-account-empty-v75:not([hidden])) {
+  padding: 0 !important; background: none !important;
+  border: none !important; box-shadow: none !important;
+}
+#auth-screen #saved-accounts-v75:has(#saved-account-empty-v75:not([hidden])) > :not(#saved-account-empty-v75),
+#auth-screen #saved-account-empty-v75 :is(strong,span) { display:none !important }
+#auth-screen #saved-account-empty-v75:not([hidden]) {
+  background: transparent !important; border: none !important; padding: 0 8px;
+  text-align: center; justify-content: center;
+}
+#auth-screen #saved-account-empty-v75 small { color:var(--text2); font-size:12px; line-height:1.5 }
+html body #chat-screen #empty-state .empty-mark-v77.es-welcome {
+  width: 155px; height: 115px; position: relative;
+  transform: rotate(-11deg) skewX(-6deg) !important;
+  box-shadow: none !important;
+}
+#empty-state .empty-mark-v77.es-welcome .exstra-scene-v218 { display:none }
+html body #chat-screen #empty-state .empty-mark-v77.es-welcome::before,
+html body #chat-screen #empty-state .empty-mark-v77.es-welcome::after {
+  content:""; display:block !important; position:absolute; inset:4px 0 17px 15px;
+  border-radius:24px;
+  background: radial-gradient(circle at 89% 24%,var(--pr-pink) 2px,transparent 3px),
+    radial-gradient(circle at 80% 24%,var(--pr-light) 2px,transparent 3px),
+    linear-gradient(135deg,#fff7,transparent 43%),var(--pr-plate);
+  border:1px solid #ffffff6b;
+  border-bottom-color: var(--pr-pink);
+  box-shadow: inset 1px 1px 1px #ffffff73, 2px 4px 0 var(--pr-tint), 0 12px 24px var(--pr-shade);
+}
+html body #chat-screen #empty-state .empty-mark-v77.es-welcome::after {
+  inset: 18px 53px 6px 11px;
+  border-color: var(--pr-pink);
+  background: url("./branding/logo-v178-128.webp") center / cover no-repeat;
+  box-shadow: 3px 4px 0 var(--pr-key), 2px 6px 16px var(--pr-key), 0 0 46px var(--pr-tint);
+}
+html body #chat-screen.active #empty-state .empty-search-btn-v77 {
+  border-radius: 30px !important; padding-inline: 24px !important;
+}
+html body #chat-screen.active #empty-state h1 {
+  font-size: clamp(26px,3vw,44px) !important; line-height:1.14 !important;
+  font-weight: 670 !important; letter-spacing:-.045em !important;
+}
+
+html body #chat-screen.active #active-chat #chat-identity,
+html body #chat-screen.active #active-chat .chat-identity-copy { min-width: 0 }
+html body #chat-screen.active #active-chat :is(#chat-status-text,#chat-name-hdr) {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-wrap: nowrap;
+}
+@media (max-width: 990px) {
+  html body:not(.telechat-phone-v159) #chat-screen.active #sidebar {
+    width: 340px !important; min-width:340px !important;
+  }
+  html body:not(.telechat-phone-v159) #chat-screen.active #active-chat .chat-header {
+    padding: 9px 10px !important; gap: 6px !important; min-height: 68px;
+  }
+  html body:not(.telechat-phone-v159) #chat-screen.active #active-chat .chat-header :is(.back-btn,.hdr-btn) {
+    width: 32px !important; min-width: 32px !important; flex-basis: 32px !important;
+  }
+  html body:not(.telechat-phone-v159) #chat-screen.active #input-area .composer-tools {
+    gap: 1px !important;
+  }
+}
+html body #chat-screen.active #sidebar #contacts-list:not(.has-wallpaper-v119) .contact:not(.active):not(:hover) {
+  background: linear-gradient(115deg,var(--pr-shine),transparent 115%) !important;
+}
+html body #chat-screen.active #sidebar #contacts-list .contact:not(.active):hover,
+html body #chat-screen.active #active-chat .chat-header-actions .hdr-btn:hover {
+  background: var(--pr-tint) !important;
+}
+
+/* Menus reuse the acrylic density and its reduced-transparency fallback. */
+html body :is(.contact-menu.show,.ctx-menu-v36.show,#attachment-menu-v141:not([hidden]),#quick-jump-v154[open]) {
+  --acrylic-paper: var(--pr-glass);
+  --acrylic-glow: var(--pr-tint);
+  border-radius: 21px !important;
+  box-shadow: var(--pr-lift) !important;
+}
+html body[data-theme-v175] #settings-panel.side-panel.v65-full-panel.settings-screens-v226.open {
+  --acrylic-paper: var(--pr-glass);
+  --acrylic-glow: var(--pr-tint);
+  background: var(--pr-room) !important;
+  border-color: var(--pr-line) !important;
+}
+html body[data-theme-v175] #settings-panel.side-panel.v65-full-panel.settings-screens-v226.open .panel-head {
+  background: var(--pr-surface) !important; border-color:var(--pr-line) !important;
+}
+html body #settings-panel.settings-screens-v226 .settings-list-v226,
+html body #chat-screen.active .phone-page-v159 :is(.phone-menu-card-v159,.phone-self-links-v159) {
+  gap: 7px;
+}
+html body #settings-panel.settings-screens-v226 .settings-list-v226 > button,
+html body #chat-screen.active .phone-page-v159 :is(.phone-menu-card-v159,.phone-self-links-v159) > button,
+html body #chat-screen.active .phone-page-v159 .phone-self-card-v159 {
+  background: var(--pr-surface) !important;
+  border-radius: 19px !important;
+  box-shadow: var(--pr-edge) !important;
+  border: 1px solid var(--pr-line) !important;
+}
+html body #settings-panel.settings-screens-v226 .settings-route-icon-v226 {
+  box-shadow: var(--pr-edge),0 2px 5px var(--pr-shade);
+}
+/* Keep the confirmation colour red for destructive actions. */
+html body dialog.ex-action-dialog {
+  --surface: var(--pr-glass);
+  box-shadow: var(--pr-lift);
+}
+html body dialog.ex-action-dialog:not([data-kind=remove],[data-kind=block],[data-kind=leave]) {
+  --tone: var(--pr-key); --deep: color-mix(in srgb,var(--pr-key),black 24%);
+}
+html body #user-profile-modal .user-profile-card {
+  border-color: color-mix(in srgb,var(--pc-text) 17%,transparent);
+  box-shadow: var(--pr-edge),0 20px 60px #0005;
+}
+html body #music-dock-v230 {
+  --md-bg: var(--pr-glass); --md-line: var(--pr-line);
+  --md-accent: var(--pr-light);
+}
+html body #music-dock-v230 .md-head-v230 {
+  background: var(--pr-surface); box-shadow: var(--pr-edge);
+}
+html body[data-theme-v175=dark] #music-hub-v117.mh-layout-v171 {
+  --mh-bg: var(--pr-base);
+  --mh-panel: var(--pr-glass);
+  --mh-line: var(--pr-line);
+  --mh-accent: var(--pr-light);
+  background: var(--pr-sky) !important;
+}
+html body[data-theme-v175=dark] #music-hub-v117.mh-layout-v171 :is(.mh-workspace,.mh-top) {
+  background: transparent !important;
+}
+html body[data-theme-v175=dark] #music-hub-v117.mh-layout-v171 :is(.mh-nav,.mh-player,.mh-listening,.mh-wave-v199,.mh-search) {
+  background: var(--pr-surface) !important; border-color: var(--pr-line) !important;
+  box-shadow: var(--pr-edge);
+}
+html body[data-theme-v175=dark] #music-hub-v117.mh-layout-v171 .mh-wave-art-v199 { color: var(--pr-light) }
+html body[data-theme-v175=dark] #music-hub-v117.mh-layout-v171 .mh-search input { background:transparent !important }
+html body[data-theme-v175=dark] #music-hub-v117 .mh-wave-v199 h1 > span { color: var(--pr-pink) }
+html body[data-theme-v175=dark] #music-hub-v117.mh-layout-v171 :is(.mh-wave-play-v171,.mh-publish-top) {
+  background: var(--pr-button) !important; color: white; box-shadow: var(--pr-relief);
+  border-radius: 24px;
+}
+@media (hover:hover) {
+  html body #settings-panel.settings-screens-v226 .settings-list-v226 > button:hover,
+  html body #chat-screen.active #sidebar .section-rail-v109 button:not(.active):hover {
+    background: var(--pr-plate) !important;
+  }
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  html body {
+    --pr-room: var(--bg);
+    --pr-sky: var(--bg);
+    --pr-surface: var(--bg2);
+    --pr-field: var(--bg2);
+    --pr-plate: var(--bg3);
+    --pr-button: var(--accent);
+    --pr-edge: 0 0 transparent;
+    --pr-lift: none;
+    --pr-relief: none;
+  }
+}

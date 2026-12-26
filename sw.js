@@ -1,6 +1,8 @@
-const CACHE_NAME='telechat-shell-v272-actions';
+const CACHE_NAME='telechat-shell-v273-prism';
 const appBasePath=new URL('./',self.location.href).pathname;
 const APP_SHELL=[
+  './prism-v273.css?v=273',
+  './prism-v273.svg?v=273',
   './acrylic-surfaces-v231.css?v=231',
   './mesh-art-v229.js?v=229',
   './empty-scenes-v218.js?v=229',

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 880" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="face" x1=".35" y1=".1" x2=".71" y2=".9">
+      <stop stop-color="#ad88ef" stop-opacity="0"/>
+      <stop offset=".58" stop-color="#985aea" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#1b122f" stop-opacity=".05"/>
+    </linearGradient>
+    <linearGradient id="edge">
+      <stop stop-color="#7967c6" stop-opacity="0"/>
+      <stop offset=".34" stop-color="#cf86ff" stop-opacity=".25"/>
+      <stop offset=".61" stop-color="#fecfff" stop-opacity=".76"/>
+      <stop offset=".78" stop-color="#a661e6" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#7463ac" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="fold" x1="0" y1="0" x2=".6" y2="1">
+      <stop stop-color="#d7b3fb" stop-opacity=".28"/>
+      <stop offset=".55" stop-color="#a06dbf" stop-opacity=".03"/>
+      <stop offset=".98" stop-color="#362358" stop-opacity=".52"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#d767e8" stop-opacity=".3"/>
+      <stop offset=".4" stop-color="#983de6" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#793cb7" stop-opacity="0"/>
+    </radialGradient>
+    <g id="wave">
+      <ellipse cx="987" cy="641" rx="496" ry="148" fill="url(#glow)" transform="rotate(-31 987 641)"/>
+      <path fill="url(#face)" d="M-60 582C340 825 727 842 1025 601S1352 334 1540 420V930H-60Z"/>
+      <path fill="url(#fold)" d="M-60 582C340 825 727 842 1025 601S1352 334 1540 420C1324 290 1200 563 1030 659S505 877-60 582Z"/>
+      <path fill="url(#edge)" d="M-60 582C340 825 727 842 1025 601S1352 334 1540 420C1352 334 1325 366 1026 603S340 825-60 582Z"/>
+      <path stroke="url(#edge)" fill="none" d="M-50 687Q545 931 1104 641T1550 480"/>
+    </g>
+  </defs>
+  <use href="#wave" opacity=".68"/>
+  <use href="#wave" transform="translate(1370 848) rotate(180) scale(1.16 1)" opacity=".36"/>
+</svg>
