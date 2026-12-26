@@ -24,6 +24,7 @@ async function capture(browser,width){
   };
   await p.goto('https://app.test/');
   await p.waitForSelector('#auth-screen.active');
+  await p.waitForSelector('body[data-theme-v175="amoled"]');
   await snap('login');
   await p.locator('#l-login').fill('alice');
   await p.locator('#l-pass').fill('fixture-only');
@@ -36,6 +37,20 @@ async function capture(browser,width){
   await snap('home');
   if(!phone)assert.equal(await p.locator('.sidebar-footer').evaluate(e=>getComputedStyle(e).backdropFilter),'none');
   const list=await p.locator('#contacts-list').boundingBox();
+  const aligned=await p.locator('#contacts-list .contact').first().evaluate(row=>{
+    const label=row.querySelector('.contact-name');
+    const title=document.createTextNode('Длинное название группового чата '.repeat(4));
+    const height=row.offsetHeight;
+    label.prepend(title);
+    const menu=row.querySelector('.chat-more-v52').getBoundingClientRect();
+    const time=row.querySelector('.contact-time').getBoundingClientRect();
+    const name=label.getBoundingClientRect();
+    const ok=height===row.offsetHeight && label.scrollWidth>label.clientWidth &&
+      name.right<=time.left+1 && time.right<=menu.left+1 && Math.abs(name.top-time.top)<=2;
+    title.remove();
+    return ok;
+  });
+  assert.ok(aligned,'Long chat names keep the timestamp, menu and row in place');
   await p.locator('#contacts-list .contact').first().click();
   await p.waitForSelector('#messages .msg');
   await p.locator('#msg-input').fill('Привет!');
@@ -47,7 +62,10 @@ async function capture(browser,width){
   assert.ok((await p.locator('.chat-header').boundingBox()).height<=82,'One-line status');
   assert.ok(await p.locator('#msg-input').evaluate(e=>e.clientWidth>=130),'Input still usable');
   assert.ok(await p.locator('#messages').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'No horizontal scroll');
-  assert.ok(await p.locator('.chat-main').evaluate(e=>getComputedStyle(e).backgroundImage.includes('prism-v273.svg')));
+  assert.equal(await p.locator('.chat-main').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(0, 0, 0)');
+  assert.equal(await p.locator('.chat-main').evaluate(e=>getComputedStyle(e).backgroundImage),'none');
+  assert.equal(await p.locator('.send-btn').evaluate(e=>getComputedStyle(e).boxShadow),'none');
+  assert.equal(await p.locator('#messages .msg.me .msg-bubble').last().evaluate(e=>getComputedStyle(e).backgroundImage),'none');
   await p.locator('#msg-input').fill('Тестовое многострочное сообщение с переносом. '.repeat(5));
   await snap('multi');
   const send=p.locator('#input-area .send-btn');
@@ -56,6 +74,8 @@ async function capture(browser,width){
   await p.locator('#msg-input').fill('Привет!');
   await send.click();
   await p.locator('#messages .msg.me .msg-bubble').filter({hasText:'Привет!'}).first().waitFor();
+  await p.evaluate(()=>setTheme('dark'));
+  assert.ok(await p.locator('.chat-main').evaluate(e=>getComputedStyle(e).backgroundImage.includes('prism-v273.svg')));
   await p.evaluate(()=>setTheme('light'));
   await p.waitForSelector('body.theme-light');
   assert.ok(await p.locator('.chat-main').evaluate(e=>!getComputedStyle(e).backgroundImage.includes('prism-v273.svg')));
@@ -66,7 +86,7 @@ async function capture(browser,width){
   assert.ok(await p.locator('#messages').evaluate(e=>getComputedStyle(e).backgroundImage.includes('gradient')));
   assert.equal(await p.locator('#messages .msg.me .msg-bubble').last().evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(34, 119, 85)');
   await p.locator('#chat-settings-v181').evaluate(e=>e.close());
-  await p.evaluate(()=>{setTheme('dark');telechatMusicHubV117.open()});
+  await p.evaluate(()=>{setTheme('amoled');telechatMusicHubV117.open()});
   await p.waitForSelector('.mh-track-art');
   if(await p.locator('[data-intro-skip]').isVisible())await p.locator('[data-intro-skip]').click();
   await p.locator('.mh-intro-v118').waitFor({state:'hidden'});

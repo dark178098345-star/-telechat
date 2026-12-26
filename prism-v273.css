@@ -20,7 +20,31 @@ body {
   --pr-room: radial-gradient(ellipse at 87% 75%, var(--pr-tint), transparent 51%), var(--pr-base);
   --pr-sky: radial-gradient(ellipse at 14% -12%, var(--pr-tint), transparent 65%), var(--pr-room);
 }
-body:is([data-theme-v175=dark],:not([data-theme-v175])) {
+/* Pure black canvas, matte graphite controls; no illuminated edges. */
+body:is([data-theme-v175=amoled],:not([data-theme-v175])) {
+  --pr-room: #000;
+  --pr-sky: #000;
+  --pr-glass: #151619;
+  --pr-surface: #0c0d0f;
+  --pr-plate: #1a1b1e;
+  --pr-field: #101113;
+  --pr-line: #ffffff10;
+  --pr-tint: #ffffff09;
+  --pr-shine: transparent;
+  --pr-shade: transparent;
+  --pr-edge: 0 0 transparent;
+  --pr-lift: none;
+  --pr-relief: none;
+  --pr-button: #292b30;
+  --pr-button-ink: #dde0e5;
+  --pr-button-line: #ffffff0a;
+  --pr-focus: #494c52;
+  --pr-outgoing: #2b2934;
+  --pr-panel-radius: 15px;
+  --pr-key-radius: 11px;
+  --pr-input-radius: 15px;
+}
+body[data-theme-v175=dark] {
   --pr-base: #0e0b16;
   --pr-glass: #211d2c;
   --pr-line: #ead9ff2d;
@@ -67,7 +91,7 @@ html body:not([data-interface-v200=drawings]) #chat-screen.active #active-chat #
   }
   html body:not(.telechat-phone-v159) #chat-screen.active > .chat-main {
     border: 1px solid var(--pr-line) !important;
-    border-radius: 26px !important;
+    border-radius: var(--pr-panel-radius,26px) !important;
     box-shadow: var(--pr-lift) !important;
   }
   html body:not(.telechat-phone-v159) #chat-screen.active #sidebar {
@@ -87,7 +111,7 @@ html body:not([data-interface-v200=drawings]) #chat-screen.active #active-chat #
     background: var(--pr-surface) !important;
     border: 1px solid var(--pr-line) !important;
     box-shadow: var(--pr-edge) !important;
-    border-radius: 25px;
+    border-radius: var(--pr-panel-radius,25px);
     pointer-events: none;
     z-index: -1;
   }
@@ -108,7 +132,7 @@ html body:not([data-interface-v200=drawings]) #chat-screen.active #active-chat #
   html body #chat-screen.active #sidebar .section-rail-v109 button {
     gap: 5px !important;
     font-size: 10px !important;
-    border-radius: 19px !important;
+    border-radius: var(--pr-key-radius,19px) !important;
   }
   html body #chat-screen.active #sidebar .section-rail-v109 button.active::before { display:none }
   html body #chat-screen.active #sidebar .sidebar-top {
@@ -125,7 +149,7 @@ html body:not([data-interface-v200=drawings]) #chat-screen.active #active-chat #
 }
 html body #chat-screen.active #sidebar :is(#search-inp,.search-inp) {
   border: 1px solid var(--pr-line) !important;
-  border-radius: 40px !important;
+  border-radius: var(--pr-key-radius,40px) !important;
   background: var(--pr-field) !important;
   box-shadow: inset 0 2px 4px var(--pr-shade),0 1px var(--pr-shine) !important;
 }
@@ -148,16 +172,64 @@ html body #chat-screen.active #sidebar #contacts-list .list-section-title {
   font-size: 10px !important; font-weight: 650 !important;
 }
 html body #chat-screen.active #sidebar #contacts-list .contact {
-  border-radius: 19px !important;
-  border: 1px solid transparent !important;
+  align-items: center !important;
+  min-height: 68px !important;
+  gap: 11px !important;
+  padding: 10px !important;
+  border-radius: 11px !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html body #chat-screen.active #sidebar #contacts-list .contact.has-chat-actions-v52 {
+  padding-right: 38px !important;
+}
+html body #chat-screen.active #sidebar #contacts-list .contact > :is(.av,.room-avatar) {
+  flex: 0 0 var(--row-avatar,44px) !important;
+  width: var(--row-avatar,44px) !important;
+  min-width: var(--row-avatar,44px) !important;
+  height: var(--row-avatar,44px) !important;
+}
+html body #chat-screen.active #sidebar #contacts-list .contact-info {
+  display: flex; flex-direction: column; justify-content: center;
+  min-height: 42px; gap: 3px;
 }
 html body #chat-screen.active #sidebar #contacts-list .contact-name {
-  font-weight: 650 !important;
+  line-height: 20px !important; font-weight: 600 !important;
+  display: block !important; white-space: nowrap !important;
+  overflow: hidden !important; text-overflow: ellipsis !important;
+}
+html body #chat-screen.active #sidebar #contacts-list .contact-last {
+  margin: 0 !important; line-height: 19px !important;
+  white-space: nowrap !important; overflow: hidden; text-overflow: ellipsis;
+}
+html body #chat-screen.active #sidebar #contacts-list .contact-time {
+  align-self: center; align-items: flex-end; justify-content: flex-start;
+  min-height: 42px; padding: 0; gap: 3px;
+  line-height: 20px; font-size: 11px; font-variant-numeric: tabular-nums;
+}
+html body #chat-screen.active #sidebar #contacts-list .chat-more-v52 {
+  right: 3px; width: 32px; height: 36px;
+}
+html body.telechat-phone-v159 #chat-screen.active #sidebar #contacts-list .contact {
+  --row-avatar: 50px;
+  min-height: 72px !important;
+}
+html body.telechat-phone-v159 #chat-screen.active #sidebar #contacts-list .contact.has-chat-actions-v52 {
+  padding-right: 46px !important;
+}
+html body.telechat-phone-v159 #chat-screen.active #sidebar #contacts-list .chat-more-v52 {
+  width: 44px; height: 44px; right: 0;
+}
+html body #chat-screen.active #sidebar #contacts-list:not(.has-wallpaper-v119) .contact:not(.active) {
+  background: transparent !important;
 }
 html body #chat-screen.active #sidebar #contacts-list .contact.active {
-  background: linear-gradient(112deg,var(--pr-tint),transparent),var(--pr-plate) !important;
-  border-color: var(--pr-line) !important;
-  box-shadow: var(--pr-edge) !important;
+  background: var(--pr-plate) !important;
+}
+@media (hover:hover) {
+  html body #chat-screen.active #sidebar #contacts-list:not(.has-wallpaper-v119) .contact:not(.active):hover {
+    background: var(--pr-tint) !important;
+  }
 }
 html body #chat-screen.active #sidebar #stories-strip-v115 {
   padding: 6px 0 8px !important;
@@ -182,7 +254,7 @@ html body #chat-screen.active #active-chat .chat-header {
 html body #chat-screen.active #active-chat .chat-header-actions {
   background: var(--pr-plate) !important;
   border: 1px solid var(--pr-line) !important;
-  border-radius: 28px !important;
+  border-radius: var(--pr-key-radius,28px) !important;
   box-shadow: var(--pr-edge) !important;
 }
 html body #chat-screen.active #active-chat .chat-header-actions .hdr-btn {
@@ -194,23 +266,24 @@ html body #chat-screen.active #active-chat #messages:not([data-bubble-v189]) > .
   border-color: var(--pr-line) !important;
 }
 html body[data-chat-color-v167=violet] #chat-screen.active #active-chat #messages:not([data-bubble-v189],[data-chat-color-v181]) > .msg.me > .msg-bubble:not(:has(> .tele-emoji-run-v127,> .chat-gift-card,> .call-history-card)) {
-  background: linear-gradient(116deg,#8b50be,#64449a) !important;
-  border-color: #ffffff23 !important;
-  box-shadow: inset 0 1px #ffffff29 !important;
+  background: var(--pr-outgoing,linear-gradient(116deg,#8b50be,#64449a)) !important;
+  color: var(--pr-button-ink,#fff) !important;
+  border-color: var(--pr-button-line,#ffffff23) !important;
+  box-shadow: inset 0 1px var(--pr-shine) !important;
 }
 html body #chat-screen.active #active-chat #input-area {
   background: transparent !important;
   border: none !important; box-shadow: none !important;
 }
 html body #chat-screen.active #active-chat #input-area .composer-shell {
-  border-radius: 27px !important;
+  border-radius: var(--pr-input-radius,27px) !important;
   border: 1px solid var(--pr-line) !important;
   background: var(--pr-surface) !important;
   box-shadow: var(--pr-lift) !important;
 }
 html body #chat-screen.active #active-chat #input-area .composer-shell:focus-within {
-  border-color: color-mix(in srgb,var(--pr-light) 57%,transparent) !important;
-  box-shadow: 0 0 0 3px var(--pr-tint), var(--pr-edge) !important;
+  border-color: var(--pr-focus,color-mix(in srgb,var(--pr-light) 57%,transparent)) !important;
+  box-shadow: var(--pr-edge) !important;
   outline: 0 !important;
 }
 html body #chat-screen.active #active-chat #input-area .composer-shell #msg-input {
@@ -248,12 +321,12 @@ html body.telechat-phone-v159 #chat-screen #phone-nav-v159 button.active,
 html body #auth-screen .auth-box :is(.auth-btn,.auth-tab.active),
 html body #chat-screen.active #empty-state .empty-search-btn-v77 {
   background: var(--pr-button) !important;
-  border: 1px solid #ffffff38 !important;
-  color: #fff !important;
+  border: 1px solid var(--pr-button-line,#ffffff38) !important;
+  color: var(--pr-button-ink,#fff) !important;
   box-shadow: var(--pr-relief) !important;
 }
 html body #chat-screen.active #sidebar .create-room-btn,
-html body #chat-screen.active #active-chat #input-area .send-btn { border-radius: 50% !important }
+html body #chat-screen.active #active-chat #input-area .send-btn { border-radius: var(--pr-key-radius,50%) !important }
 
 /* No second "add" tile while Stories has no content. */
 html body #chat-screen.active #sidebar #stories-list-v115:has(> .story-chip-v115:only-child .empty-v146) {
@@ -434,10 +507,6 @@ html body #chat-screen.active #active-chat :is(#chat-status-text,#chat-name-hdr)
     gap: 1px !important;
   }
 }
-html body #chat-screen.active #sidebar #contacts-list:not(.has-wallpaper-v119) .contact:not(.active):not(:hover) {
-  background: linear-gradient(115deg,var(--pr-shine),transparent 115%) !important;
-}
-html body #chat-screen.active #sidebar #contacts-list .contact:not(.active):hover,
 html body #chat-screen.active #active-chat .chat-header-actions .hdr-btn:hover {
   background: var(--pr-tint) !important;
 }
@@ -518,6 +587,49 @@ html body[data-theme-v175=dark] #music-hub-v117.mh-layout-v171 :is(.mh-wave-play
   html body #chat-screen.active #sidebar .section-rail-v109 button:not(.active):hover {
     background: var(--pr-plate) !important;
   }
+}
+/* AMOLED: let hierarchy and spacing separate controls, not reflective frames. */
+html body[data-theme-v175=amoled] #chat-screen.active #sidebar {
+  background: #000 !important;
+}
+html body[data-theme-v175=amoled] #chat-screen.active #sidebar #contacts-list .chat-unread-v62 {
+  background: #41454e !important;
+  color: #e2e4ea !important;
+}
+html body[data-theme-v175=amoled] #chat-screen.active #active-chat .chat-header {
+  background: #08090a !important;
+}
+html body[data-theme-v175=amoled] #chat-screen.active #active-chat .chat-header-actions {
+  border-color: transparent !important; background: transparent !important;
+}
+html body[data-theme-v175=amoled] #chat-screen.active #active-chat .chat-header-actions .hdr-btn {
+  color: var(--text2) !important;
+}
+html body[data-theme-v175=amoled] #chat-screen.active #active-chat #input-area .composer-shell {
+  background: var(--pr-field) !important;
+}
+html body[data-theme-v175=amoled] #chat-screen.active #sidebar .section-rail-v109 button,
+html body[data-theme-v175=amoled] #chat-screen.active #phone-nav-v159 button {
+  outline-offset: -2px;
+}
+html body[data-theme-v175=amoled] #chat-screen.active #phone-nav-v159 button {
+  border-radius: var(--pr-key-radius) !important;
+}
+html body[data-theme-v175=amoled] #auth-screen.active .auth-box,
+html body[data-theme-v175=amoled] #chat-screen.active #phone-nav-v159 {
+  border-radius: var(--pr-panel-radius) !important;
+  background: var(--pr-surface) !important; box-shadow: none !important;
+}
+html body[data-theme-v175=amoled] #chat-screen.active #empty-state .empty-search-btn-v77 {
+  border-radius: var(--pr-key-radius) !important;
+}
+html body[data-theme-v175=amoled] #auth-screen .auth-box .auth-brand-icon-v178,
+html body[data-theme-v175=amoled] #chat-screen #empty-state .empty-mark-v77.es-welcome {
+  transform: none !important; box-shadow: none !important; border: none !important;
+}
+html body[data-theme-v175=amoled] #chat-screen #empty-state .empty-mark-v77.es-welcome::before { display: none !important }
+html body[data-theme-v175=amoled] #chat-screen #empty-state .empty-mark-v77.es-welcome::after {
+  inset: 16px 36px; box-shadow: none; border-color: var(--pr-line);
 }
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
   html body {

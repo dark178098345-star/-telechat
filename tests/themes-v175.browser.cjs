@@ -58,9 +58,10 @@ function ratio(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.0
     for(const surface of ['bg','bg2','bg3'])for(const fg of ['text','text3','accent3'])assert(ratio(values[surface],values[fg])>=4.5,'Custom mid-tone readability '+bg+' '+surface+' '+fg+' '+JSON.stringify(values));
    }
    await p.evaluate(()=>{setTheme('amoled');exstraThemesV175.sync();});assert.equal(await p.evaluate(()=>exstraThemesV175.getState().theme),'amoled','Saved theme survives reinit');
-   await p.evaluate(()=>{me={nick:'second'};window.dispatchEvent(new Event('telechat-account-ready-v175'));});assert.equal(await p.evaluate(()=>exstraThemesV175.getState().theme),'dark','Another account has independent choice');assert(!(await p.locator('[data-theme=custom]').evaluate(n=>n.classList.contains('has-custom-v175'))),'Previous account custom swatch cleared');
+   await p.evaluate(()=>{localStorage.setItem('telechat_theme_v16','dark');me={nick:'second'};window.dispatchEvent(new Event('telechat-account-ready-v175'));});assert.equal(await p.evaluate(()=>exstraThemesV175.getState().theme),'amoled','Legacy default does not override AMOLED');assert(!(await p.locator('[data-theme=custom]').evaluate(n=>n.classList.contains('has-custom-v175'))),'Previous account custom swatch cleared');
+   await p.evaluate(()=>{setTheme('dark');exstraThemesV175.sync();});assert.equal(await p.evaluate(()=>exstraThemesV175.getState().theme),'dark','Explicit Neutral is preserved');
    await p.evaluate(()=>{setTheme('sky');me={nick:'creator'};window.dispatchEvent(new Event('telechat-account-ready-v175'));});assert.equal(await p.evaluate(()=>exstraThemesV175.getState().theme),'amoled');
-   await p.evaluate(()=>{localStorage.setItem('exstrachat.theme.v175.creator',JSON.stringify({theme:'custom',custom:{bg:'url(javascript:bad)',accent:'#ffffff'}}));exstraThemesV175.sync();});assert.equal(await p.evaluate(()=>exstraThemesV175.getState().theme),'dark','Invalid stored colours rejected');
+   await p.evaluate(()=>{localStorage.setItem('exstrachat.theme.v175.creator',JSON.stringify({theme:'custom',custom:{bg:'url(javascript:bad)',accent:'#ffffff'}}));exstraThemesV175.sync();});assert.equal(await p.evaluate(()=>exstraThemesV175.getState().theme),'amoled','Invalid stored colours rejected');
    await p.evaluate(()=>{setTheme('track');window.dispatchEvent(new CustomEvent('telechat-music-progress-v117',{detail:{track:{id:'track-one'}}}));window.themeMutations=0;window.themeObserver=new MutationObserver(records=>themeMutations+=records.length);themeObserver.observe(document.body,{attributes:true,attributeFilter:['class','style','data-theme-v175']});});
    await p.evaluate(()=>{for(let i=0;i<100;i++)window.dispatchEvent(new CustomEvent('telechat-music-progress-v117',{detail:{track:{id:'track-one'},time:i}}));});await p.waitForTimeout(30);assert.equal(await p.evaluate(()=>themeMutations),0,'Playback time updates do not restyle interface');
    await p.evaluate(()=>{themeObserver.disconnect();setTheme('mint');});assert(await p.evaluate(()=>document.body.classList.contains('theme-green')),'Legacy green remains compatible');
@@ -75,11 +76,11 @@ function ratio(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.0
     assert(await p.locator('#music-hub-v117').evaluate(n=>n.scrollWidth<=n.clientWidth+1),'Music layout retained '+width);
    }
    await p.evaluate(()=>setTheme('custom'));
-   assert.equal(await p.evaluate(()=>exstraThemesV175.getState().theme),'dark','Unavailable custom theme cannot produce broken styles');
+   assert.equal(await p.evaluate(()=>exstraThemesV175.getState().theme),'amoled','Unavailable custom theme cannot produce broken styles');
    await p.evaluate(()=>{localStorage.removeItem('exstrachat.theme.v175.creator');localStorage.setItem('telechat_theme_v16','light');exstraThemesV175.sync();});assert.equal(await p.evaluate(()=>exstraThemesV175.getState().theme),'light','Existing light choice migrates');
    assert.deepEqual(errors,[]);await p.close();
   }
-  for(const file of ['theme-presets-v175.css','theme-presets-v175.js']){assert(read('index.html').includes('./'+file+'?v=175'));assert(read('sw.js').includes('./'+file+'?v=175'));}
+  for(const file of ['./theme-presets-v175.css?v=175','./theme-presets-v175.js?v=274']){assert(read('index.html').includes(file));assert(read('sw.js').includes(file));}
   console.log('PASS v175 themes: 15 palettes + custom, real colours/contrast, 320–1440 fit, legacy nodes, account persistence, invalid storage, wallpapers/message prefs, no music progress restyle loop.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

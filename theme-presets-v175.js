@@ -5,7 +5,7 @@
   const palettes=[
     ['track','Под трек','#141315','#c4a0a5'],
     ['dark','Neutral','#101011','#dedee2'],
-    ['amoled','AMOLED','#000000','#f2f2f3'],
+    ['amoled','AMOLED','#000000','#b5bbc6'],
     ['crimson','Crimson','#170d11','#f14d73'],
     ['nord','Nord','#1c2530','#88c0d0'],
     ['sky','Sky','#101b2c','#6baaff'],
@@ -21,7 +21,8 @@
   ].map(([id,name,bg,accent])=>({id,name,bg,accent}));
   const byId=new Map(palettes.map(p=>[p.id,p])),prefix='exstrachat.theme.v175.';
   const body=document.body,grid=document.querySelector('#settings-panel .theme-btns');
-  let owner='',state={theme:'dark',custom:null},trackKey='',applied='',editor,note,customButton;
+  const defaultTheme='amoled';
+  let owner='',state={theme:defaultTheme,custom:null},trackKey='',applied='',editor,note,customButton;
   const hex=value=>typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value);
   const rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
   function mix(a,b,t){return '#'+rgb(a).map((v,i)=>Math.round(v+(rgb(b)[i]-v)*t).toString(16).padStart(2,'0')).join('');}
@@ -33,7 +34,7 @@
   function clean(value){
     const custom=value?.custom;
     const validCustom=custom&&hex(custom.bg)&&hex(custom.accent)?{bg:custom.bg.toLowerCase(),accent:custom.accent.toLowerCase()}:null;
-    return {theme:byId.has(value?.theme)?value.theme:value?.theme==='custom'&&validCustom?'custom':'dark',custom:validCustom};
+    return {theme:byId.has(value?.theme)?value.theme:value?.theme==='custom'&&validCustom?'custom':defaultTheme,custom:validCustom};
   }
   function save(){try{localStorage.setItem(prefix+(owner||'guest'),JSON.stringify(state));}catch(_){if(note)note.textContent='Тема применена. Браузер не разрешил сохранить её на устройстве.';}}
   function currentTrack(){try{return window.telechatMusicV96?.getState()?.track||null;}catch(_){return null;}}
@@ -51,10 +52,11 @@
     if(key===applied)return;
     applied=key;
     const {bg,accent}=palette,white='#ffffff',black='#000000',light=contrast(black,bg)>=contrast(white,bg),custom=state.theme==='custom';
-    const surface=state.theme==='amoled'?bg:mix(bg,custom&&!light?black:white,light?.8:custom?.12:.035);
+    const amoled=state.theme==='amoled';
+    const surface=amoled?bg:mix(bg,custom&&!light?black:white,light?.8:custom?.12:.035);
     const raised=custom?mix(bg,light?white:black,light?.35:.2):mix(bg,light?black:white,light?.045:.08);
-    const line=mix(bg,light?black:white,light?.14:.16),backgrounds=[bg,surface,raised];
-    const text=readable(light?'#21232a':'#f3f3f5',backgrounds,light),muted=readable(mix(text,bg,.34),backgrounds,light);
+    const line=mix(bg,light?black:white,light?.14:amoled?.11:.16),backgrounds=[bg,surface,raised];
+    const text=readable(light?'#21232a':amoled?'#d8dadd':'#f3f3f5',backgrounds,light),muted=readable(mix(text,bg,.34),backgrounds,light);
     const soft=readable(accent,backgrounds,light);
     let fill=accent;for(let i=0;i<30&&contrast(fill,white)<4.6;i++)fill=mix(fill,black,.09);
     const variables={
@@ -83,14 +85,15 @@
   }
   function select(id){
     if(id==='mint')id='green';if(id==='neutral')id='dark';
-    if(!byId.has(id)&&!(id==='custom'&&state.custom))id='dark';
+    if(!byId.has(id)&&!(id==='custom'&&state.custom))id=defaultTheme;
     state.theme=id;apply();save();
   }
   function sync(){
     const next=account(),raw=read(prefix+(next||'guest'));
     let value;try{value=raw?JSON.parse(raw):null;}catch(_){value=null;}
     owner=next;
-    if(!value){const legacy=read('telechat_theme_v16');value={theme:['dark','light','green'].includes(legacy)?legacy:'dark'};}
+    // v16 writes "dark" even on a first visit. Only account-scoped dark is an explicit choice.
+    if(!value){const legacy=read('telechat_theme_v16');value={theme:['light','green'].includes(legacy)?legacy:defaultTheme};}
     state=clean(value);applied='';if(editor)editor.hidden=true;if(customButton)customButton.setAttribute('aria-expanded','false');apply();
   }
   function build(){
