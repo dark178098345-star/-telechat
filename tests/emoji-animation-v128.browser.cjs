@@ -39,6 +39,15 @@ const root=path.resolve(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f
   await p.evaluate(()=>{const svg=document.querySelector('[data-emoji-motion=joy]');telechatEmojiMotionV128.animate(svg);svg.closest('.msg').remove();});await p.waitForFunction(()=>telechatEmojiMotionV128.info().active===0);
   await p.evaluate(()=>{document.querySelector('#messages').replaceChildren();});
   await p.evaluate(async()=>{window.dispatchEvent(new CustomEvent('telechat-native-visibility',{detail:{background:true}}));await appendMessage({id:98,text:'😭'});window.dispatchEvent(new CustomEvent('telechat-native-visibility',{detail:{background:false}}));});await p.waitForTimeout(60);assert.equal(await p.evaluate(()=>telechatEmojiMotionV128.info().active),0,'messages received in background never replay on resume');
+  assert.equal(await p.evaluate(async()=>{
+   const list=document.querySelector('#messages');let scans=0;
+   for(const method of ['querySelector','querySelectorAll']){
+    list[method]=function(...args){scans++;return Element.prototype[method].apply(this,args);};
+   }
+   await appendMessage({id:97,text:'Простой текст'});
+   delete list.querySelector;delete list.querySelectorAll;
+   return scans;
+  }),0,'ordinary text never scans history for emoji animation');
   await p.evaluate(()=>appendMessage({id:99,text:'❤️'}));await p.waitForFunction(()=>telechatEmojiMotionV128.info().active===1);await p.evaluate(()=>telechatEmojiMotionV128.stopAll());
   await p.evaluate(()=>appendMessage({id:99,text:'❤️',skip:true}));await p.waitForTimeout(50);assert.equal(await p.evaluate(()=>telechatEmojiMotionV128.info().active),0,'duplicate delivery cannot replay');
   await p.evaluate(()=>appendMessage({id:100,text:'😀 😀 😀 😀 😀 😀'}));await p.waitForFunction(()=>telechatEmojiMotionV128.info().active===4);await p.evaluate(()=>telechatEmojiMotionV128.stopAll());

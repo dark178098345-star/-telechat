@@ -21,6 +21,8 @@ class Element {
   replaceChildren(...children) { this.children = children; }
   addEventListener() {}
   querySelector(selector) {
+    const row=selector.match(/^\.msg\[data-id="([^"]+)"\]$/);
+    if(row)return this.children.find(child=>String(child.dataset.id)===row[1])||null;
     if (selector === '.msg-check') return this.check || null;
     if (selector === '.v51-empty-chat') return this.children.find(child => child.classList?.contains('v51-empty-chat')) || null;
     return null;
@@ -37,6 +39,7 @@ class Element {
 const messages = new Element();
 global.document = { getElementById: id => id === 'messages' ? messages : null,createElement:tag=>new Element(tag) };
 global.window = global;
+global.CSS={escape:String};
 global.me = { nick: 'creator' };
 global.currentChat = 'tele';
 global.currentRoom = null;

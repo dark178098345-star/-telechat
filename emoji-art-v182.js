@@ -119,19 +119,30 @@
   case 'heart':return heart(50,23,2.8);
   default:if(prop.startsWith('hand-'))return g('hand',gesture(prop.slice(5)));throw Error('Missing emoji artwork: '+prop);
  }}
+ const unicodeFallback=new Set([
+  'upside','wink','halo','squint','zany','silly','kiss-lips','kiss-closed','yawn',
+  'sneeze','freeze','mask','sleepy','drool','woozy','melt','salute','liar',
+  'poker','expressionless','frown','single-tear','queasy','hushed','cowboy','alien','ghost',
+  'robot','cat-love','cat-tears','cat-grin','cat-kiss','cat-smirk','cat-fear','cat-cry','cat-pout',
+ ]);
+ const fluentHtml=new Map();
  const fluent=new Set([
   'smile','heart-eyes','laugh','cry','surprise','cool','joy-tears','shush','tongue','sad',
   'smirk','eye-roll','sleep','fever','unamused','nerd','star-eyes','blank','grin','kiss',
   'mind-blown','curse','bandage','rofl','zip','think','scream','relaxed','devil','money',
-  'hearts','party','sweat-laugh','hug','skull','heart-hands','thumb','clap','heart','fire'
+  'hearts','party','sweat-laugh','hug','skull','heart-hands','thumb','clap','heart','fire',
+  ...unicodeFallback,
  ]);
  function svg(item,content,revision){
   return '<svg class="tele-emoji-art-v127 reaction-art-v126 exstra-emoji-art-v182" data-emoji-id="'+item.id+'" data-emoji-motion="'+item.motion+'" data-art-revision="'+revision+'" viewBox="-3 -3 106 106" fill="none" aria-hidden="true" focusable="false">'+content+'</svg>';
  }
  function html(item){
   if(!fluent.has(item.id))return vector(item);
+  if(fluentHtml.has(item.id))return fluentHtml.get(item.id);
   const image='<image href="./assets/emoji-fluent/'+item.id+'.png" width="100" height="100" pointer-events="none"/>';
-  return svg(item,g('body',item.id==='fire'?g('flame',image):image),'fluent');
+  const markup=svg(item,g('body',item.id==='fire'?g('flame',image):image),'fluent');
+  fluentHtml.set(item.id,markup);
+  return markup;
  }
  function vector(item){const id='ex182-'+(++serial)+'-',prop=item.prop,headless=prop.startsWith('hand-')||['67','heart','skull','fire-symbol'].includes(prop),tint=prop==='devil'?['#f1dcff','#c89ce9','#9867c4']:prop==='pale'?['#fcfae9','#dfdfd1','#b2b6ae']:item.id==='curse'?['#ffd09d','#ff9361','#e05543']:['#fff1bd','#ffdb76','#efa83e'];
   const defs='<defs><radialGradient id="IDskin" cx=".34" cy=".24" r=".86"><stop stop-color="'+tint[0]+'"/><stop offset=".52" stop-color="'+tint[1]+'"/><stop offset="1" stop-color="'+tint[2]+'"/></radialGradient><radialGradient id="IDiris" cx=".35" cy=".25" r=".85"><stop stop-color="#8b5c3a"/><stop offset=".6" stop-color="#503022"/><stop offset="1" stop-color="#35251f"/></radialGradient><radialGradient id="IDheart" cx=".3" cy=".15" r=".95"><stop stop-color="#ff91a4"/><stop offset=".36" stop-color="#ff486e"/><stop offset="1" stop-color="#cb244b"/></radialGradient><linearGradient id="IDwater" x2="0" y2="1"><stop stop-color="#c4f3ff"/><stop offset="1" stop-color="#51b6e7"/></linearGradient><radialGradient id="IDred" cx=".3" cy=".2" r=".9"><stop stop-color="#ffba8a"/><stop offset=".4" stop-color="#fa7052"/><stop offset="1" stop-color="#d73c39"/></radialGradient><radialGradient id="IDbubble"><stop stop-color="#ffd8ec"/><stop offset="1" stop-color="#f485c0"/></radialGradient><radialGradient id="IDbone" cx=".35" cy=".2" r=".9"><stop stop-color="#fffdf0"/><stop offset="1" stop-color="#c4b4a0"/></radialGradient><linearGradient id="IDmouth" x2="0" y2="1"><stop stop-color="#63352f"/><stop offset="1" stop-color="#964c46"/></linearGradient><linearGradient id="IDtongue" x2="0" y2="1"><stop stop-color="#ffb1b5"/><stop offset="1" stop-color="#e7778e"/></linearGradient><linearGradient id="IDglasses" x2=".3" y2="1"><stop stop-color="#62616e"/><stop offset="1" stop-color="#2b303f"/></linearGradient><radialGradient id="IDblush"><stop stop-color="#f5986b" stop-opacity=".4"/><stop offset="1" stop-color="#f5986b" stop-opacity="0"/></radialGradient><linearGradient id="IDfire" x2=".2" y2="1"><stop stop-color="#ffb94e"/><stop offset=".55" stop-color="#ff803b"/><stop offset="1" stop-color="#ee4c40"/></linearGradient></defs>';
@@ -148,7 +159,9 @@
   const root=event.target.closest('.tele-emoji-art-v127[data-art-revision="fluent"]');
   if(!root)return;
   const item=root.dataset.emojiId==='fire'?fire:byId.get(root.dataset.emojiId);
-  if(item)root.outerHTML=vector(item);
+  if(!item)return;
+  if(unicodeFallback.has(item.id))root.replaceWith(document.createTextNode(item.emoji));
+  else root.outerHTML=vector(item);
  },true);
  window.telechatEmojiArtV127=Object.freeze({all,has3D:id=>fluent.has(id),get:token=>{if(token==='🔥')return fire;const item=token==='🥰'?catalog.get('hearts'):catalog.get(token);return item?byId.get(item.id):undefined;}});
 })();

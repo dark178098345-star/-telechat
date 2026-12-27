@@ -254,8 +254,10 @@
 
   function messageElementV51(message) {
     if (!message?.id) return null;
-    return [...(document.getElementById('messages')?.querySelectorAll('.msg[data-id]') || [])]
-      .find(element => String(element.dataset.id || '') === String(message.id)) || null;
+    const list=document.getElementById('messages'),id=String(message.id);
+    const last=list?.lastElementChild;
+    if(last?.dataset.id===id&&last.classList.contains('msg'))return last;
+    return list?.querySelector('.msg[data-id="'+CSS.escape(id)+'"]')||null;
   }
 
   function syncReadReceiptsV51(items) {
@@ -492,16 +494,19 @@
     const state = getStateV51(key);
     const normalized = { ...message, chat_key: key, _type: 'msg' };
     const list=document.getElementById('messages');
-    const actor=me?.nick,incoming=key===activeKeyV51()&&message.id&&message.from_nick!==actor&&!message.deleted&&list&&list.scrollHeight-list.clientHeight-list.scrollTop<120;
+    const actor=me?.nick,incoming=key===activeKeyV51()&&message.id&&message.from_nick!==actor&&!message.deleted&&list;
+    const away=incoming&&list.scrollHeight-list.clientHeight-list.scrollTop>=120;
     const announce=element=>{
       if(incoming&&actor===me?.nick&&key===activeKeyV51()&&element?.matches('#messages>.msg.them'))
-        window.dispatchEvent(new CustomEvent('exstra-message-arrival-v244',{detail:{element,key,owner:actor}}));
+        window.dispatchEvent(new CustomEvent(away?'exstra-message-below-v275':'exstra-message-arrival-v244',{detail:{element,key,owner:actor}}));
     };
     const normalizedKey = itemKeyV51(normalized);
     const existed = state.items.some(item => itemKeyV51(item) === normalizedKey) || !!messageElementV51(normalized);
     const previousLast = state.items[state.items.length - 1] || null;
-    state.items = mergeItemsV51(state.items, normalized);
-    state.cursor = state.items.length ? Math.min(...state.items.map(item => Number(item.ts || 0))) : state.cursor;
+    // Live tail: keep the sorted snapshot without rebuilding a Map and sorting the history.
+    const outOfOrder=previousLast&&compareItemsV51(normalized,previousLast)<0;
+    state.items = !existed&&!outOfOrder ? state.items.concat(normalized) : mergeItemsV51(state.items, normalized);
+    state.cursor = Number(state.items[0].ts || 0);
     schedulePersistentV72(state);
     if(state.painting&&key===activeKeyV51()){
       await paintStateV51(state,{keepScroll:false});
@@ -512,7 +517,7 @@
       return null;
     }
 
-    if (key === activeKeyV51() && previousLast && compareItemsV51(normalized, previousLast) < 0) {
+    if (key === activeKeyV51() && outOfOrder) {
       await paintStateV51(state, { keepScroll: false });
       announce(messageElementV51(normalized));
       return null;

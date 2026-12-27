@@ -4,15 +4,34 @@
  const box=document.getElementById('messages'),host=document.getElementById('active-chat');if(!box||!host)return;
  const button=document.createElement('button');button.type='button';button.className='chat-bottom-v132';button.hidden=true;button.title='К последним сообщениям';button.setAttribute('aria-label','К последним сообщениям');button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6"/></svg>';host.append(button);
  let pinned=false,frame=0,generation=0,intent=0,opening=false,cancelled=false,positionDirty=true,glide=0;
+ const count=document.createElement('span');count.className='below-count-v275';count.hidden=true;button.append(count);
+ let pending=0;
+ function setPending(n){
+  if(n===pending)return;
+  pending=n;count.hidden=!n;count.textContent=n>99?'99+':String(n);
+  button.setAttribute('aria-label',button.title+(n?' · Новых сообщений: '+n:''));
+  if(n&&!button.hidden)window.exstraMotionV184?.play?.(count,[
+   {transform:'translateY(4px) scale(.72)',opacity:.4},{transform:'translateY(-1px) scale(1.09)',offset:.67},{transform:'none',opacity:1}
+  ],260);
+ }
+ window.addEventListener('exstra-message-below-v275',({detail:d})=>{
+  if(!opening&&!pinned&&d?.key===window.conversationKey?.()&&d?.element?.parentNode===box){
+   setPending(pending+1);schedule();
+  }
+ });
  const distance=()=>Math.max(0,box.scrollHeight-box.clientHeight-box.scrollTop);
  const visible=()=>box.clientHeight>0&&host.getClientRects().length>0;
  function paint(){
   if(!visible()){button.hidden=true;return;}
   if(positionDirty){positionDirty=false;const r=box.getBoundingClientRect(),h=host.getBoundingClientRect();const left=Math.max(r.left-h.left+8,r.right-h.left-58)+'px',top=Math.max(r.top-h.top+8,r.bottom-h.top-58)+'px';if(button.style.left!==left)button.style.left=left;if(button.style.top!==top)button.style.top=top;}
-  button.hidden=distance()<150;
+  const gap=distance();
+  if(opening||gap<3)setPending(0);
+  const hide=gap<(pending?3:150);
+  if(button.hidden!==hide)button.hidden=hide;
  }
  function schedule(){if(frame)return;const token=generation;frame=requestAnimationFrame(()=>{frame=0;if(token!==generation)return;if(!glide&&pinned&&visible())box.scrollTop=box.scrollHeight;paint();});}
  function endGlide(){if(!glide)return;clearTimeout(glide);glide=0;}
+ function resetBadge(){setPending(0);button.hidden=true;}
  function bottom(force=false){if(force!==true&&(!pinned||opening&&cancelled)){schedule();return;}if(force===true)endGlide();pinned=true;schedule();}
  window.scrollToBottom=bottom;
  button.addEventListener('click',()=>{
@@ -55,6 +74,6 @@
  }).observe(box,{childList:true});schedule();
  const layout=()=>{positionDirty=true;schedule();};
  box.addEventListener('load',schedule,true);box.addEventListener('loadedmetadata',schedule,true);window.addEventListener('resize',layout,{passive:true});window.visualViewport?.addEventListener('resize',layout,{passive:true});
- for(const name of ['openChat','openRoom']){const before=window[name];if(typeof before!=='function')continue;window[name]=async function(...args){const token=++generation;endGlide();cancelAnimationFrame(frame);frame=0;positionDirty=true;opening=true;cancelled=false;pinned=true;const startIntent=intent;try{return await before.apply(this,args);}finally{if(token===generation){opening=false;if(startIntent===intent&&!cancelled)pinned=true;schedule();}}};}
+ for(const name of ['openChat','openRoom']){const before=window[name];if(typeof before!=='function')continue;window[name]=async function(...args){const token=++generation;resetBadge();endGlide();cancelAnimationFrame(frame);frame=0;positionDirty=true;opening=true;cancelled=false;pinned=true;const startIntent=intent;try{return await before.apply(this,args);}finally{if(token===generation){opening=false;if(startIntent===intent&&!cancelled)pinned=true;schedule();}}};}
  const back=window.goBack;if(typeof back==='function')window.goBack=function(...args){generation++;endGlide();cancelAnimationFrame(frame);frame=0;opening=false;pinned=false;button.hidden=true;return back.apply(this,args);};
 })();

@@ -1,0 +1,199 @@
+/* Theme chrome only. Never filter the conversation, avatars, artwork or album covers. */
+body[data-theme-v175] {
+  --blue: var(--accent3);
+}
+html body[data-theme-v175=amoled] {
+  --pr-base: #000;
+  --pr-key: #aaa;
+  --pr-light: #ddd;
+  --pr-pink: #ccc;
+  --pr-glass: #151515;
+  --pr-surface: #0c0c0c;
+  --pr-plate: #1a1a1a;
+  --pr-field: #101010;
+  --pr-button: #282828;
+  --pr-button-ink: #e3e3e3;
+  --pr-focus: #505050;
+  --pr-outgoing: #282828;
+  --msg-me: var(--pr-outgoing) !important;
+  --flow-outgoing: var(--pr-outgoing) !important;
+  --chat-outgoing-v167: var(--pr-outgoing) !important;
+  accent-color: var(--accent3);
+  scrollbar-color: #383838 transparent;
+}
+body[data-theme-v175=amoled] ::selection { background: #515151; color: white }
+body[data-theme-v175=amoled] ::-webkit-scrollbar-thumb { background: #383838 !important }
+body[data-theme-v175=amoled] :focus-visible { outline-color: #aaa }
+
+/* AMOLED is a display override: custom wallpapers, colours and bubble styles
+   stay saved and are visible again as soon as another theme is selected. */
+html body[data-theme-v175=amoled] #chat-screen.active #active-chat #messages {
+  background: #000 !important;
+  --private-outgoing-v181: var(--pr-outgoing) !important;
+  --private-text-v181: var(--text) !important;
+  --bubble-art: none !important;
+}
+html body[data-theme-v175=amoled] #chat-screen.active #active-chat #messages > .msg:is(.me,.them) > .msg-bubble:not(:has(> .tele-emoji-run-v127,> .chat-gift-card,> .call-history-card)) {
+  background: var(--msg-them) !important;
+  color: var(--text) !important;
+  border-color: #ffffff0b !important;
+  box-shadow: none !important;
+}
+html body[data-theme-v175=amoled] #chat-screen.active #active-chat #messages > .msg.me > .msg-bubble:not(:has(> .tele-emoji-run-v127,> .chat-gift-card,> .call-history-card)) {
+  background: var(--pr-outgoing) !important;
+}
+html body[data-theme-v175] #chat-screen #messages .msg-meta .msg-check.read,
+html body[data-theme-v175] #chat-screen #messages .msg-sender-name { color: var(--accent3) !important }
+html body[data-theme-v175=amoled] #chat-screen #messages :is(.msg-time,.msg-check,.msg-meta) { color: var(--text2) !important }
+html body[data-theme-v175=amoled] #chat-screen #messages :is(.msg-check.read,.msg-bubble a) { color: #eee !important }
+html body[data-theme-v175=amoled] #chat-screen #messages .msg-bubble a { text-decoration: underline; text-underline-offset: 3px }
+html body[data-theme-v175=amoled] #chat-screen #messages :is(.msg-reply-ref,.call-history-card,.chat-gift-card,.msg-date,.date-divider span),
+html body[data-theme-v175=amoled] #chat-screen :is(#reply-bar,#pinned-bar,.voice-button-v141:not(.recording),.composer-tools .composer-tool:not(.recording):hover) {
+  color: var(--text) !important;
+  background: var(--pr-plate) !important;
+  border-color: var(--border) !important;
+  box-shadow: none !important;
+}
+html body[data-theme-v175=amoled] #messages .wallet-event-body-v257 {
+  --wallet-event-ink: #ddd;
+  background: #141414;
+  border-color: #2a2a2a;
+  color: #e6e6e6;
+  box-shadow: none;
+}
+body[data-theme-v175=amoled] .wallet-event-body-v257 :is(.wallet-event-person-v257,.wallet-event-note-v257,.wallet-event-title-v257) { color: inherit }
+body[data-theme-v175=amoled] .wallet-event-time-v257 { color: var(--text2) }
+body[data-theme-v175=amoled] .wallet-event-actions-v257 button:first-child { color:#151515 }
+html body[data-theme-v175] #music-dock-v230[data-site-active] .md-cover-v230 {
+  background: var(--flow-selected);
+  color: var(--accent3);
+}
+html body[data-theme-v175=amoled] #music-dock-v230 {
+  --md-bg:#121212; --md-deck:#212121; --md-line:#303030; --md-accent:#dedede;
+}
+html body[data-theme-v175=amoled] #music-dock-v230 :is(.md-cover-v230,#music-dock-controls-v230) {
+  background: var(--md-deck); color: var(--md-text); box-shadow:none;
+}
+html body[data-theme-v175=amoled] #music-hub-v117.mh-layout-v171 {
+  --mh-bg: #000; --mh-panel:#111; --mh-line:#262626; --mh-accent:#ccc;
+}
+html body[data-theme-v175=amoled] #chat-screen.active #sidebar #contacts-list .chat-unread-v62 {
+  background:#ddd !important; color:#111 !important;
+}
+html body[data-theme-v175=amoled] #chat-screen.active #sidebar #contacts-list .contact.active {
+  background: var(--flow-selected) !important;
+}
+html body[data-theme-v175=amoled] #chat-screen.active #active-chat #input-area .composer-shell:focus-within {
+  border-color:var(--pr-focus) !important;
+  box-shadow:none !important;
+}
+html body[data-theme-v175=amoled] #chat-screen #active-chat #input-area .composer-tools .composer-tool:not(.recording) {
+  color:var(--text2) !important; border-color:var(--border) !important; box-shadow:none !important;
+}
+html body[data-theme-v175=amoled] #chat-screen #active-chat #input-area .composer-tools .composer-tool:not(.recording):not(:hover) {
+  background:transparent !important;
+}
+
+/* Contextual controls: keep one hit target, leave the reader's scroll position alone. */
+body[data-theme-v175] #active-chat .chat-bottom-v132 {
+  color: var(--text); background: var(--bg3); border-color:var(--border);
+  box-shadow:0 3px 12px #0002;
+}
+body[data-theme-v175] #active-chat .chat-bottom-v132:hover { background:var(--flow-selected) }
+.below-count-v275 {
+  position:absolute; bottom:calc(100% - 8px); right:-3px;
+  padding:0 6px; min-width:21px; line-height:21px;
+  border-radius:13px; border:2px solid var(--bg);
+  background:var(--accent); color:white; pointer-events:none;
+  font-size:11px; font-weight:700; font-variant-numeric:tabular-nums;
+}
+body[data-theme-v175=amoled] .below-count-v275 { background:#ddd; color:#111 }
+
+/* Small, finite responses to actions. No loops or entrance animations on history rows. */
+@keyframes graphite-arrive {
+  from { opacity:0; transform:translateY(8px) scale(.84) }
+  68% { opacity:1; transform:translateY(-1px) scale(1.035) }
+  to { transform:none }
+}
+@keyframes graphite-cue {
+  from { transform:scale(.84) translateY(1px); opacity:.65 }
+  57% { transform:scale(1.12) translateY(-1px) }
+  to { transform:none; opacity:1 }
+}
+@keyframes graphite-disc {
+  from { transform:rotate(-32deg) scale(.8); opacity:.4 }
+  74% { transform:rotate(5deg) scale(1.04) }
+  to { transform:none; opacity:1 }
+}
+@media (prefers-reduced-motion:no-preference) {
+  body[data-ui-motion-v184=full] #active-chat .chat-bottom-v132:not([hidden]),
+  body[data-ui-motion-v184=full] #music-dock-v230[data-expanded] .md-controls-v230 {
+    animation:graphite-arrive .32s cubic-bezier(.22,.7,.25,1);
+  }
+  body[data-ui-motion-v184=full] #music-dock-v230[data-expanded] .md-cover-v230 {
+    animation:graphite-disc .4s cubic-bezier(.22,.7,.25,1);
+  }
+  body[data-ui-motion-v184=full] :is(.section-rail-v109,#phone-nav-v159) button.active svg,
+  body[data-ui-motion-v184=full] #input-area:focus-within .send-btn svg {
+    animation:graphite-cue .32s ease-out;
+    transform-origin:center;
+  }
+  body[data-ui-motion-v184=full] .chat-bottom-v132 svg,
+  body[data-ui-motion-v184=full] #music-dock-v230 .md-cover-v230 {
+    transition: transform .2s cubic-bezier(.2,.8,.2,1);
+  }
+  body[data-ui-motion-v184=full] .chat-bottom-v132:active svg { transform:translateY(3px) scale(.89) }
+  body[data-ui-motion-v184=full] #music-dock-v230 button:active .md-cover-v230 { transform:scale(.88) }
+}
+body:is([data-ui-motion-v184=off],[data-ui-motion-v184=lite]) #music-dock-v230 .md-wave-v230 i { animation:none !important }
+
+/* Use the selected palette when the conversation still has the default tint. */
+body[data-theme-v175]:not([data-theme-v175=amoled],[data-theme-v175=dark]) #messages {
+  --pr-outgoing: var(--flow-outgoing);
+  --pr-button-ink: #fff;
+}
+html body[data-theme-v175=amoled] #chat-screen.active #sidebar #contacts-list .chat-more-v52 {
+  color:var(--text2) !important;
+  background:transparent !important;
+}
+html body[data-theme-v175=amoled] #chat-screen.active #sidebar #contacts-list .chat-more-v52:is(:hover,:focus-visible) {
+  background:#ffffff0d !important; color:var(--text) !important;
+}
+html body[data-theme-v175=amoled] :is(#room-panel,#emoji-picker.emoji-studio-v182,.chat-open-card-v44,#settings-panel .panel-head-close) {
+  background:var(--pr-surface) !important; border-color:var(--border) !important; color:var(--text) !important;
+}
+html body[data-theme-v175=amoled] :is(.chat-open-loader-v44,#overlay) { background: #0009 !important }
+html body[data-theme-v175=amoled] .chat-open-avatar-v44 { background:var(--bg3) !important; color:var(--text) !important }
+html body[data-theme-v175=amoled] :is(.winter-bubble-cap-v226,.winter-sidebar-shelf-v228,.winter-ridge-v225,.winter-icon-snow-v225) {
+  filter:grayscale(1); opacity:.5;
+}
+html body[data-theme-v175=amoled] #music-hub-v117.mh-layout-v171 :is(.mh-track-index,.mh-track-artist,.mh-track-genre,.mh-track-duration,.mh-nav button,.mh-back,.mh-icon,.mh-wave-brand-v171,.mh-wave-mode-v171,.mh-wave-copy-v199 p) {
+  color:var(--text2) !important;
+}
+html body[data-theme-v175=amoled] #music-hub-v117.mh-layout-v171 :is(.mh-wave-art-v199,.mh-wave-v199 h1 span,.mh-nav button svg) { color:inherit !important }
+html body[data-theme-v175=amoled] #music-hub-v117.mh-layout-v171 :is(.mh-player small,.mh-player time,.mh-nav-label) { color:var(--text2) !important }
+html body[data-theme-v175=amoled] #music-hub-v117.mh-layout-v171 .mh-nav nav button.is-active { border-color:var(--border) !important }
+html body[data-theme-v175=amoled] #music-hub-v117.mh-layout-v171 :is(.mh-nav .is-active,.mh-collection-art-v171,.mh-self,.mh-art:has(.mh-cover-initial-v171)) {
+  color:#ddd !important; background:#232323 !important;
+}
+html body[data-theme-v175=amoled] #music-hub-v117.mh-layout-v171 :is(.mh-release-play,.mh-wave-play-v171) {
+  color:#141414 !important; background:#dedede !important;
+}
+html body[data-theme-v175=amoled] :is(#music-hub-v117 .mh-search input,#msg-input)::placeholder { color:#919191 !important }
+
+/* A single transient capsule, safe below the phone notch and transparent to taps. */
+html body[data-theme-v175] #toast.toast {
+  top:calc(14px + env(safe-area-inset-top,0px));
+  max-width:min(420px,calc(100vw - 32px)); padding:10px 18px;
+  white-space:normal; overflow-wrap:anywhere; text-align:center; line-height:1.4;
+  color:var(--text); background:var(--bg3); border:1px solid var(--border);
+  border-radius:22px; box-shadow:0 5px 18px #0002;
+  pointer-events:none; transform-origin:50% 0;
+  opacity:0; transform:translate(-50%,-12px) scale(.94); transition:none;
+}
+html body[data-theme-v175] #toast.toast.show { opacity:1; transform:translate(-50%,0) scale(1) }
+@media (prefers-reduced-motion:no-preference) {
+  html body[data-ui-motion-v184=full] #toast.toast { transition:opacity .16s ease-out,transform .25s cubic-bezier(.2,.75,.2,1) }
+  html body[data-ui-motion-v184=full] #toast.toast.show { transition:opacity .15s ease-out,transform .34s cubic-bezier(.2,1.38,.28,1) }
+  html body[data-ui-motion-v184=lite] #toast.toast { transition:opacity .15s ease-out }
+}

@@ -86,6 +86,23 @@ async function capture(browser,width){
   assert.ok(await p.locator('#messages').evaluate(e=>getComputedStyle(e).backgroundImage.includes('gradient')));
   assert.equal(await p.locator('#messages .msg.me .msg-bubble').last().evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(34, 119, 85)');
   await p.locator('#chat-settings-v181').evaluate(e=>e.close());
+  await p.evaluate(()=>setTheme('amoled'));
+  assert.equal(await p.locator('#messages').evaluate(e=>getComputedStyle(e).backgroundImage),'none');
+  assert.equal(await p.locator('#messages .msg.me .msg-bubble').last().evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(40, 40, 40)');
+  assert.deepEqual(await p.evaluate(()=>{
+    const failures=new Set();
+    for(const el of document.querySelectorAll('#messages :is(.msg-time,.msg-check,.msg-bubble,.msg-sender-name),#input-area .composer-tool,#input-area .send-btn,#chat-status-text')){
+      const s=getComputedStyle(el);
+      for(const c of [s.color,s.backgroundColor]){
+        const rgb=c.match(/\d+/g);
+        if(rgb&&new Set(rgb.slice(0,3)).size>1)failures.add(el.className+' '+c);
+      }
+    }
+    return [...failures];
+  }),[]);
+  await p.evaluate(()=>setTheme('light'));
+  assert.ok(await p.locator('#messages').evaluate(e=>getComputedStyle(e).backgroundImage.includes('gradient')));
+  assert.equal(await p.locator('#messages .msg.me .msg-bubble').last().evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(34, 119, 85)');
   await p.evaluate(()=>{setTheme('amoled');telechatMusicHubV117.open()});
   await p.waitForSelector('.mh-track-art');
   if(await p.locator('[data-intro-skip]').isVisible())await p.locator('[data-intro-skip]').click();

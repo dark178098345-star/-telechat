@@ -61,8 +61,8 @@ const root = path.resolve(__dirname, '..');
         fire: art.get('🔥').html.includes('data-emoji-part="flame"'),
       };
     });
-    assert.equal(stats.count, 111);
-    assert.equal(stats.files, 40);
+    assert.equal(stats.count, 147);
+    assert.equal(stats.files, 76);
     assert(stats.revision && stats.fire);
     assert.equal(stats.ids, stats.total);
     assert.equal(stats.remote, 0);
@@ -74,7 +74,7 @@ const root = path.resolve(__dirname, '..');
       gallery.innerHTML = [...art.all, art.get('🔥')].filter(x => art.has3D(x.id)).map(x => x.html).join('');
       document.body.append(gallery);
     });
-    await p.locator('#fluent').screenshot({ path: path.join(root, 'outputs/emoji-fluent-40.png') });
+    await p.locator('#fluent').screenshot({ path: path.join(root, 'outputs/emoji-fluent-76.png') });
     await p.locator('#fluent').evaluate(el => el.remove());
     await p
       .locator('#focus')
@@ -90,7 +90,9 @@ const root = path.resolve(__dirname, '..');
     });
     await p.locator('#focus image').first().evaluate(el => el.setAttribute('href','data:image/png,broken'));
     await p.waitForSelector('#focus svg[data-emoji-id="smile"][data-art-revision="213"] path');
-    console.log('PASS: 40 local 3D images, unique vector IDs, offline fallback, dark/light galleries.');
+    await p.locator('#all [data-emoji-id="wink"] image').first().evaluate(el => el.setAttribute('href','data:image/png,broken'));
+    await p.waitForFunction(()=>document.querySelector('#all').textContent.includes('😉'));
+    console.log('PASS: 76 local 3D images, unique vector IDs, offline fallback, dark/light galleries.');
   } finally {
     await browser.close();
   }

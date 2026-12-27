@@ -8,8 +8,10 @@
  const observer=window.IntersectionObserver?new IntersectionObserver(entries=>{
   for(const entry of entries)if(!entry.isIntersecting)stop(entry.target);
  },{threshold:0}):null;
+ const paused=()=>document.hidden||nativeHidden||reduce.matches||['off','lite'].includes(document.body?.dataset.uiMotionV184);
+ window.addEventListener('exstra-motion-policy-v184',()=>{if(paused())stopAll();});
  function visible(svg){
-  if(!svg?.isConnected||document.hidden||nativeHidden||reduce.matches)return false;
+  if(!svg?.isConnected||paused())return false;
   if(svg.checkVisibility&&!svg.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}))return false;
   if(svg.closest('.emoji-picker:not(.open)'))return false;
   const r=svg.getBoundingClientRect();if(!r.width||!r.height||r.bottom<=0||r.top>=innerHeight||r.right<=0||r.left>=innerWidth)return false;
@@ -74,12 +76,19 @@
  window.addEventListener('telechat-native-visibility',event=>{nativeHidden=event.detail?.background===true;if(nativeHidden)stopAll();});
  const changed=()=>{if(reduce.matches)stopAll();};if(reduce.addEventListener)reduce.addEventListener('change',changed);else reduce.addListener?.(changed);
  function messageKey(message){return `msg:${message.id??`${message.from_nick||''}:${message.ts||0}`}`;}
- function findRow(box,message){if(!message)return null;return [...(box?.querySelectorAll('.msg')||[])].find(row=>message.id&&row.dataset.id===String(message.id)||row.dataset.messageKeyV105===messageKey(message));}
+ function findRow(box,message){
+  if(!box)return null;
+  const last=box.lastElementChild,key=messageKey(message),id=message.id;
+  if(last?.matches('.msg')&&(id!=null&&last.dataset.id===String(id)||last.dataset.messageKeyV105===key))return last;
+  const byId=id==null?'':'.msg[data-id="'+CSS.escape(String(id))+'"],';
+  return box.querySelector(byId+'.msg[data-message-key-v105="'+CSS.escape(key)+'"]');
+ }
  function flushArrivals(){
   arrivalTimer=0;
   for(const [token,job] of arrivals){
-   if(Date.now()>job.until||job.epoch!==motionEpoch||job.key!==window.conversationKey?.()||document.hidden||nativeHidden||reduce.matches){arrivals.delete(token);continue;}
-   const row=findRow(document.getElementById('messages'),job.message)||(job.row?.isConnected?job.row:null);
+   if(Date.now()>job.until||job.epoch!==motionEpoch||job.key!==window.conversationKey?.()||paused()){arrivals.delete(token);continue;}
+   if(!job.row?.isConnected)job.row=findRow(document.getElementById('messages'),job.message);
+   const row=job.row;
    if(row&&!job.played.has(row)){
     const emoji=[...row.querySelectorAll('.tele-emoji-v127')].slice(0,4);
     // Wait for layout, entry opacity and the frame-aligned chat scroll to settle.
@@ -96,10 +105,10 @@
  if(typeof window.appendMessage==='function'){
   const before=window.appendMessage;
   window.appendMessage=async function(message,doScroll=true){
-   if(!doScroll)return before.apply(this,arguments);
-   const box=document.getElementById('messages'),previous=new Set(box?.querySelectorAll('.msg')||[]),key=window.conversationKey?.(),epoch=motionEpoch;
+   if(!doScroll||paused()||!message||!(/\p{Extended_Pictographic}|\[ex182:/u.test(message.text||'')))return before.apply(this,arguments);
+   const box=document.getElementById('messages'),previous=findRow(box,message),last=box?.lastElementChild,key=window.conversationKey?.(),epoch=motionEpoch;
    const result=await before.apply(this,arguments),row=findRow(box,message)||(result?.matches?.('.msg')?result:box?.lastElementChild);
-   if(doScroll&&message&&!document.hidden&&!nativeHidden&&!reduce.matches&&epoch===motionEpoch&&row&&!previous.has(row)&&row.classList.contains('msg')&&key===window.conversationKey?.()&&row.querySelector('.tele-emoji-v127')){
+   if(!paused()&&epoch===motionEpoch&&row&&row!==previous&&row!==last&&row.classList.contains('msg')&&key===window.conversationKey?.()&&row.querySelector('.tele-emoji-v127')){
     if(arrivals.size>=MAX_ACTIVE)arrivals.delete(arrivals.keys().next().value);
     arrivals.set(key+'|'+messageKey(message),{message:{...message},row,key,epoch,until:Date.now()+1800,played:new WeakSet()});
     if(!arrivalTimer)arrivalTimer=setTimeout(flushArrivals,100);

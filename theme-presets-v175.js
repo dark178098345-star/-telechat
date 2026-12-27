@@ -5,7 +5,7 @@
   const palettes=[
     ['track','Под трек','#141315','#c4a0a5'],
     ['dark','Neutral','#101011','#dedee2'],
-    ['amoled','AMOLED','#000000','#b5bbc6'],
+    ['amoled','AMOLED','#000000','#bcbcbc'],
     ['crimson','Crimson','#170d11','#f14d73'],
     ['nord','Nord','#1c2530','#88c0d0'],
     ['sky','Sky','#101b2c','#6baaff'],
@@ -56,7 +56,7 @@
     const surface=amoled?bg:mix(bg,custom&&!light?black:white,light?.8:custom?.12:.035);
     const raised=custom?mix(bg,light?white:black,light?.35:.2):mix(bg,light?black:white,light?.045:.08);
     const line=mix(bg,light?black:white,light?.14:amoled?.11:.16),backgrounds=[bg,surface,raised];
-    const text=readable(light?'#21232a':amoled?'#d8dadd':'#f3f3f5',backgrounds,light),muted=readable(mix(text,bg,.34),backgrounds,light);
+    const text=readable(light?'#21232a':amoled?'#dedede':'#f3f3f5',backgrounds,light),muted=readable(mix(text,bg,.34),backgrounds,light);
     const soft=readable(accent,backgrounds,light);
     let fill=accent;for(let i=0;i<30&&contrast(fill,white)<4.6;i++)fill=mix(fill,black,.09);
     const variables={

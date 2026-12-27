@@ -63,7 +63,7 @@ async function fixture(browser,width){
    const field=panel.locator('input[type=search]');
    for(const query of ['3D','3д']){
     await field.fill(query);
-    assert.equal(await counter.textContent(),'40 эмодзи');
+    assert.equal(await counter.textContent(),'76 эмодзи');
     assert.equal(await grid.locator('.emoji-item-v80 svg:not([data-art-revision=fluent])').count(),0);
    }
    await field.fill('СЛЕЗЫ РАДОСТИ');
