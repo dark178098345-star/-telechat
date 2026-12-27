@@ -468,7 +468,16 @@
     const state = historyCacheV51.get(key);
     const box = document.getElementById('messages');
     if (!key || !state || !box || !state.hasMore || state.loading || !Number.isFinite(state.cursor)) return;
-    box.classList.add('v51-loading-older');
+    let progress;
+    const delay=setTimeout(()=>{
+      if(!ownsStateV186(state)||key!==activeKeyV51()||!box.parentElement)return;
+      progress=document.createElement('div');
+      progress.className='chat-progress-v44 older-v51';
+      progress.setAttribute('role','status');
+      progress.textContent='Загружаем предыдущие сообщения…';
+      progress.style.top=(box.offsetTop+6)+'px';
+      box.parentElement.append(progress);
+    },260);
     state.loading = (async () => {
       const page = await fetchPageV51(key, state.cursor);
       if (!ownsStateV186(state) || historyCacheV51.get(key) !== state || key !== activeKeyV51()) return;
@@ -481,7 +490,8 @@
       if (typeof showToast === 'function') showToast('Не удалось загрузить старые сообщения');
     }).finally(() => {
       state.loading = null;
-      box.classList.remove('v51-loading-older');
+      clearTimeout(delay);
+      progress?.remove();
     });
     return state.loading;
   }

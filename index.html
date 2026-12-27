@@ -403,11 +403,11 @@ body[data-ui-motion-v184=off] #startup-loader{transition:none}
 <link rel="stylesheet" href="./glass-context-v36.css?v=36">
 <link rel="stylesheet" href="./chat-boot-v41.css?v=201">
 <link rel="stylesheet" href="./fluid-ui-v42.css?v=184">
-<link rel="stylesheet" href="./chat-open-loader-v44.css?v=51">
+<link rel="stylesheet" href="./chat-open-loader-v44.css?v=276">
 <link rel="stylesheet" href="./desktop-panel-fix-v45.css?v=45">
 <link rel="stylesheet" href="./gpu-safe-panels-v46.css?v=47">
 <link rel="stylesheet" href="./liquid-glass-v50.css?v=50">
-<link rel="stylesheet" href="./chat-speed-v51.css?v=64">
+<link rel="stylesheet" href="./chat-speed-v51.css?v=276">
 <link rel="stylesheet" href="./chat-actions-v52.css?v=59">
 <link rel="stylesheet" href="./sound-studio-v53.css?v=53">
 <link rel="stylesheet" href="./chat-experience-v62.css?v=133">
@@ -1811,25 +1811,38 @@ renderContacts=async function(){
 
 openChat=async function(nick){
   currentRoom=null;currentChat=nick;pinnedMsgId=null;pinnedMsgText='';cancelPendingMedia();
+  const opening=window.exstraChatOpenV44?.();
   const other=await getUser(nick);
+  if(opening&&!opening.valid())return;
   document.getElementById('empty-state').style.display='none';
-  const ac=document.getElementById('active-chat');ac.style.display='flex';window.exstraMotionV184?.reveal(ac,'screen');
+  document.getElementById('active-chat').style.display='flex';opening?.header();
   const av=document.getElementById('chat-av');setAvatarElement(av,other);av.className='av';
   document.getElementById('chat-name-hdr').textContent=other.name;
   document.getElementById('room-info-btn').style.display='none';document.getElementById('clear-chat-btn').style.display='';
-  cancelReply();closeChatSearch();updateComposerAccess();await renderMessages();await updateStatusBar();await markAsRead();renderContacts();subscribeRealtime();subscribeTyping();
+  cancelReply();closeChatSearch();updateComposerAccess();await renderMessages();
+  if(opening&&!opening.valid())return;
+  opening?.finish();
+  await updateStatusBar();if(opening&&!opening.valid())return;
+  await markAsRead();if(opening&&!opening.valid())return;
+  renderContacts();subscribeRealtime();subscribeTyping();
   if(lastSeenTimer)clearInterval(lastSeenTimer);lastSeenTimer=setInterval(updateStatusBar,15000);
   if(window.innerWidth<=640)document.getElementById('sidebar').classList.add('hidden');await loadPinned();
 };
 async function openRoom(room){
   currentChat=null;currentRoom=room;pinnedMsgId=null;pinnedMsgText='';cancelPendingMedia();
+  const opening=window.exstraChatOpenV44?.();
   document.getElementById('empty-state').style.display='none';
-  const ac=document.getElementById('active-chat');ac.style.display='flex';window.exstraMotionV184?.reveal(ac,'screen');
+  document.getElementById('active-chat').style.display='flex';opening?.header();
   const av=document.getElementById('chat-av');av.className='room-avatar';av.innerHTML=roomAvatarMarkupV113(room);
   document.getElementById('chat-name-hdr').textContent=room.name;document.getElementById('room-info-btn').style.display='';
   window.exstraRoomsV177?.paintBadge?.(document.getElementById('chat-name-hdr'),room);
   document.getElementById('clear-chat-btn').style.display=room.owner_nick===me.nick?'':'none';
-  cancelReply();closeChatSearch();updateComposerAccess();await renderMessages();await updateStatusBar();await markAsRead();renderContacts();subscribeRealtime();subscribeTyping();
+  cancelReply();closeChatSearch();updateComposerAccess();await renderMessages();
+  if(opening&&!opening.valid())return;
+  opening?.finish();
+  await updateStatusBar();if(opening&&!opening.valid())return;
+  await markAsRead();if(opening&&!opening.valid())return;
+  renderContacts();subscribeRealtime();subscribeTyping();
   if(lastSeenTimer){clearInterval(lastSeenTimer);lastSeenTimer=null;}
   if(window.innerWidth<=640)document.getElementById('sidebar').classList.add('hidden');await loadPinned();
 }
@@ -2405,8 +2418,8 @@ openChat=async function(nick){const value=await openChatBeforeVerified(nick);enh
 <script src="./media-compat-v40.js?v=40"></script>
 <script src="./chat-boot-v41.js?v=201"></script>
 <script src="./fluid-ui-v42.js?v=184"></script>
-<script src="./chat-open-loader-v44.js?v=244"></script>
-<script src="./chat-speed-v51.js?v=275"></script>
+<script src="./chat-open-loader-v44.js?v=276"></script>
+<script src="./chat-speed-v51.js?v=276"></script>
 <script src="./chat-actions-v52.js?v=272"></script>
 <script src="./sound-studio-v53.js?v=181"></script>
 <script src="./chat-experience-v62.js?v=244"></script>
@@ -2561,7 +2574,7 @@ openChat=async function(nick){const value=await openChatBeforeVerified(nick);enh
 <link rel="stylesheet" href="./quick-interface-v243.css?v=243">
 <script src="./chat-preview-v243.js?v=243"></script>
 <script src="./nav-shortcuts-v243.js?v=263"></script>
-<script src="./motion-events-v244.js?v=244"></script>
+<script src="./motion-events-v244.js?v=276"></script>
 <script src="./profile-settings-v261.js?v=261"></script>
 <link rel="stylesheet" href="./avatar-frames-v262.css?v=267">
 <link rel="stylesheet" href="./avatar-frame-effects-v262.css?v=262">

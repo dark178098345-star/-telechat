@@ -32,6 +32,7 @@ async function capture(browser,width){
   await p.waitForSelector('#chat-screen.active');
   await p.waitForSelector('#whats-new-v181[open]');
   await p.locator('#whats-new-v181 button[data-close]').last().click();
+  await p.locator('#whats-new-v181[open]').waitFor({state:'hidden'});
   await p.waitForSelector('#contacts-list .contact');
   await p.waitForSelector('#stories-strip-v115');
   await snap('home');
@@ -51,7 +52,30 @@ async function capture(browser,width){
     return ok;
   });
   assert.ok(aligned,'Long chat names keep the timestamp, menu and row in place');
+  if(!phone)await p.evaluate(()=>{
+    const render=window.renderMessages,mark=window.markAsRead;
+    window.renderMessages=async function(...args){
+      window.renderMessages=render;
+      await new Promise(resolve=>window.releaseHistory=resolve);
+      return render.apply(this,args);
+    };
+    window.markAsRead=async function(...args){
+      window.markAsRead=mark;
+      await new Promise(resolve=>window.releaseRead=resolve);
+      return mark.apply(this,args);
+    };
+  });
   await p.locator('#contacts-list .contact').first().click();
+  if(!phone){
+    await p.waitForFunction(()=>!!window.releaseHistory);
+    const progress=p.locator('#active-chat > .chat-progress-v44:not(.older-v51)');
+    await progress.waitFor({state:'visible'});
+    assert.ok((await progress.boundingBox()).height<64,'A slow load has no full-screen overlay');
+    await p.evaluate(()=>releaseHistory());
+    await p.waitForFunction(()=>!!window.releaseRead);
+    assert.ok(await progress.isHidden(),'Read receipts cannot cover visible messages');
+    await p.evaluate(()=>releaseRead());
+  }
   await p.waitForSelector('#messages .msg');
   await p.locator('#msg-input').fill('Привет!');
   await p.waitForSelector('#input-area .send-btn');

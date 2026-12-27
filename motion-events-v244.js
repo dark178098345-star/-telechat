@@ -2,7 +2,7 @@
 (()=>{
  'use strict';
  const motion=window.exstraMotionV184;if(!motion)return;
- const seen=new WeakSet(),rowsSeen=new WeakSet(),counts=new Map();let batch=[],frame=0,effect=null,openRevision=0;
+ const seen=new WeakSet(),rowsSeen=new WeakSet(),counts=new Map();let batch=[],frame=0,effect=null;
  const account=()=>typeof me==='undefined'?'':me?.nick;
  function stopEffect(){if(!effect)return;const {root,animations}=effect;effect=null;for(const a of animations)a.cancel();root.remove();}
  function reset(){cancelAnimationFrame(frame);frame=0;batch=[];stopEffect();}
@@ -107,26 +107,7 @@
   if(!full()||!old)return;
   motion.play(node,[{transform:'scale(.87)'},{transform:'scale(1.14)',offset:.55},{transform:'none'}],250,{opacityOnly:false});
  }
- async function chatEntered(revision){
-  requestAnimationFrame(()=>{
-   if(revision!==openRevision||!motion.enabled()||!window.conversationKey?.())return;
-   const header=document.querySelector('#active-chat>.chat-header'),box=document.getElementById('messages');
-   if(!box||!box.getClientRects().length)return;
-   motion.play(header,[{opacity:.74,transform:'translateX(7px)'},{opacity:1,transform:'none'}],250);
-   const bounds=box.getBoundingClientRect(),rows=[];
-   for(let row=box.lastElementChild;row&&rows.length<2;row=row.previousElementSibling){
-    if(!row.classList.contains('msg'))continue;const b=row.getBoundingClientRect();
-    if(b.bottom<=bounds.top)break;if(b.top<bounds.bottom&&b.height)rows.unshift(row);
-   }
-   for(const [i,row] of rows.entries())motion.play(row,[{opacity:.66,transform:'translateX(9px)'},{opacity:1,transform:'none'}],250,{delay:25+i*35});
-  });
- }
- for(const name of ['openChat','openRoom']){
-  const previous=window[name];if(typeof previous!=='function')continue;
-  window[name]=async function(...args){const rev=++openRevision;const result=await previous.apply(this,args);if(motion.enabled())chatEntered(rev);return result;};
- }
- const back=window.goBack;
- if(typeof back==='function')window.goBack=function(...args){openRevision++;return back.apply(this,args);};
+ // Navigation owns the entrance. Completing background work must not replay it.
  window.addEventListener('exstra-message-arrival-v244',e=>{
   const d=e.detail,node=d?.element;if(!motion.enabled()||!node||seen.has(node))return;
   seen.add(node);batch.push(d);if(batch.length>3)batch.shift();
@@ -140,7 +121,7 @@
    });
   });
  });
- window.addEventListener('telechat-account-ready-v175',()=>{openRevision++;counts.clear();reset();});
+ window.addEventListener('telechat-account-ready-v175',()=>{counts.clear();reset();});
  window.addEventListener('exstra-motion-policy-v184',reset);
  window.addEventListener('pagehide',reset);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)reset();});
