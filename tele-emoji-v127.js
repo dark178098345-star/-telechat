@@ -18,6 +18,11 @@
     const item=art.get(match[0]);if(!item)continue;
     if(!fragment)fragment=document.createDocumentFragment();
     fragment.append(document.createTextNode(text.slice(last,match.index)));
+    if(item.legacy){
+     fragment.append(document.createTextNode(item.emoji));
+     last=match.index+match[0].length;
+     continue;
+    }
     const span=document.createElement('span');span.className='tele-emoji-v127';span.dataset.teleEmoji=match[0];span.setAttribute('role','img');span.setAttribute('aria-label',item.label);span.title=item.label;
     const fallback=document.createElement('span');fallback.className='tele-emoji-text-v127';fallback.textContent=item.emoji;fallback.setAttribute('aria-hidden','true');span.append(fallback);span.insertAdjacentHTML('beforeend',item.html);fragment.append(span);last=match.index+match[0].length;
    }

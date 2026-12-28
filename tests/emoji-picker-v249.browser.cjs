@@ -28,6 +28,7 @@ async function fixture(browser,width){
    assert(initial.x>=0&&initial.x+initial.width<=width+1);
    assert.equal(await panel.evaluate(n=>getComputedStyle(n).backdropFilter),width<600?'blur(6px)':'blur(10px)');
    const footer=panel.locator('.emoji-studio-foot-v80'),counter=footer.locator('span');
+   assert.equal(await counter.textContent(),'76 эмодзи');
    assert.equal(await footer.locator('strong').textContent(),'ExstraChat — эмоции');
    if(width===1440){
     const svg=item.locator('svg'),scale=()=>svg.evaluate(n=>new DOMMatrix(getComputedStyle(n).transform).a);
@@ -57,8 +58,8 @@ async function fixture(browser,width){
    assert.equal(await grid.getAttribute('aria-labelledby'),'emoji-tab-v251-faces');
    await page.keyboard.press('End');assert.equal(await page.locator('[data-category=recent]').getAttribute('aria-selected'),'true');
    await page.locator('[data-category=hands]').click();
-   assert.equal(await grid.locator('.emoji-item-v80').count(),14);
-   assert.equal(await counter.textContent(),'14 эмодзи');
+   assert.equal(await grid.locator('.emoji-item-v80').count(),3);
+   assert.equal(await counter.textContent(),'3 эмодзи');
    await page.locator('[data-category=all]').click();
    const field=panel.locator('input[type=search]');
    for(const query of ['3D','3д']){
@@ -69,17 +70,18 @@ async function fixture(browser,width){
    await field.fill('СЛЕЗЫ РАДОСТИ');
    assert.equal(await grid.locator('button[data-emoji-id=joy-tears]').count(),1);
    await field.fill('🥊');
-   assert.equal(await grid.locator('button[data-emoji-id=boxing]').count(),1);
+   assert.equal(await grid.locator('button[data-emoji-id=boxing]').count(),0);
    await field.fill('бессмысленный поиск');
    assert.equal(await grid.getByRole('status').locator('strong').textContent(),'Не нашли такого 🤷');
    assert.equal(await counter.textContent(),'0 эмодзи');
-   await page.emulateMedia({reducedMotion:'reduce'});await field.fill('бокс');
+   await page.emulateMedia({reducedMotion:'reduce'});await field.fill('нимб');
    assert.equal(await grid.evaluate(n=>n.getAnimations().length),0);
-   assert.equal(await field.inputValue(),'бокс');
+   assert.equal(await field.inputValue(),'нимб');
+   assert.equal(await grid.locator('button[data-emoji-id=halo]').count(),1);
    const order=await page.evaluate(()=>{
     const tokens=telechatEmojiArtV127.all.slice(0,20).map(x=>x.token);
     localStorage.removeItem('exstrachat.emoji-recent.v253.alice');
-    localStorage.setItem('exstrachat.emoji-recent.v182.alice',JSON.stringify(tokens));
+    localStorage.setItem('exstrachat.emoji-recent.v182.alice',JSON.stringify(['[ex182:boxing]','✌️',...tokens]));
     return telechatEmojiArtV127.all.slice(0,20).map(x=>x.id);
    });
    const recent=panel.locator('[data-category=recent]');

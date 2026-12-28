@@ -14,10 +14,12 @@
  };
  const categoryIcon=name=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+categoryIcons[name]+'</svg>';
  let group='all',view='emoji',query='',items=[],offset=0,grid,search,more,observer,tabs,track,marker,activeTab,searchIndex,searchMotion,footerCount;
- const motion=()=>!matchMedia('(prefers-reduced-motion:reduce)').matches&&!['off','lite'].includes(document.body.dataset.uiMotionV184);
+ const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+ const motion=()=>!reduced.matches&&!['off','lite'].includes(document.body.dataset.uiMotionV184);
+ reduced.addEventListener?.('change',stopSearchMotion);
+ window.addEventListener('exstra-motion-policy-v184',stopSearchMotion);
  const normalize=value=>value.normalize('NFKC').toLocaleLowerCase('ru').replaceAll('ё','е').replaceAll('\uFE0F','').trim();
- // Keep the rendered set together without reordering per-account recents.
- const choices=[...art.all,art.get('🔥')].sort((a,b)=>Number(art.has3D(b.id))-Number(art.has3D(a.id)));
+ const choices=art.all;
  function matches(item,words){
   if(!words.length)return true;
   searchIndex??=new Map(choices.map(x=>[x.id,normalize([x.label,x.keywords,x.token,x.emoji,x.id,art.has3D(x.id)?'3d 3д':''].join(' '))]));
@@ -59,7 +61,7 @@
    if(!Array.isArray(list))return out;
    for(const value of list){
     const item=art.get(typeof value==='string'?value:typeof value?.token==='string'?value.token:'');
-    if(!item||seen.has(item.token))continue;
+    if(!item||!art.has3D(item.id)||seen.has(item.token))continue;
     const count=Number.isSafeInteger(value?.count)?Math.max(1,Math.min(value.count,9999)):1;
     seen.add(item.token);out.push({token:item.token,count});
     if(out.length>=historyLimit)break;

@@ -31,12 +31,12 @@ const root = path.resolve(__dirname, '..');
           'surprise',
           'tongue',
           'heart-hands',
-          'peace',
-          'fist',
-          'please',
+          'wink',
+          'clap',
+          'halo',
           'hug',
-          'dog',
-          'flowers',
+          'cat-grin',
+          'ghost',
         ];
       const card = (item) =>
         '<div class="card">' + item.html + '<span>' + item.label + '</span></div>';
@@ -53,7 +53,7 @@ const root = path.resolve(__dirname, '..');
         files: files.size,
         count: art.all.length,
         revision: [...document.querySelectorAll('svg')].every(
-          (s) => s.dataset.artRevision === (art.has3D(s.dataset.emojiId) ? 'fluent' : '213'),
+          (s) => s.dataset.artRevision === 'fluent' && art.has3D(s.dataset.emojiId),
         ),
         ids: new Set([...document.querySelectorAll('[id]')].map((n) => n.id)).size,
         total: document.querySelectorAll('[id]').length,
@@ -61,7 +61,7 @@ const root = path.resolve(__dirname, '..');
         fire: art.get('🔥').html.includes('data-emoji-part="flame"'),
       };
     });
-    assert.equal(stats.count, 147);
+    assert.equal(stats.count, 76);
     assert.equal(stats.files, 76);
     assert(stats.revision && stats.fire);
     assert.equal(stats.ids, stats.total);
@@ -71,7 +71,7 @@ const root = path.resolve(__dirname, '..');
       const gallery = document.createElement('div');
       gallery.id = 'fluent';
       gallery.style.cssText = 'display:grid;grid-template-columns:repeat(8,84px);gap:14px;padding:24px;width:max-content;background:#181920';
-      gallery.innerHTML = [...art.all, art.get('🔥')].filter(x => art.has3D(x.id)).map(x => x.html).join('');
+      gallery.innerHTML = art.all.map(x => x.html).join('');
       document.body.append(gallery);
     });
     await p.locator('#fluent').screenshot({ path: path.join(root, 'outputs/emoji-fluent-76.png') });
@@ -89,10 +89,10 @@ const root = path.resolve(__dirname, '..');
       fullPage: true,
     });
     await p.locator('#focus image').first().evaluate(el => el.setAttribute('href','data:image/png,broken'));
-    await p.waitForSelector('#focus svg[data-emoji-id="smile"][data-art-revision="213"] path');
+    await p.waitForFunction(()=>document.querySelector('#focus').textContent.includes('😊'));
     await p.locator('#all [data-emoji-id="wink"] image').first().evaluate(el => el.setAttribute('href','data:image/png,broken'));
     await p.waitForFunction(()=>document.querySelector('#all').textContent.includes('😉'));
-    console.log('PASS: 76 local 3D images, unique vector IDs, offline fallback, dark/light galleries.');
+    console.log('PASS: 76 local 3D images, only Fluent art, offline fallback, dark/light galleries.');
   } finally {
     await browser.close();
   }

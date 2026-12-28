@@ -1,144 +1,140 @@
-/* Every distinct expression/gesture visible in the two reference panels.
- * Standard Unicode stays portable; bespoke combinations have a versioned token. */
-(()=>{'use strict';
- const all=[],used=new Set();
- function add(id,label,emoji,eyes='normal',mouth='smile',prop='',group='faces',motion='joy',custom=false){const token=custom||used.has(emoji)?'[ex182:'+id+']':emoji;if(token===emoji)used.add(emoji);all.push(Object.freeze({id,label,emoji,token,eyes,mouth,prop,group,motion,keywords:label.toLocaleLowerCase('ru')}));}
- add('smile','Добрая улыбка','😊');
- add('heart-eyes','Влюблённые глаза','😍','heart','open','','love','love');
- add('laugh','Смеюсь','😄','happy','laugh','','faces','laugh');
- add('shy','Смущаюсь — кулачки','🥹','sad','small','knuckles','love','plea',true);
- add('cry','Громко плачу','😭','cry','cry','','faces','cry');
- add('surprise','Удивление','😮','wide','o','','faces','surprise');
- add('frustrated','Не могу — руки на голове','😫','squeeze','cry','headhands','faces','anger');
- add('point-laugh','Хохочу и показываю пальцем','😆','happy','laugh','point','faces','laugh',true);
- add('cool','Солнцезащитные очки','😎','glasses');
- add('joy-tears','Слёзы радости','😂','happy','laugh','tears','faces','laugh');
- add('please','Умоляю — сложенные ладони','🥺','sad','small','pray','love','plea');
- add('shush','Тсс — тихо','🤫','side','small','shush','faces','think');
- add('question','Растерянность — вопрос','😕','wide','small','question','faces','surprise');
- add('nervous','Неловкая улыбка','😬','side','grit','sweat');
- add('tongue','Подмигиваю с языком','😜','wink','tongue','','faces','laugh');
- add('sad','Грустно','😔','sad','frown','','faces','cry');
- add('tearful','Глаза в слезах — кулачки','🥺','wet','small','knuckles','love','plea',true);
- add('smirk','Хитрая улыбка','😏','side','smirk');
- add('blush','Застенчиво прикрываю щёку','😳','wide','small','cheek','love','plea');
- add('eye-roll','Закатываю глаза','🙄','roll','flat');
- add('sleep','Сплю','😴','sleep','o','zzz','faces','sleep');
- add('fever','Болею — градусник','🤒','tired','flat','thermometer','faces','cry');
- add('pale','Побледнел от шока','😨','wide','o','pale','faces','surprise',true);
- add('unamused','Недоволен','😒','side','frown');
- add('nerd-notes','Умничаю с блокнотом','🧐','normal','flat','notes','characters','think');
- add('nerd','Умник в очках','🤓','normal','tooth','spectacles','characters');
- add('couple-hug','Двое обнимаются','🫂','happy','smile','couple','love','tender');
- add('big-laugh','Плачу от смеха','😂','happy','laugh','bigtears','faces','laugh',true);
- add('afraid','Испуг — пот и зубы','😰','wide','grit','sweat','faces','surprise');
- add('rage-fire','Ярость — пылающая голова','😡','angry','cry','flame','faces','anger',true);
- add('adoring','Влюблённо прошу','🥹','sad','small','love','love','love',true);
- add('star-eyes','Восторг — звёздные глаза','🤩','star','open','','love','love');
- add('blank','Без слов','😶','wide','none');
- add('grin','Широкая улыбка','😁','normal','grit');
- add('approve','Хитрый лайк','👍','side','smirk','thumb','characters','thumb',true);
- add('kiss','Воздушный поцелуй','😘','wink','kiss','kiss','love','kiss');
- add('purple-cool','Круто — фиолетовая аура','😎','glasses','o','aura','characters','cool',true);
- add('mind-blown','Взрыв мозга','🤯','wide','o','explosion','faces','surprise');
- add('hold-heart','Держу большое сердце','🥰','happy','smile','bigheart','love','heart',true);
- add('drained','Измотан — призрак','😵','tired','frown','ghost','faces','cry');
- add('sigh','Тяжёлый вздох','😮‍💨','tired','o','sigh','faces','sleep');
- add('panic','Тревога — дрожащие губы','😟','sad','wobble','','faces','surprise');
- add('curse','Ругаюсь','🤬','angry','grit','curse','faces','anger');
- add('pie','Торт в лицо','🥧','squeeze','o','pie','characters','surprise',true);
- add('bandage','Перебинтованная голова','🤕','tired','flat','bandage','characters');
- add('pout','Надулся — руки скрещены','😤','side','kiss','crossarms','faces','anger',true);
- add('dizzy','Кружится голова','😵‍💫','spiral','tongue','','faces','surprise');
- add('gum','Надуваю жвачку','😏','side','none','gum','characters','think',true);
- add('puppy-plea','Жалобно прошу','🥺','sad','frown','knuckles','love','plea',true);
- add('six-seven','Шесть-семь — 67','👐','normal','none','67','characters','thumb',true);
- add('fire-cat','Огненный кот с кружкой','😺','normal','smile','firecat','characters','joy',true);
- add('rofl','Катаюсь от смеха','🤣','happy','laugh','rofl','faces','laugh');
- add('boxing','Боксёрские перчатки','🥊','angry','smirk','boxing','characters','anger',true);
- add('zip','Рот на замке','🤐','wide','zip');
- add('think','Задумался','🤔','side','flat','think','faces','think');
- add('bubble-tea','Пью бабл-ти','🧋','wide','small','tea','characters','think',true);
- add('slay','Победно — SLAY','😎','angry','smirk','slay','characters','cool',true);
- add('clown','Клоун с зеркалом','🤡','wide','open','clown','characters');
- add('peek','Выглядываю из-за стены','🫣','side','smirk','wall','characters','think',true);
- add('manhole','Прячусь в люке','🫥','side','small','manhole','characters','think',true);
- add('hot','Жарко — спасает вентилятор','🥵','tired','tongue','fan','faces','cry');
- add('rainbow','Радужный поток','🤮','wide','o','rainbow','characters','surprise',true);
- add('scream','Кричу от страха','😱','wide','cry','cheeks','faces','surprise');
- add('sweat-sad','Расстроен и вспотел','😥','sad','frown','sweat','faces','cry');
- add('bite-nails','Грызу ногти','😬','wide','grit','nails','characters','plea',true);
- add('relaxed','Самодовольная улыбка','😌','side','smirk');
- add('devil','Хитрый чертёнок','😈','angry','grin','devil','characters','anger');
- add('money','Богатей — деньги','🤑','money','grit','cash','characters');
- add('hearts','В окружении сердечек','🥰','happy','smile','love','love','tender');
- add('cool-grin','Крутая улыбка','😎','glasses','grit','','characters','cool',true);
- add('wine','С бокалом вина','🍷','side','smirk','wine','characters','cool',true);
- add('spa','Спа — полотенце и огурцы','🧖','cucumber','o','towel','characters','sleep',true);
- add('noodles','Ем лапшу','🍜','normal','smile','noodles','characters','think',true);
- add('party','Праздную','🥳','normal','o','party','characters','joy');
- add('heart-hands-face','Сердечко в ладонях','🥰','normal','smile','smallheart','love','heart',true);
- add('bubble-cry','Плачу под стеклянным колпаком','😭','sad','cry','helmet','characters','cry',true);
- add('ufo','Похищают пришельцы','🛸','wide','cry','ufo','characters','surprise',true);
- add('dining','Предвкушаю еду — вилка и нож','😋','happy','smile','dining','characters');
- add('selfie','Делаю селфи','🤳','wink','open','phone','characters', 'joy',true);
- add('ninja','Ниндзя — тихо','🥷','angry','none','ninja','characters','think',true);
- add('cheer','Болею за команду','🙌','normal','open','cheer','characters','joy',true);
- add('smoke','Важный тип — цепь и сигара','😎','glasses','smirk','cigar','characters','cool',true);
- add('makeup','Крашу губы','💄','sleep','kiss','makeup','characters','kiss',true);
- add('flowers','Дарю букет роз','💐','side','small','flowers','love','tender',true);
- add('bag','Стыдно — бумажный пакет','🫣','sad','small','bag','characters','plea',true);
- add('gossip','Болтаю по телефону','😏','side','smirk','gossip','characters','think',true);
- add('cheek-smile','Улыбаюсь, опершись на руку','😏','side','grin','cheek','faces','joy',true);
- add('worried','Печаль и тревога','😞','sad','frown','','faces','cry');
- add('steam','Пыхчу от злости','😤','squeeze','frown','steam','faces','anger');
- add('frog','Грустный в капюшоне лягушки','🐸','sad','frown','frog','characters','cry',true);
- add('cool-thumb','Удивлённый крутой лайк','😎','glasses','o','thumb','characters','thumb',true);
- add('sweat-laugh','Смеюсь от неловкости','😅','side','open','sweat','faces','laugh');
- add('hug','Обнимаю','🤗','happy','smile','hug','love','tender');
- add('skull','Череп — умер со смеху','💀','normal','none','skull','characters','surprise');
- add('wolf','Волчий капюшон','🐺','normal','small','wolf','characters','joy',true);
- add('dog','Собачий капюшон — лапки','🐶','normal','open','dog','characters','joy',true);
- for(const [id,label,emoji] of [['call','Позвони — шака','🤙'],['fingers-crossed','Скрещённые пальцы — удача','🤞'],['fist','Кулачок — дружба','👊'],['heart-hands','Сердце руками','🫶'],['peace','Мир — два пальца','✌️'],['rock','Рок — коза','🤘'],['up','Указательный палец вверх','☝️'],['ok','Всё отлично — OK','👌'],['prayer','Спасибо — молитва','🙏'],['raise','Поднятые руки','🙌'],['manicure','Маникюр','💅'],['thumb','Лайк — большой палец','👍'],['muscle','Сила — бицепс','💪'],['clap','Аплодисменты','👏']])add(id,label,emoji,'normal','none','hand-'+id,'hands','thumb');
- add('heart','Красное сердце','❤️','heart','none','heart','love','heart');
- // Portable Unicode for the second Fluent set. No private tokens in messages.
- add('upside','Вверх тормашками','🙃','normal','smile','','faces','surprise');
- add('wink','Подмигиваю','😉','normal','smile','','faces','joy');
- add('halo','Ангел с нимбом','😇','normal','smile','','faces','joy');
- add('squint','Дразнюсь','😝','normal','smile','','faces','laugh');
- add('zany','Дурачусь','🤪','normal','smile','','faces','laugh');
- add('silly','Показываю язык','😛','normal','smile','','faces','laugh');
- add('kiss-lips','Целую','😗','normal','smile','','love','love');
- add('kiss-closed','Нежный поцелуй','😚','normal','smile','','love','love');
- add('yawn','Зеваю','🥱','normal','smile','','faces','sleep');
- add('sneeze','Чихаю','🤧','normal','smile','','faces','surprise');
- add('freeze','Замёрз','🥶','normal','smile','','faces','surprise');
- add('mask','В маске','😷','normal','smile','','faces','cry');
- add('sleepy','Сонный','😪','normal','smile','','faces','sleep');
- add('drool','Слюнки текут','🤤','normal','smile','','faces','joy');
- add('woozy','Не в себе','🥴','normal','smile','','faces','surprise');
- add('melt','Таю','🫠','normal','smile','','faces','joy');
- add('salute','Есть, командир','🫡','normal','smile','','faces','thumb');
- add('liar','Обманщик','🤥','normal','smile','','faces','surprise');
- add('poker','Нейтральный','😐','normal','smile','','faces','joy');
- add('expressionless','Без эмоций','😑','normal','smile','','faces','joy');
- add('frown','Расстроен','🙁','normal','smile','','faces','cry');
- add('single-tear','Слеза','😢','normal','smile','','faces','cry');
- add('queasy','Тошнит','🤢','normal','smile','','faces','surprise');
- add('hushed','Ошеломлён','😯','normal','smile','','faces','surprise');
- add('cowboy','Ковбой','🤠','normal','smile','','characters','joy');
- add('alien','Пришелец','👽','normal','smile','','characters','surprise');
- add('ghost','Привидение','👻','normal','smile','','characters','surprise');
- add('robot','Робот','🤖','normal','smile','','characters','joy');
- add('cat-love','Влюблённый кот','😻','normal','smile','','characters','love');
- add('cat-tears','Кот смеётся','😹','normal','smile','','characters','laugh');
- add('cat-grin','Улыбка кота','😸','normal','smile','','characters','joy');
- add('cat-kiss','Кот целует','😽','normal','smile','','characters','love');
- add('cat-smirk','Хитрый кот','😼','normal','smile','','characters','joy');
- add('cat-fear','Испуганный кот','🙀','normal','smile','','characters','surprise');
- add('cat-cry','Грустный кот','😿','normal','smile','','characters','cry');
- add('cat-pout','Сердитый кот','😾','normal','smile','','characters','anger');
- const byToken=new Map(all.map(x=>[x.token,x])),byId=new Map(all.map(x=>[x.id,x]));for(const item of all)if(!byToken.has(item.emoji))byToken.set(item.emoji,item);byToken.set('❤',byId.get('heart'));byToken.set('☝',byId.get('up'));byToken.set('✌',byId.get('peace'));
- for(const [emoji,id] of [['😀','smile'],['🙂','smile'],['😃','laugh'],['🤭','blush'],['😠','rage-fire'],['😋','dining']])byToken.set(emoji,byId.get(id));
- window.exstraEmojiCatalogV182=Object.freeze({all:Object.freeze(all),get:value=>byToken.get(value)||byId.get(value)});
+/* Only local Fluent 3D artwork is selectable. Keep old custom keys readable. */
+(()=>{
+ 'use strict';
+ const entries=[
+  ["smile","Добрая улыбка","😊","faces","joy"],
+  ["heart-eyes","Влюблённые глаза","😍","love","love"],
+  ["laugh","Смеюсь","😄","faces","laugh"],
+  ["cry","Громко плачу","😭","faces","cry"],
+  ["surprise","Удивление","😮","faces","surprise"],
+  ["cool","Солнцезащитные очки","😎","faces","joy"],
+  ["joy-tears","Слёзы радости","😂","faces","laugh"],
+  ["shush","Тсс — тихо","🤫","faces","think"],
+  ["tongue","Подмигиваю с языком","😜","faces","laugh"],
+  ["sad","Грустно","😔","faces","cry"],
+  ["smirk","Хитрая улыбка","😏","faces","joy"],
+  ["eye-roll","Закатываю глаза","🙄","faces","joy"],
+  ["sleep","Сплю","😴","faces","sleep"],
+  ["fever","Болею — градусник","🤒","faces","cry"],
+  ["unamused","Недоволен","😒","faces","joy"],
+  ["nerd","Умник в очках","🤓","characters","joy"],
+  ["star-eyes","Восторг — звёздные глаза","🤩","love","love"],
+  ["blank","Без слов","😶","faces","joy"],
+  ["grin","Широкая улыбка","😁","faces","joy"],
+  ["kiss","Воздушный поцелуй","😘","love","kiss"],
+  ["mind-blown","Взрыв мозга","🤯","faces","surprise"],
+  ["curse","Ругаюсь","🤬","faces","anger"],
+  ["bandage","Перебинтованная голова","🤕","characters","joy"],
+  ["rofl","Катаюсь от смеха","🤣","faces","laugh"],
+  ["zip","Рот на замке","🤐","faces","joy"],
+  ["think","Задумался","🤔","faces","think"],
+  ["scream","Кричу от страха","😱","faces","surprise"],
+  ["relaxed","Самодовольная улыбка","😌","faces","joy"],
+  ["devil","Хитрый чертёнок","😈","characters","anger"],
+  ["money","Богатей — деньги","🤑","characters","joy"],
+  ["hearts","В окружении сердечек","🥰","love","tender"],
+  ["party","Праздную","🥳","characters","joy"],
+  ["sweat-laugh","Смеюсь от неловкости","😅","faces","laugh"],
+  ["hug","Обнимаю","🤗","love","tender"],
+  ["skull","Череп — умер со смеху","💀","characters","surprise"],
+  ["heart-hands","Сердце руками","🫶","hands","thumb"],
+  ["thumb","Лайк — большой палец","👍","hands","thumb"],
+  ["clap","Аплодисменты","👏","hands","thumb"],
+  ["heart","Красное сердце","❤️","love","heart"],
+  ["upside","Вверх тормашками","🙃","faces","surprise"],
+  ["wink","Подмигиваю","😉","faces","joy"],
+  ["halo","Ангел с нимбом","😇","faces","joy"],
+  ["squint","Дразнюсь","😝","faces","laugh"],
+  ["zany","Дурачусь","🤪","faces","laugh"],
+  ["silly","Показываю язык","😛","faces","laugh"],
+  ["kiss-lips","Целую","😗","love","love"],
+  ["kiss-closed","Нежный поцелуй","😚","love","love"],
+  ["yawn","Зеваю","🥱","faces","sleep"],
+  ["sneeze","Чихаю","🤧","faces","surprise"],
+  ["freeze","Замёрз","🥶","faces","surprise"],
+  ["mask","В маске","😷","faces","cry"],
+  ["sleepy","Сонный","😪","faces","sleep"],
+  ["drool","Слюнки текут","🤤","faces","joy"],
+  ["woozy","Не в себе","🥴","faces","surprise"],
+  ["melt","Таю","🫠","faces","joy"],
+  ["salute","Есть, командир","🫡","faces","thumb"],
+  ["liar","Обманщик","🤥","faces","surprise"],
+  ["poker","Нейтральный","😐","faces","joy"],
+  ["expressionless","Без эмоций","😑","faces","joy"],
+  ["frown","Расстроен","🙁","faces","cry"],
+  ["single-tear","Слеза","😢","faces","cry"],
+  ["queasy","Тошнит","🤢","faces","surprise"],
+  ["hushed","Ошеломлён","😯","faces","surprise"],
+  ["cowboy","Ковбой","🤠","characters","joy"],
+  ["alien","Пришелец","👽","characters","surprise"],
+  ["ghost","Привидение","👻","characters","surprise"],
+  ["robot","Робот","🤖","characters","joy"],
+  ["cat-love","Влюблённый кот","😻","characters","love"],
+  ["cat-tears","Кот смеётся","😹","characters","laugh"],
+  ["cat-grin","Улыбка кота","😸","characters","joy"],
+  ["cat-kiss","Кот целует","😽","characters","love"],
+  ["cat-smirk","Хитрый кот","😼","characters","joy"],
+  ["cat-fear","Испуганный кот","🙀","characters","surprise"],
+  ["cat-cry","Грустный кот","😿","characters","cry"],
+  ["cat-pout","Сердитый кот","😾","characters","anger"],
+  ["fire","Огонь","🔥","characters","fire"],
+ ];
+ const all=Object.freeze(entries.map(([id,label,emoji,group,motion])=>
+  Object.freeze({id,label,emoji,token:emoji,group,motion,keywords:label.toLocaleLowerCase('ru')})
+ ));
+ const byId=new Map(all.map(item=>[item.id,item]));
+ const byToken=new Map(all.map(item=>[item.token,item]));
+ for(const [emoji,id] of [['❤','heart'],['😀','smile'],['🙂','smile'],['😃','laugh']])byToken.set(emoji,byId.get(id));
+
+ // Decode historical messages, reactions and drafts without adding them to the picker.
+ for(const [id,label,emoji] of [
+  ["shy","Смущаюсь — кулачки","🥹"],
+  ["point-laugh","Хохочу и показываю пальцем","😆"],
+  ["tearful","Глаза в слезах — кулачки","🥺"],
+  ["pale","Побледнел от шока","😨"],
+  ["big-laugh","Плачу от смеха","😂"],
+  ["rage-fire","Ярость — пылающая голова","😡"],
+  ["adoring","Влюблённо прошу","🥹"],
+  ["approve","Хитрый лайк","👍"],
+  ["purple-cool","Круто — фиолетовая аура","😎"],
+  ["hold-heart","Держу большое сердце","🥰"],
+  ["pie","Торт в лицо","🥧"],
+  ["pout","Надулся — руки скрещены","😤"],
+  ["gum","Надуваю жвачку","😏"],
+  ["puppy-plea","Жалобно прошу","🥺"],
+  ["six-seven","Шесть-семь — 67","👐"],
+  ["fire-cat","Огненный кот с кружкой","😺"],
+  ["boxing","Боксёрские перчатки","🥊"],
+  ["bubble-tea","Пью бабл-ти","🧋"],
+  ["slay","Победно — SLAY","😎"],
+  ["peek","Выглядываю из-за стены","🫣"],
+  ["manhole","Прячусь в люке","🫥"],
+  ["rainbow","Радужный поток","🤮"],
+  ["bite-nails","Грызу ногти","😬"],
+  ["cool-grin","Крутая улыбка","😎"],
+  ["wine","С бокалом вина","🍷"],
+  ["spa","Спа — полотенце и огурцы","🧖"],
+  ["noodles","Ем лапшу","🍜"],
+  ["heart-hands-face","Сердечко в ладонях","🥰"],
+  ["bubble-cry","Плачу под стеклянным колпаком","😭"],
+  ["ufo","Похищают пришельцы","🛸"],
+  ["selfie","Делаю селфи","🤳"],
+  ["ninja","Ниндзя — тихо","🥷"],
+  ["cheer","Болею за команду","🙌"],
+  ["smoke","Важный тип — цепь и сигара","😎"],
+  ["makeup","Крашу губы","💄"],
+  ["flowers","Дарю букет роз","💐"],
+  ["bag","Стыдно — бумажный пакет","🫣"],
+  ["gossip","Болтаю по телефону","😏"],
+  ["cheek-smile","Улыбаюсь, опершись на руку","😏"],
+  ["frog","Грустный в капюшоне лягушки","🐸"],
+  ["cool-thumb","Удивлённый крутой лайк","😎"],
+  ["wolf","Волчий капюшон","🐺"],
+  ["dog","Собачий капюшон — лапки","🐶"],
+ ]){
+  const token='[ex182:'+id+']',item=Object.freeze({id,label,emoji,token,legacy:true});
+  byId.set(id,item);
+  byToken.set(token,item);
+ }
+ window.exstraEmojiCatalogV182=Object.freeze({all,get:value=>byToken.get(value)||byId.get(value)});
 })();

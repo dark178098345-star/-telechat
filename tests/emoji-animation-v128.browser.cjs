@@ -17,8 +17,8 @@ const root=path.resolve(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f
   for(const f of ['emoji-catalog-v182.js','emoji-art-v182.js','reaction-art-v126.js','tele-emoji-v127.js','emoji-animation-v128.js'])await p.addScriptTag({content:read(f)});
   await p.evaluate(async()=>{for(const [i,item] of [...new Map(telechatEmojiArtV127.all.map(x=>[x.motion,x])).values()].entries())await appendMessage({id:i,text:item.token},false);});await p.waitForTimeout(70);
   assert.equal(await p.evaluate(()=>telechatEmojiMotionV128.info().active),0,'history must never autoplay');
-  assert.equal(await p.locator('[data-emoji-motion]').count(),14);
-  const modes=await p.locator('[data-emoji-motion]').evaluateAll(els=>els.map(el=>el.dataset.emojiMotion));assert.equal(new Set(modes).size,14);
+  assert.equal(await p.locator('[data-emoji-motion]').count(),13);
+  const modes=await p.locator('[data-emoji-motion]').evaluateAll(els=>els.map(el=>el.dataset.emojiMotion));assert.equal(new Set(modes).size,13);
   const signatures=[];
   for(const mode of modes){
    const result=await p.evaluate(mode=>{telechatEmojiMotionV128.stopAll();const svg=document.querySelector(`[data-emoji-motion="${mode}"]`);const ok=telechatEmojiMotionV128.animate(svg);const animations=svg.getAnimations({subtree:true}).filter(a=>a.constructor.name==='Animation');return {ok,parts:animations.map(a=>a.effect.target.dataset.emojiPart),frames:animations.map(a=>a.effect.getKeyframes()),bounded:animations.every(a=>{const t=a.effect.getTiming();return t.iterations<Infinity&&t.duration*t.iterations+t.delay<=1800;})};},mode);
@@ -55,6 +55,6 @@ const root=path.resolve(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f
   await p.evaluate(()=>{document.querySelector('#messages').replaceChildren();for(const emoji of ['❤️','😡','😭','😴','😘','😈']){const div=document.createElement('div');div.className='msg';div.innerHTML=renderMessageContent(emoji);document.querySelector('#messages').append(div);telechatEmojiMotionV128.animate(div);}});
   fs.mkdirSync(path.join(root,'outputs'),{recursive:true});await p.waitForTimeout(180);await p.screenshot({path:path.join(root,'outputs','emoji-motion-fluent.png')});
   await p.waitForTimeout(1900);assert.equal(await p.evaluate(()=>telechatEmojiMotionV128.info().active),0);assert.deepEqual(errors,[]);
-  console.log('PASS semantic emoji motion: 14 current semantic modes, detail targets, finite duration, capped concurrency, history/new-message/duplicate handling, DOM removal, off-screen, native/browser background, reduced motion, chat switch');
+  console.log('PASS semantic emoji motion: 13 current semantic modes, detail targets, finite duration, capped concurrency, history/new-message/duplicate handling, DOM removal, off-screen, native/browser background, reduced motion, chat switch');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
