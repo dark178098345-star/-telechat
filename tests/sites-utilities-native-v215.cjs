@@ -151,11 +151,21 @@ let host, workspace;
   }
   assert.equal(fs.readFileSync(path.join(dir, 'saved-2.txt'), 'utf8'), 'blob fixture');
   assert.equal(options[0].buttonLabel, 'Сохранить');
+  const pageView = workspace.current().view;
+  const pageBounds = pageView.getBounds();
   assert((await workspace.command({ action: 'sites-tools', profileId: 'legacy', open: true })).ok);
-  assert.equal(workspace.current().view.getVisible(), false);
+  assert.equal(workspace.current().view, pageView);
+  assert.equal(pageView.getVisible(), true);
+  assert.deepEqual(pageView.getBounds(), pageBounds);
+  assert.equal(host.contentView.children.at(-1), workspace.chrome);
+  const chrome = workspace.chrome.webContents;
+  await until(() => chrome.executeJavaScript('document.getElementById("sites-tools")?.hidden === false'), 'Menu rendered');
   assert.equal(await query(), 'denied', 'Open menu does not leave a background clipboard grant');
   await workspace.command({ action: 'sites-tools', profileId: 'legacy', open: false });
+  assert.equal(host.contentView.children.at(-1), pageView);
+  assert.equal(pageView.getVisible(), true);
   await workspace.command({ action: 'history-panel', profileId: 'legacy', open: true });
+  assert.equal(pageView.getVisible(), false);
   assert(workspace.state().history.some((row) => row.url === url));
   assert(workspace.state().historyPanel);
   await workspace.command({ action: 'history-panel', profileId: 'legacy', open: false });
@@ -185,7 +195,7 @@ let host, workspace;
   host.destroy();
   await new Promise((r) => server.close(r));
   console.log(
-    'PASS real hidden Electron: Clipboard API permission changes after native click (no system clipboard touched), read denied, real HTTP/Blob files saved only in temp test directory, no execution, menu masking and profile-private history/downloads.',
+    'PASS real hidden Electron: Clipboard API permission changes after native click (no system clipboard touched), read denied, real HTTP/Blob files saved only in temp test directory, no execution, transparent menu over a live tab and profile-private history/downloads.',
   );
 })().then(
   () => e.app.exit(0),

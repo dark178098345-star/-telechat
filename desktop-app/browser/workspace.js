@@ -69,6 +69,7 @@ class SitesWorkspace {
       preload: path.join(__dirname, 'preload.js'), partition: 'exstra-sites-chrome-v202',
       nodeIntegration: false, contextIsolation: true, sandbox: true, webSecurity: true, webviewTag: false, devTools: false
     } });
+    this.chrome.setBackgroundColor('#00000000');
     const wc = this.chrome.webContents;
     wc.setWindowOpenHandler(() => ({ action: 'deny' }));
     for (const name of ['will-navigate', 'will-redirect']) wc.on(name, event => event.preventDefault());
@@ -300,9 +301,14 @@ class SitesWorkspace {
     const shown = (this.host.isVisible?.() ?? true) && !this.host.isMinimized();
     this.chrome.setVisible(shown); this.chrome.setBounds({ x: 0, y: 0, width, height });
     for (const tab of this.tabs) if (tab.view?.webContents && !tab.view.webContents.isDestroyed()) {
-      const visible = shown && !!this.profileActive && !this.profileDialog && !this.editorOpen && !this.downloadPanel && !this.toolsMenu && !this.historyPanel && tab.id === this.active && !tab.error && !!tab.url;
+      const visible = shown && !!this.profileActive && !this.profileDialog && !this.editorOpen && !this.downloadPanel && !this.historyPanel && tab.id === this.active && !tab.error && !!tab.url;
       tab.view.setVisible(visible);
-      if (visible) tab.view.setBounds({ x: 10, y: 108, width: Math.max(1, width - 20), height: Math.max(1, height - 146) });
+      if (!visible) continue;
+      tab.view.setBounds({ x: 10, y: 108, width: Math.max(1, width - 20), height: Math.max(1, height - 146) });
+      // Native siblings: raise the menu over the live page, then restore page hit testing.
+      const root = this.host.contentView;
+      const chromeOnTop = root.children.at(-1) === this.chrome;
+      if (this.toolsMenu !== chromeOnTop) root.addChildView(this.toolsMenu ? this.chrome : tab.view);
     }
   }
   destroyView(tab) {

@@ -106,6 +106,21 @@ const root = path.resolve(__dirname, '..'),
       assert(await page.locator('.toolbar').evaluate((n) => n.scrollWidth <= n.clientWidth));
       await page.locator('#sites-more').click();
       assert(await page.locator('#sites-tools').isVisible());
+      const overlay = await page.screenshot({ omitBackground: true });
+      const [siteAlpha, menuAlpha] = await page.evaluate(async (png) => {
+        const img = new Image();
+        img.src = 'data:image/png;base64,' + png;
+        await img.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        const { x, y } = document.getElementById('sites-tools').getBoundingClientRect();
+        return [32, x + 100].map(px => ctx.getImageData(px, y + 10, 1, 1).data[3]);
+      }, overlay.toString('base64'));
+      assert.equal(siteAlpha, 0, 'No veil over the site');
+      assert(menuAlpha > 0 && menuAlpha < 255, 'Translucent menu');
       const bounds = await page.locator('#sites-tools').boundingBox();
       assert(bounds.x >= 0 && bounds.x + bounds.width <= width);
       await page.locator('#background').click();
