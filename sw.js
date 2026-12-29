@@ -1,4 +1,4 @@
-const CACHE_NAME='telechat-shell-v277-fluent-only';
+const CACHE_NAME='telechat-shell-v278-resume';
 const appBasePath=new URL('./',self.location.href).pathname;
 const APP_SHELL=[
   './prism-v273.css?v=274',
@@ -11,9 +11,9 @@ const APP_SHELL=[
   './spellcheck-v213.css?v=213',
   './spellcheck-v213.js?v=213',
   './spell-worker-v213.js?v=213',
-  './desktop-update-v204.css?v=209',
+  './desktop-update-v204.css?v=278',
   './desktop-app/update-model.js?v=204',
-  './desktop-update-v204.js?v=209',
+  './desktop-update-v204.js?v=278',
   './file-drop-v203.js?v=203',
   './file-drop-v203.css?v=203',
   './browser-entry-v202.js?v=241',
