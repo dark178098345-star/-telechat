@@ -154,13 +154,15 @@
   if(call)mounts.observe(call,{childList:true});
   // Single delegated press owner: no per-button listeners, tagging or subtree scanner.
   function actionable(node){return node?.isConnected&&!node.matches(':disabled')&&!node.closest('[aria-disabled="true"],[inert]');}
-  // One small composited glint per burst; don't animate the textarea or measure the caret.
+  // Replay the same glint on every edit, without measuring the input or stacking effects.
   const input=document.getElementById('msg-input'),shell=input?.closest('.composer-shell');
   if(shell){
     const trail=document.createElement('span');
     trail.className='typing-trail';trail.setAttribute('aria-hidden','true');shell.append(trail);
     input.addEventListener('input',event=>{
-      if(event.isComposing||!event.inputType?.startsWith('insert')||!input.value||!enabled()||policy()!=='full'||active.has(trail))return;
+      if((!event.inputType&&!input.value)||!enabled()||policy()!=='full')return;
+      const running=active.get(trail);
+      if(running?.playState==='running'){running.currentTime=0;return;}
       play(trail,[{opacity:0,transform:'translateX(-32%) scaleX(.45)'},
         {opacity:.75,transform:'translateX(8%) scaleX(1)',offset:.36},
         {opacity:0,transform:'translateX(88%) scaleX(.55)'}],460,{opacityOnly:false});

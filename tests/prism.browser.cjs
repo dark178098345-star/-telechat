@@ -98,14 +98,19 @@ async function capture(browser,width){
   assert.deepEqual(await p.evaluate(()=>exstraChatPreferencesV181.get('old-chat')),
     {color:'',background:'ocean',radius:0,density:'',sound:'pulse',bubble:''});
   assert.equal(await p.locator('#messages .msg.me .msg-bubble').last().evaluate(e=>getComputedStyle(e).borderTopLeftRadius),'24px');
-  assert.equal(await p.evaluate(()=>{
-    const input=document.querySelector('#msg-input');
-    input.value='Тест';
-    for(let i=0;i<5;i++)input.dispatchEvent(new InputEvent('input',{inputType:'insertText',bubbles:true}));
-    const count=document.querySelector('.typing-trail').getAnimations().length;
+  assert.deepEqual(await p.evaluate(()=>{
+    const input=document.querySelector('#msg-input'),trail=document.querySelector('.typing-trail');
+    const edit=type=>input.dispatchEvent(type?new InputEvent('input',{inputType:type,bubbles:true}):new Event('input',{bubbles:true}));
+    input.value='Т';edit('insertText');
+    const [glint]=trail.getAnimations();
+    const replays=['insertText','insertText','insertFromPaste','deleteContentBackward',''].map((type,i)=>{
+      glint.currentTime=90;
+      input.value=['Те','Тес','Тест','Тес','Тес🙂'][i];edit(type);
+      return trail.getAnimations().length===1&&trail.getAnimations()[0]===glint&&glint.currentTime===0;
+    });
     input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));
-    return count;
-  }),1,'A burst of typing runs one animation');
+    return replays;
+  }),[true,true,true,true,true],'Every edit replays a single glint even during rapid typing');
   assert.equal(await p.locator('#messages').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(0, 0, 0)');
   assert.match(await p.locator('#messages').evaluate(e=>getComputedStyle(e).backgroundImage),/amoled-stars\.svg/);
   const area=await p.locator('#input-area').boundingBox();

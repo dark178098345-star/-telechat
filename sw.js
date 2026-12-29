@@ -1,4 +1,4 @@
-const CACHE_NAME='telechat-shell-v280-moon';
+const CACHE_NAME='telechat-shell-v281-typing';
 const appBasePath=new URL('./',self.location.href).pathname;
 const APP_SHELL=[
   './prism-v273.css?v=274',
@@ -72,7 +72,7 @@ const APP_SHELL=[
   './bubble-art-v189/capy.svg',
   './my-center-v187.js?v=219',
   './my-center-v187.css?v=187',
-  './interface-motion-v184.js?v=280',
+  './interface-motion-v184.js?v=281',
   './quick-interface-v243.css?v=243',
   './chat-preview-v243.js?v=243',
   './nav-shortcuts-v243.js?v=263',
