@@ -36,6 +36,7 @@ async function capture(browser,width){
   await p.waitForSelector('#contacts-list .contact');
   await p.waitForSelector('#stories-strip-v115');
   await snap('home');
+  if(!phone)assert.match(await p.locator('#empty-state').evaluate(e=>getComputedStyle(e).backgroundImage),/amoled-stars\.svg/);
   if(!phone)assert.equal(await p.locator('.sidebar-footer').evaluate(e=>getComputedStyle(e).backdropFilter),'none');
   const list=await p.locator('#contacts-list').boundingBox();
   const aligned=await p.locator('#contacts-list .contact').first().evaluate(row=>{
@@ -80,6 +81,8 @@ async function capture(browser,width){
   await p.locator('#msg-input').fill('Привет!');
   await p.waitForSelector('#input-area .send-btn');
   await snap('chat');
+  assert.equal(await p.locator('#messages').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(0, 0, 0)');
+  assert.match(await p.locator('#messages').evaluate(e=>getComputedStyle(e).backgroundImage),/amoled-stars\.svg/);
   const area=await p.locator('#input-area').boundingBox();
   assert.ok(list.y<260,'Empty stories should leave room for the chat list');
   assert.ok(area.height<=90,'Compact composer');
@@ -111,7 +114,7 @@ async function capture(browser,width){
   assert.equal(await p.locator('#messages .msg.me .msg-bubble').last().evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(34, 119, 85)');
   await p.locator('#chat-settings-v181').evaluate(e=>e.close());
   await p.evaluate(()=>setTheme('amoled'));
-  assert.equal(await p.locator('#messages').evaluate(e=>getComputedStyle(e).backgroundImage),'none');
+  assert.match(await p.locator('#messages').evaluate(e=>getComputedStyle(e).backgroundImage),/amoled-stars\.svg/);
   assert.equal(await p.locator('#messages .msg.me .msg-bubble').last().evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(40, 40, 40)');
   assert.deepEqual(await p.evaluate(()=>{
     const failures=new Set();

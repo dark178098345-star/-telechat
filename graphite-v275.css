@@ -27,8 +27,11 @@ body[data-theme-v175=amoled] :focus-visible { outline-color: #aaa }
 
 /* AMOLED is a display override: custom wallpapers, colours and bubble styles
    stay saved and are visible again as soon as another theme is selected. */
+html body[data-theme-v175=amoled] #chat-screen.active #empty-state,
+html body[data-theme-v175=amoled] #chat-screen.active #active-chat #messages.messages {
+  background: #000 url("./amoled-stars.svg?v=279") repeat !important;
+}
 html body[data-theme-v175=amoled] #chat-screen.active #active-chat #messages {
-  background: #000 !important;
   --private-outgoing-v181: var(--pr-outgoing) !important;
   --private-text-v181: var(--text) !important;
   --bubble-art: none !important;
