@@ -66,16 +66,35 @@ const layer='.profile-gift-orbit-v233',satellite='.profile-gift-satellite-v233',
      covers:document.elementFromPoint(centerX,centerY)?.closest('#view-profile-avatar')!==null,
      intercepts:getComputedStyle(n).pointerEvents};
    });
-   const checkLayout=async()=>{const l=await layout();assert(l.deltaX<1&&l.deltaY<1);assert(l.covers);assert.equal(l.intercepts,'none');};
+   const checkLayout=async()=>{const l=await layout();assert(l.deltaX<1&&l.deltaY<1,JSON.stringify({width,...l}));assert(l.covers);assert.equal(l.intercepts,'none');};
    await checkLayout();
    assert.equal(await p.locator(satellite).first().evaluate(n=>getComputedStyle(n).animationName),'exstra-rare-flight-v233');
+   const paths=await p.locator(satellite).evaluateAll(nodes=>nodes.map(n=>{
+    const s=getComputedStyle(n);return [s.animationDuration,s.animationDirection,s.zIndex];
+   }));
+   assert.equal(new Set(paths.map(([duration])=>duration)).size,3);
+   assert.equal(new Set(paths.map(([,direction])=>direction)).size,2);
+   assert.equal(new Set(paths.map(([,,depth])=>depth)).size,2);
+   // Check the actual stacking against the avatar, including parent stacking contexts.
+   assert.deepEqual(await p.locator(satellite).evaluateAll(nodes=>{
+    const avatar=document.getElementById('view-profile-avatar'),rect=avatar.getBoundingClientRect();
+    const original=nodes.map(n=>n.style.cssText);
+    nodes.forEach(n=>n.style.cssText+=';pointer-events:auto!important;animation:none!important;transform:none!important');
+    const stack=document.elementsFromPoint(rect.left+rect.width/2,rect.top+rect.height/2);
+    nodes.forEach((n,i)=>n.style.cssText=original[i]);
+    return nodes.map(n=>stack.includes(n)&&stack.indexOf(n)>stack.indexOf(avatar));
+   }),[true,false,true]);
    assert.equal(await p.locator(glint).first().evaluate(n=>getComputedStyle(n).animationName),'exstra-rare-glint-v233');
    if(process.env.EXSTRA_ORBIT_CAPTURE==='1')await p.locator('.user-profile-card').screenshot({path:path.join(root,'outputs','profile-gift-orbit-v233-'+width+'.png')});
    await p.emulateMedia({reducedMotion:'reduce'});
    assert.equal(await p.locator(satellite).first().evaluate(n=>getComputedStyle(n).animationName),'none');
    assert.equal(await p.locator(glint).first().evaluate(n=>getComputedStyle(n).animationName),'none');
    await p.evaluate(()=>{document.body.dataset.profileLayoutV196='panel';});
-   await p.waitForTimeout(120);await checkLayout();
+   await p.waitForFunction(selector=>{
+    const a=document.querySelector('#view-profile-avatar').getBoundingClientRect(),o=document.querySelector(selector)?.getBoundingClientRect();
+    return o&&Math.abs(o.left-a.left-a.width/2)<1&&Math.abs(o.top-a.top-a.height/2)<1;
+   },layer,{timeout:3000});
+   await checkLayout();
    if(process.env.EXSTRA_ORBIT_CAPTURE==='1'&&width===1440)await p.locator('.user-profile-card').screenshot({path:path.join(root,'outputs','profile-gift-orbit-v233-panel.png')});
    await p.emulateMedia({reducedMotion:'no-preference'});
    await p.evaluate(()=>{document.body.dataset.uiMotionV184='off';});

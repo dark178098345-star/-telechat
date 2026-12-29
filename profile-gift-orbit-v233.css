@@ -1,7 +1,7 @@
 /* Three small composited objects and three light points; no spin loop or filter in JavaScript. */
 #user-profile-modal .profile-gift-orbit-v233{
  --gift-orbit-size:76px;--gift-light:185 154 255;
- position:absolute;z-index:0;width:0;height:0;pointer-events:none;user-select:none;
+ position:absolute;z-index:auto;width:0;height:0;pointer-events:none;user-select:none;
 }
 .profile-gift-orbit-v233[data-gift-theme=blue],.profile-gift-satellite-v233[data-gift-theme=blue]{--gift-light:124 191 255}
 .profile-gift-orbit-v233[data-gift-theme=indigo],.profile-gift-satellite-v233[data-gift-theme=indigo]{--gift-light:159 170 255}
@@ -23,6 +23,8 @@
  opacity:.76;
 }
 .profile-gift-satellite-v233{
+ --rx:calc(var(--gift-orbit-size) * var(--orbit-x));--ry:calc(var(--gift-orbit-size) * var(--orbit-y));--tilt:calc(var(--gift-orbit-size) * var(--orbit-slant));
+ --orbit-x:.68;--orbit-y:.42;--orbit-slant:.28;--orbit-period:16s;--orbit-direction:normal;
  --gift-orb-size:max(22px,calc(var(--gift-orbit-size) * .43));
  width:var(--gift-orb-size);height:var(--gift-orb-size);left:calc(var(--gift-orb-size) / -2);top:calc(var(--gift-orb-size) / -2);
  transform:translate(calc(var(--gift-orbit-size) * -.49),calc(var(--gift-orbit-size) * -.45)) rotate(-11deg) scale(.93);
@@ -34,8 +36,14 @@
 }
 .profile-gift-satellite-v233 :is(img,svg){display:block;width:100%;height:100%;object-fit:contain}
 .profile-gift-satellite-v233[data-gift-orbit-studio]{--gift-orb-size:clamp(34px,calc(var(--gift-orbit-size) * .53),58px)}
-.profile-gift-satellite-v233:nth-child(3){transform:translate(calc(var(--gift-orbit-size) * .51),calc(var(--gift-orbit-size) * -.43)) rotate(12deg) scale(.92)}
-.profile-gift-satellite-v233:nth-child(4){transform:translate(calc(var(--gift-orbit-size) * .5),calc(var(--gift-orbit-size) * .42)) rotate(6deg) scale(1)}
+.profile-gift-satellite-v233:nth-child(3){
+ --orbit-x:.56;--orbit-y:.71;--orbit-slant:-.19;--orbit-period:20s;--orbit-direction:reverse;
+ z-index:2;transform:translate(calc(var(--gift-orbit-size) * .51),calc(var(--gift-orbit-size) * -.43)) rotate(12deg) scale(.92)
+}
+.profile-gift-satellite-v233:nth-child(4){
+ --orbit-x:.64;--orbit-y:.56;--orbit-slant:-.38;--orbit-period:13s;
+ transform:translate(calc(var(--gift-orbit-size) * .5),calc(var(--gift-orbit-size) * .42)) rotate(6deg) scale(1)
+}
 .profile-gift-glint-v233{
  width:11px;height:11px;margin:-5.5px 0 0 -5.5px;
  top:calc(var(--gift-orbit-size) * -.72);left:calc(var(--gift-orbit-size) * .24);
@@ -46,7 +54,7 @@
 
 @media(prefers-reduced-motion:no-preference){
  html body:not([data-ui-motion-v184=off],[data-ui-motion-v184=lite]) #user-profile-modal.show .user-profile-card .profile-gift-orbit-v233[data-running=true] .profile-gift-satellite-v233{
-  animation:exstra-rare-flight-v233 15s linear infinite both!important;
+  animation:exstra-rare-flight-v233 var(--orbit-period) linear infinite var(--orbit-direction) both!important;
   animation-delay:calc(-1.55s - 5s * var(--gift-orbit-index,0))!important;
  }
  html body:not([data-ui-motion-v184=off],[data-ui-motion-v184=lite]) #user-profile-modal.show .user-profile-card .profile-gift-orbit-v233[data-running=true] .profile-gift-glow-v233{
@@ -58,13 +66,22 @@
  }
 }
 @keyframes exstra-rare-flight-v233{
- 0%,100%{transform:translate(calc(var(--gift-orbit-size) * -.58),calc(var(--gift-orbit-size) * -.3)) rotate(-12deg) scale(.81);opacity:.84}
- 16%{transform:translate(calc(var(--gift-orbit-size) * -.4),calc(var(--gift-orbit-size) * -.63)) rotate(-10deg) scale(.82);opacity:.94}
- 33%{transform:translate(calc(var(--gift-orbit-size) * .24),calc(var(--gift-orbit-size) * -.69)) rotate(-3deg) scale(.94);opacity:1}
- 49%{transform:translate(calc(var(--gift-orbit-size) * .57),calc(var(--gift-orbit-size) * -.34)) rotate(12deg) scale(1);opacity:1}
- 65%{transform:translate(calc(var(--gift-orbit-size) * .54),calc(var(--gift-orbit-size) * .36)) rotate(10deg) scale(1.04);opacity:1}
- 81%{transform:translate(calc(var(--gift-orbit-size) * -.05),calc(var(--gift-orbit-size) * .54)) rotate(-5deg) scale(.94);opacity:.94}
- 94%{transform:translate(calc(var(--gift-orbit-size) * -.52),calc(var(--gift-orbit-size) * .13)) rotate(-14deg) scale(.82);opacity:.84}
+ 0%,100%{transform:translate(calc(var(--rx) * -1),calc(var(--ry) * 0 + var(--tilt) * -1)) rotate(-13deg) scale(0.9);opacity:0.88}
+ 6.25%{transform:translate(calc(var(--rx) * -0.924),calc(var(--ry) * -0.383 + var(--tilt) * -0.924)) rotate(-12deg) scale(0.85);opacity:0.83}
+ 12.5%{transform:translate(calc(var(--rx) * -0.707),calc(var(--ry) * -0.707 + var(--tilt) * -0.707)) rotate(-9deg) scale(0.8);opacity:0.8}
+ 18.75%{transform:translate(calc(var(--rx) * -0.383),calc(var(--ry) * -0.924 + var(--tilt) * -0.383)) rotate(-5deg) scale(0.77);opacity:0.77}
+ 25%{transform:translate(calc(var(--rx) * 0),calc(var(--ry) * -1 + var(--tilt) * 0)) rotate(0deg) scale(0.76);opacity:0.76}
+ 31.25%{transform:translate(calc(var(--rx) * 0.383),calc(var(--ry) * -0.924 + var(--tilt) * 0.383)) rotate(5deg) scale(0.77);opacity:0.77}
+ 37.5%{transform:translate(calc(var(--rx) * 0.707),calc(var(--ry) * -0.707 + var(--tilt) * 0.707)) rotate(9deg) scale(0.8);opacity:0.8}
+ 43.75%{transform:translate(calc(var(--rx) * 0.924),calc(var(--ry) * -0.383 + var(--tilt) * 0.924)) rotate(12deg) scale(0.85);opacity:0.83}
+ 50%{transform:translate(calc(var(--rx) * 1),calc(var(--ry) * 0 + var(--tilt) * 1)) rotate(13deg) scale(0.9);opacity:0.88}
+ 56.25%{transform:translate(calc(var(--rx) * 0.924),calc(var(--ry) * 0.383 + var(--tilt) * 0.924)) rotate(12deg) scale(0.95);opacity:0.93}
+ 62.5%{transform:translate(calc(var(--rx) * 0.707),calc(var(--ry) * 0.707 + var(--tilt) * 0.707)) rotate(9deg) scale(1);opacity:0.96}
+ 68.75%{transform:translate(calc(var(--rx) * 0.383),calc(var(--ry) * 0.924 + var(--tilt) * 0.383)) rotate(5deg) scale(1.03);opacity:0.99}
+ 75%{transform:translate(calc(var(--rx) * 0),calc(var(--ry) * 1 + var(--tilt) * 0)) rotate(0deg) scale(1.04);opacity:1}
+ 81.25%{transform:translate(calc(var(--rx) * -0.383),calc(var(--ry) * 0.924 + var(--tilt) * -0.383)) rotate(-5deg) scale(1.03);opacity:0.99}
+ 87.5%{transform:translate(calc(var(--rx) * -0.707),calc(var(--ry) * 0.707 + var(--tilt) * -0.707)) rotate(-9deg) scale(1);opacity:0.96}
+ 93.75%{transform:translate(calc(var(--rx) * -0.924),calc(var(--ry) * 0.383 + var(--tilt) * -0.924)) rotate(-12deg) scale(0.95);opacity:0.93}
 }
 @keyframes exstra-rare-glow-v233{from{opacity:.47;transform:scale(.91)}to{opacity:.88;transform:scale(1.08)}}
 @keyframes exstra-rare-glint-v233{

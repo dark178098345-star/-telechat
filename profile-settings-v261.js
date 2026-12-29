@@ -57,10 +57,10 @@
  const media=section(style,'profile-media','Фото и фон','Изображения, которые видят в твоём профиле.');
  const avatarDetails=detail(media,'avatar','Аватарка','Фото, видео или смайлик',[avatar]);
  const bannerDetails=detail(media,'image','Баннер','Обложка над аватаркой',[banner]);
- detail(media,'layers','Фон карточки','Изображение за содержимым',[background]);
+ const photoDetails=detail(media,'layers','Фон карточки','Фото и прозрачность',[background]);
  const custom=section(style,'profile-decor','Значки и витрина','Детали рядом с именем и аватаркой.');
  const badges=[style.querySelector('.ex-profile-badge-entry-v197'),about.querySelector('.profile-gender-options-v260')].filter(Boolean).reverse();
- if(badges.length)detail(custom,'badge','Значки профиля','Значок пола и свой значок с Premium',badges);
+ const badgeDetails=badges.length&&detail(custom,'badge','Значки профиля','Значок пола и свой значок с Premium',badges);
  if(window.exstraWalletUIV197)action(custom,'gift','Витрина подарков','Выбрать подарок для профиля',()=>openDialog(()=>window.exstraWalletUIV197.open({tab:'gifts',collection:true})));
  const layout=$('profile-layout-settings-v196');
  if(layout){
@@ -104,6 +104,44 @@
   for(const event of ['telechat-profile-music-updated-v97','telechat-account-ready-v175','telechat-music-state-v97'])window.addEventListener(event,update);
  }
  const layoutScroll=$('profile-panel').querySelector('.ps-layout');
+ // The desktop rail reuses the real thumbnails (including video stills) and editors.
+ const rail=document.createElement('nav');
+ rail.className='ps-tools';rail.setAttribute('aria-label','Быстрое оформление профиля');
+ layoutScroll.prepend(rail);
+ const wide=matchMedia('(min-width:1060px)');
+ function tools(title){
+  const heading=document.createElement('h3');heading.textContent=title;
+  const group=document.createElement('div');rail.append(heading,group);return group;
+ }
+ function showDetail(block){
+  $('profile-tab-style-v88').click();
+  for(const open of style.querySelectorAll('details[open]'))if(open!==block)open.open=false;
+  block.open=true;
+  block.querySelector('summary').focus({preventScroll:true});
+  block.scrollIntoView({block:'nearest'});
+ }
+ function tool(group,title,icon,fn,thumb){
+  const button=document.createElement('button');button.type='button';
+  button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[icon]+'</svg>';
+  const caption=document.createElement('span');caption.textContent=title;button.append(caption);
+  button.onclick=fn;group.append(button);
+  if(thumb){
+   const home=thumb.parentNode,after=thumb.nextSibling;
+   function place(){
+    if(wide.matches)button.prepend(thumb);else home.insertBefore(thumb,after);
+   }
+   wide.addEventListener('change',place);place();
+  }
+ }
+ const visuals=tools('Аватар и украшения');
+ tool(visuals,'Аватар','avatar',()=>showDetail(avatarDetails),avatar.querySelector('.profile-avatar-thumb-v89'));
+ tool(visuals,'Рамка','layout',()=>openDialog(()=>window.exstraProfileFramesV262?.open()));
+ const images=tools('Обложка и фон');
+ tool(images,'Баннер','image',()=>showDetail(bannerDetails),banner.querySelector('.profile-banner-thumb-v89'));
+ tool(images,'Фон карточки','layers',()=>showDetail(photoDetails));
+ const extras=tools('Детали профиля');
+ if(badgeDetails)tool(extras,'Значки','badge',()=>showDetail(badgeDetails));
+ if(window.exstraWalletUIV197)tool(extras,'Подарки','gift',()=>openDialog(()=>window.exstraWalletUIV197.open({tab:'gifts',collection:true})));
  const tabs=$('profile-tab-style-v88').parentElement;
  function resetScroll(){if(layoutScroll)layoutScroll.scrollTop=0;}
  tabs.addEventListener('click',resetScroll);

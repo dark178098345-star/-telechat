@@ -17,7 +17,7 @@
         return '';
       }
     };
-  const key = () => 'exstrachat.spell.v213.' + owner();
+  const key = () => 'exstrachat.spell.v280.' + owner();
   let enabled = true,
     worker = null,
     timer = 0,

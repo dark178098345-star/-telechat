@@ -37,7 +37,7 @@
   const modes = ['auto','full','lite','off'];
   let mode = 'auto', owner = '', nativeHidden = false, pressed = null, pointer = null, control, clickAnimation = null;
   const self = () => { try { return String(me?.nick || 'guest'); } catch (_) { return 'guest'; } };
-  const key = () => 'exstrachat.interface-motion.v184.' + self();
+  const key = () => 'exstrachat.interface-motion.v280.' + self();
   function policy() {
     if (reduce.matches || mode === 'off') return 'off';
     if (mode === 'lite') return 'lite';
@@ -48,8 +48,8 @@
   function release() { pressed?.classList.remove('is-pressing-v184'); pressed = pointer = null; }
   function stop() { for (const animation of active.values()) animation.cancel(); active.clear(); clickAnimation?.cancel(); clickAnimation = null; release(); }
   function sync() {
-    const next = self(); if (owner !== next) { owner = next; try { mode = localStorage.getItem(key()) || 'auto'; } catch (_) { mode = 'auto'; } }
-    if (!modes.includes(mode)) mode = 'auto';
+    const next = self(); if (owner !== next) { owner = next; try { mode = localStorage.getItem(key()) || 'full'; } catch (_) { mode = 'full'; } }
+    if (!modes.includes(mode)) mode = 'full';
     document.body.dataset.uiMotionV184 = policy(); if (control) control.value = mode;
     stop();
     window.dispatchEvent(new Event('exstra-motion-policy-v184'));
@@ -154,6 +154,18 @@
   if(call)mounts.observe(call,{childList:true});
   // Single delegated press owner: no per-button listeners, tagging or subtree scanner.
   function actionable(node){return node?.isConnected&&!node.matches(':disabled')&&!node.closest('[aria-disabled="true"],[inert]');}
+  // One small composited glint per burst; don't animate the textarea or measure the caret.
+  const input=document.getElementById('msg-input'),shell=input?.closest('.composer-shell');
+  if(shell){
+    const trail=document.createElement('span');
+    trail.className='typing-trail';trail.setAttribute('aria-hidden','true');shell.append(trail);
+    input.addEventListener('input',event=>{
+      if(event.isComposing||!event.inputType?.startsWith('insert')||!input.value||!enabled()||policy()!=='full'||active.has(trail))return;
+      play(trail,[{opacity:0,transform:'translateX(-32%) scaleX(.45)'},
+        {opacity:.75,transform:'translateX(8%) scaleX(1)',offset:.36},
+        {opacity:0,transform:'translateX(88%) scaleX(.55)'}],460,{opacityOnly:false});
+    });
+  }
   function press(node) { release(); if (!enabled() || !actionable(node)) return; pressed = node; node.classList.add('is-pressing-v184'); }
   document.addEventListener('pointerdown', event => {
     if(event.button!==0||event.isPrimary===false)return;

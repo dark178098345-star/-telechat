@@ -8,9 +8,9 @@
  const fullMotion=()=>!reduce.matches&&!['off','lite'].includes(document.body.dataset.uiMotionV184);
  const canMove=()=>fullMotion()&&!document.hidden&&document.hasFocus();
  const owner=()=>window.exstraWalletV197?.owner()||'guest';
- const storage=()=> 'exstrachat.gift-quality.v257.'+owner();
+ const storage=()=> 'exstrachat.gift-quality.v280.'+owner();
  let mode='auto',lottieLoad,flightId=0,flying=null,active2d=null;
- function loadMode(){try{mode=localStorage.getItem(storage())||'auto';}catch(_){mode='auto';}if(!modes.includes(mode))mode='auto';}
+ function loadMode(){try{mode=localStorage.getItem(storage())||'3d';}catch(_){mode='3d';}if(!modes.includes(mode))mode='3d';}
  function set(value){if(!modes.includes(value))return;mode=value;try{localStorage.setItem(storage(),value);}catch(_){}sync();}
  loadMode();
  const lottie=()=>window.lottie?.loadAnimation?Promise.resolve():lottieLoad??=engine.cdn(lite,()=>!!window.lottie?.loadAnimation).catch(()=>{});

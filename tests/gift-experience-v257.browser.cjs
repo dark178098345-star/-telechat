@@ -19,7 +19,7 @@ async function fixture(browser,phone){
     {id:81,kind:'transfer',actor:'bob',target:'alice',amount:12,note:'За чай',at:now}
    ]:[]};
   }};
-  localStorage.setItem('exstrachat.gift-quality.v257.alice','2d');
+  localStorage.setItem('exstrachat.gift-quality.v280.alice','2d');
  });
  for(const file of css)await p.addStyleTag({content:read(file)});
  for(const file of scripts)await p.addScriptTag({content:read(file)});

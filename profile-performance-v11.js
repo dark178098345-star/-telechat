@@ -88,7 +88,10 @@
     const changed=paintMedia(cover,[user.nick,banner,user.animated_profile],()=>applyProfileBanner(cover,banner));
     const appearance=window.telechatProfileAppearanceV84;
     // The banner hook sets the background when rendering. Restore it on cached reopen only.
-    if(!changed&&appearance&&!card?.classList.contains('profile-photo-background-v84'))appearance.applyBackground(appearance.decode(banner).background);
+    if(!changed&&appearance&&!card?.classList.contains('profile-photo-background-v84')){
+      const photo=appearance.decode(banner);
+      appearance.applyBackground(photo.background,photo.transparency);
+    }
     if(typeof enhanceVerifiedBadges==='function')enhanceVerifiedBadges(document.getElementById('user-profile-modal'));
     window.telechatPresenceV120?.paintProfile(user.nick,user.last_seen);
     window.exstraPairV168?.renderProfile(user);

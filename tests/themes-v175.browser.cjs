@@ -48,7 +48,7 @@ function ratio(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.0
    assert.deepEqual(await p.evaluate(()=>[document.body.style.getPropertyValue('--chat-outgoing-v167'),document.body.style.getPropertyValue('--chat-radius-v167')]),prefs,'Custom message appearance unchanged');
    assert(await p.locator('#messages').evaluate(n=>n.classList.contains('has-wallpaper-v119')&&n.style.getPropertyValue('--wallpaper-photo-v119').includes('svg')),'Wallpaper untouched');
    for(const bg of ['#777777','#6e6e6e','#888888','#000000','#ffffff','#ff8800']){
-    await p.evaluate(bg=>{localStorage.setItem('exstrachat.theme.v175.creator',JSON.stringify({presetVersion:279,theme:'custom',custom:{bg,accent:'#888888'}}));exstraThemesV175.sync();},bg);
+    await p.evaluate(bg=>{localStorage.setItem('exstrachat.theme.v175.creator',JSON.stringify({presetVersion:280,theme:'custom',custom:{bg,accent:'#888888'}}));exstraThemesV175.sync();},bg);
     const values=await p.evaluate(()=>{
      const n=document.createElement('span'),values={};document.body.append(n);
      for(const token of ['bg','bg2','bg3']){n.style.backgroundColor=`var(--${token})`;values[token]=getComputedStyle(n).backgroundColor;}
@@ -89,7 +89,7 @@ function ratio(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.0
    assert.equal(await p.evaluate(()=>exstraThemesV175.getState().theme),'custom','New choices survive the one-time switch');
    assert.deepEqual(errors,[]);await p.close();
   }
-  for(const file of ['./theme-presets-v175.css?v=175','./theme-presets-v175.js?v=279','./graphite-v275.css?v=279']){assert(read('index.html').includes(file));assert(read('sw.js').includes(file));}
+  for(const file of ['./theme-presets-v175.css?v=175','./theme-presets-v175.js?v=280','./graphite-v275.css?v=280']){assert(read('index.html').includes(file));assert(read('sw.js').includes(file));}
   console.log('PASS v175 themes: 15 palettes + custom, real colours/contrast, 320–1440 fit, legacy nodes, account persistence, invalid storage, wallpapers/message prefs, no music progress restyle loop.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

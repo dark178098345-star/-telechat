@@ -36,7 +36,7 @@
     const validCustom=custom&&hex(custom.bg)&&hex(custom.accent)?{bg:custom.bg.toLowerCase(),accent:custom.accent.toLowerCase()}:null;
     return {theme:byId.has(value?.theme)?value.theme:value?.theme==='custom'&&validCustom?'custom':defaultTheme,custom:validCustom};
   }
-  function save(){try{localStorage.setItem(prefix+(owner||'guest'),JSON.stringify({...state,presetVersion:279}));}catch(_){if(note)note.textContent='Тема применена. Браузер не разрешил сохранить её на устройстве.';}}
+  function save(){try{localStorage.setItem(prefix+(owner||'guest'),JSON.stringify({...state,presetVersion:280}));}catch(_){if(note)note.textContent='Тема применена. Браузер не разрешил сохранить её на устройстве.';}}
   function currentTrack(){try{return window.telechatMusicV96?.getState()?.track||null;}catch(_){return null;}}
   function identity(track){return track?String(track.id||track.url||track.title||''):'';}
   function trackPalette(track){
@@ -95,7 +95,7 @@
     state=clean(value);
     // Start every existing account on AMOLED once, retaining its custom swatch.
     // A missing account setting also defaults to AMOLED, regardless of the old device-wide theme.
-    if(value&&value.presetVersion!==279){state.theme=defaultTheme;save();}
+    if(value&&value.presetVersion!==280){state.theme=defaultTheme;save();}
     applied='';if(editor)editor.hidden=true;if(customButton)customButton.setAttribute('aria-expanded','false');apply();
   }
   function build(){

@@ -11,7 +11,7 @@ const js=read('profile-background-v84.js');
 const worker=read('sw.js');
 
 assert.match(html,/profile-background-v84\.css\?v=167/);
-assert.match(html,/profile-background-v84\.js\?v=93/);
+assert.match(html,/profile-background-v84\.js\?v=280/);
 assert.match(html,/Загрузить баннер/);
 assert.match(html,/Фон карточки профиля/);
 assert.match(html,/Установить фото/);
@@ -27,10 +27,10 @@ assert.match(js,/element\.id==='view-profile-cover'/);
 assert.match(js,/window\.buildProfPanel/);
 assert.match(js,/window\.openUserProfile=async/);
 assert.match(js,/const user=isOwn\?currentUser:cached/);
-assert.match(html,/profile-card-v143\.css\?v=247/);
+assert.match(html,/profile-card-v143\.css\?v=280/);
 assert.match(worker,/^const CACHE_NAME='telechat-shell-v\d+-[a-z-]+';/);
-assert.match(worker,/profile-card-v143\.css\?v=247/);
+assert.match(worker,/profile-card-v143\.css\?v=280/);
 assert.match(worker,/profile-background-v84\.css\?v=167/);
-assert.match(worker,/profile-background-v84\.js\?v=93/);
+assert.match(worker,/profile-background-v84\.js\?v=280/);
 
 console.log('profile background V84 smoke: ok');

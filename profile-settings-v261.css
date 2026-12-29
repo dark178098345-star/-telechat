@@ -48,3 +48,44 @@ html body[data-profile-settings-v261].telechat-phone-v159 #profile-panel.profile
 html body[data-profile-settings-v261].telechat-phone-v159 #profile-panel .ps-layout:has(#profile-pane-style-v88:not([hidden])) .ps-preview{order:1}
 @media(prefers-reduced-motion:reduce){#profile-panel .profile-settings-arrow-v261{transition:none}}
 body:is([data-ui-motion-v184=off],[data-ui-motion-v184=reduced]) #profile-panel .profile-settings-arrow-v261{transition:none}
+#profile-panel .profile-transparency{display:grid;grid-template-columns:1fr auto;gap:10px;margin:14px 0;color:var(--text);font-size:12px}
+#profile-panel .profile-transparency output{font-variant-numeric:tabular-nums;color:var(--text2)}
+#profile-panel .profile-transparency input{grid-column:1/-1;min-width:0;width:100%;height:22px;margin:0;accent-color:var(--accent3);cursor:pointer}
+#profile-panel .profile-transparency:has(:disabled){opacity:.52}
+#profile-panel .ps-tools{display:none}
+@media(min-width:1060px){
+ html body[data-profile-settings-v261] #profile-panel.side-panel.left.v65-full-panel.profile-studio-v92{
+  width:min(1200px,calc(100vw - 48px))!important;left:max(24px,calc(50vw - 600px))!important;
+  border-radius:19px!important;background:var(--bg2)!important;border-color:var(--border)!important;
+ }
+ #profile-panel.profile-studio-v92 .ps-layout{
+  grid-template-columns:clamp(204px,18vw,242px) minmax(0,1fr) minmax(0,1.05fr);
+  grid-template-areas:"tools preview controls";background:var(--bg2);
+ }
+ #profile-panel .ps-tools{grid-area:tools;display:block;overflow:auto;scrollbar-width:thin;padding:24px 16px;background:var(--bg3);border-right:1px solid var(--border)}
+ #profile-panel .ps-tools h3{font-size:12px;font-weight:650;line-height:1.4;color:var(--text);margin:0 0 10px}
+ #profile-panel .ps-tools>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:25px}
+ #profile-panel .ps-tools button{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:9px;
+  min-width:0;min-height:88px;padding:10px 2px;border-radius:12px;border:1px solid var(--border);background:var(--flow-hover);color:var(--text);
+  font:inherit;cursor:pointer}
+ #profile-panel .ps-tools button:hover{background:var(--flow-selected)}
+ #profile-panel .ps-tools button>span:last-child{font-size:11px;line-height:1.25}
+ #profile-panel .ps-tools button>svg{width:26px;height:26px;margin:6px;color:var(--accent3)}
+ #profile-panel .ps-tools button>:first-child+svg{display:none}
+ #profile-panel .ps-tools :is(.profile-avatar-thumb-v89,.profile-banner-thumb-v89){
+  display:grid!important;place-items:center;position:relative;width:40px!important;height:40px!important;
+  overflow:hidden;border-radius:50%;font-size:22px;flex:none!important;background-size:cover;background-position:center;
+ }
+ #profile-panel .ps-tools .profile-banner-thumb-v89{width:76%!important;border-radius:7px}
+ #profile-panel .ps-tools :is(img,canvas){width:100%;height:100%;object-fit:cover}
+ #profile-panel.profile-studio-v92 .ps-preview{grid-area:preview;padding:22px;background:none}
+ #profile-panel.profile-studio-v92 .ps-controls{grid-area:controls;background:var(--bg2);border:0;border-left:1px solid var(--border)}
+ #profile-panel.profile-studio-v92 .profile-tabs-v88{background:none;border-radius:0;padding:0;gap:18px;border-bottom:1px solid var(--border)}
+ #profile-panel.profile-studio-v92 .profile-tabs-v88 button{border:0!important;border-bottom:2px solid transparent!important;background:none!important;color:var(--text2)!important;border-radius:0!important;box-shadow:none!important}
+ #profile-panel.profile-studio-v92 .profile-tabs-v88 button[aria-selected=true]{border-bottom-color:var(--text)!important;color:var(--text)!important}
+}
+html body[data-theme-v175=amoled] #profile-panel.profile-studio-v92 :is(.panel-head,.profile-action-dock,.ps-controls,.ps-preview,.ps-layout){background:#0c0c0c!important;border-color:#242424!important}
+html body[data-theme-v175=amoled] #profile-panel.profile-studio-v92 :is(.profile-fields-card,.profile-editor-card,.profile-settings-rows-v261,.profile-hero-v88:not(.ps-has-photo)){background:#151515!important;border:1px solid #282828!important}
+html body[data-theme-v175=amoled] #profile-panel.profile-studio-v92 :is(.profile-settings-icon-v261,.profile-settings-music-v261 button,.profile-preview-btn){color:#dedede!important;background:#262626!important}
+html body[data-theme-v175=amoled] #profile-panel.profile-studio-v92 :is(.ps-preview-label,.ps-preview-note,.ps-save-hint,.ps-live,.ps-placeholder){color:#aaa!important}
+html body[data-theme-v175=amoled] #profile-panel.profile-studio-v92 .profile-action-dock .auth-btn{background:#e4e4e4!important;color:#111!important;box-shadow:none!important}

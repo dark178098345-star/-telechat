@@ -10,6 +10,15 @@ async function capture(browser,width){
   const errors=[];
   p.on('pageerror',e=>errors.push(e.message));
   await p.addInitScript(fixtureClient);
+  await p.addInitScript(()=>{
+    localStorage.setItem('exstrachat.theme.v175.alice',JSON.stringify({presetVersion:279,theme:'sky'}));
+    localStorage.setItem('exstrachat.comfort.v167.alice',JSON.stringify({color:'teal',density:'spacious',radius:8}));
+    localStorage.setItem('exstrachat.gift-quality.v257.alice','2d');
+    localStorage.setItem('exstrachat.interface-motion.v184.alice','off');
+    localStorage.setItem('exstrachat.spell.v213.alice','off');
+    localStorage.setItem('exstrachat.chat-prefs.v181.'+JSON.stringify(['alice','old-chat']),
+      JSON.stringify({background:'ocean',sound:'pulse',color:'#3569b7',radius:10,density:'spacious'}));
+  });
   await p.route('**/*',r=>{
     const url=new URL(r.request().url());
     if(url.hostname==='cdn.jsdelivr.net')return r.fulfill({contentType:'text/javascript',body:' '});
@@ -81,6 +90,22 @@ async function capture(browser,width){
   await p.locator('#msg-input').fill('Привет!');
   await p.waitForSelector('#input-area .send-btn');
   await snap('chat');
+  assert.match(await p.locator('#messages').evaluate(e=>getComputedStyle(e).backgroundImage),/amoled-moon\.svg/);
+  assert.deepEqual(await p.evaluate(()=>{
+    const {color,radius,density}=telechatComfortV167.getState();
+    return [color,radius,density,exstraMotionV184.getState().mode,exstraGiftStagesV257.quality(),exstraSpellV213.state().enabled];
+  }),['violet',24,'compact','full','3d',true]);
+  assert.deepEqual(await p.evaluate(()=>exstraChatPreferencesV181.get('old-chat')),
+    {color:'',background:'ocean',radius:0,density:'',sound:'pulse',bubble:''});
+  assert.equal(await p.locator('#messages .msg.me .msg-bubble').last().evaluate(e=>getComputedStyle(e).borderTopLeftRadius),'24px');
+  assert.equal(await p.evaluate(()=>{
+    const input=document.querySelector('#msg-input');
+    input.value='Тест';
+    for(let i=0;i<5;i++)input.dispatchEvent(new InputEvent('input',{inputType:'insertText',bubbles:true}));
+    const count=document.querySelector('.typing-trail').getAnimations().length;
+    input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));
+    return count;
+  }),1,'A burst of typing runs one animation');
   assert.equal(await p.locator('#messages').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(0, 0, 0)');
   assert.match(await p.locator('#messages').evaluate(e=>getComputedStyle(e).backgroundImage),/amoled-stars\.svg/);
   const area=await p.locator('#input-area').boundingBox();

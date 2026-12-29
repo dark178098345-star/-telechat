@@ -3,6 +3,19 @@
   const PREFIX='__telechat_appearance_v84__:';
   const IMAGE_RE=/^data:image\/(jpeg|png|webp);base64,/i;
   let selectedBackground='';
+  let transparency=70;
+  const cleanLevel=(n,fallback=90)=>Number.isFinite(n)?Math.max(0,Math.min(100,Math.round(n))):fallback;
+  const slider=document.getElementById('profile-transparency');
+  function showLevel(){
+    if(slider){
+      slider.disabled=!selectedBackground;
+      slider.value=String(transparency);
+      slider.setAttribute('aria-valuetext',transparency+'%');
+      document.getElementById('profile-transparency-value').textContent=transparency+'%';
+    }
+    document.getElementById('profile-panel')?.style.setProperty('--photo-transparency',transparency+'%');
+  }
+  slider?.addEventListener('input',()=>{transparency=cleanLevel(slider.valueAsNumber);showLevel();});
 
   function cleanBackground(value){
     const raw=typeof value==='string'?value.trim():'';
@@ -15,35 +28,39 @@
       const data=JSON.parse(raw.slice(PREFIX.length));
       return{
         banner:typeof data.banner==='string'&&data.banner?data.banner:'preset:cosmos',
-        background:cleanBackground(data.background)
+        background:cleanBackground(data.background),
+        transparency:cleanLevel(data.transparency)
       };
     }catch(error){return{banner:'preset:cosmos',background:''};}
   }
-  function encode(banner,background){
+  function encode(banner,background,level=transparency){
     const safeBanner=typeof banner==='string'&&banner?banner:'preset:cosmos';
     const safeBackground=cleanBackground(background);
     if(!safeBackground)return safeBanner;
-    return PREFIX+JSON.stringify({banner:safeBanner,background:safeBackground});
+    return PREFIX+JSON.stringify({banner:safeBanner,background:safeBackground,transparency:cleanLevel(level)});
   }
   function resetCard(card){
     if(!card)return;
     card.classList.remove('profile-photo-background-v84');
     card.style.removeProperty('--profile-card-photo-v84');
+    card.style.removeProperty('--photo-transparency');
   }
-  function paintCard(background){
+  function paintCard(background,level){
     const card=document.querySelector('#user-profile-modal .user-profile-card');
     const photo=cleanBackground(background);
     if(!photo){resetCard(card);return;}
     card.style.setProperty('--profile-card-photo-v84','url('+JSON.stringify(photo)+')');
+    card.style.setProperty('--photo-transparency',cleanLevel(level)+'%');
     card.classList.add('profile-photo-background-v84');
   }
   function renderEditor(){
+    showLevel();
     const preview=document.getElementById('profile-background-preview-v84');
     const label=document.getElementById('profile-background-preview-label-v84');
     const remove=document.getElementById('profile-background-remove-v84');
     if(!preview)return;
     if(selectedBackground){
-      preview.style.backgroundImage='linear-gradient(180deg,rgba(7,8,22,.08),rgba(7,9,23,.62)),url('+JSON.stringify(selectedBackground)+')';
+      preview.style.backgroundImage='var(--profile-veil),url('+JSON.stringify(selectedBackground)+')';
       if(label)label.textContent='Твой фон карточки';
       if(remove)remove.disabled=false;
     }else{
@@ -90,6 +107,7 @@
   };
   window.removeProfileBackgroundV84=function(){
     selectedBackground='';
+    transparency=70;
     renderEditor();
     showToast('Фон будет удалён после сохранения');
   };
@@ -99,7 +117,7 @@
     window.applyProfileBanner=function(element,value){
       const appearance=decode(value);
       const result=applyBefore.call(this,element,appearance.banner);
-      if(element&&element.id==='view-profile-cover')paintCard(appearance.background);
+      if(element&&element.id==='view-profile-cover')paintCard(appearance.background,appearance.transparency);
       return result;
     };
   }
@@ -111,6 +129,7 @@
       const currentUser=typeof me!=='undefined'&&me?me:(window.me||null);
       const appearance=decode(currentUser&&currentUser.banner);
       selectedBackground=appearance.background;
+      transparency=cleanLevel(appearance.transparency,70);
       if(typeof window.selectedProfileBanner!=='undefined')window.selectedProfileBanner=normalizeProfileBanner(appearance.banner);
       else selectedProfileBanner=normalizeProfileBanner(appearance.banner);
       if(typeof renderProfileBannerEditor==='function')renderProfileBannerEditor();
@@ -139,7 +158,8 @@
       const isOwn=currentUser&&String(currentUser.nick||'').toLowerCase()===key;
       const cached=(typeof userCache!=='undefined'&&(userCache[key]||userCache[nick]))||null;
       const user=isOwn?currentUser:cached;
-      paintCard(decode(user&&user.banner).background);
+      const appearance=decode(user&&user.banner);
+      paintCard(appearance.background,appearance.transparency);
       return result;
     };
   }

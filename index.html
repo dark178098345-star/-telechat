@@ -426,7 +426,7 @@ body[data-ui-motion-v184=off] #startup-loader{transition:none}
 <link rel="stylesheet" href="./profile-editor-v88.css?v=167">
 <link rel="stylesheet" href="./profile-studio-v92.css?v=167">
 <link rel="stylesheet" href="./profile-gender-badge-v260.css?v=260">
-<link rel="stylesheet" href="./profile-settings-v261.css?v=261">
+<link rel="stylesheet" href="./profile-settings-v261.css?v=280">
 <link id="calm-style-v95" rel="stylesheet" href="./chat-foundation-v94.css?v=94" media="not all">
 <script src="./appearance-mode-v95.js?v=95"></script>
 <link rel="stylesheet" href="./music-library-v96.css?v=230">
@@ -802,6 +802,10 @@ body[data-ui-motion-v184=off] #startup-loader{transition:none}
       <div class="profile-background-preview-v84" id="profile-background-preview-v84">
         <span id="profile-background-preview-label-v84">Стандартный фон</span>
       </div>
+      <label class="profile-transparency" for="profile-transparency">
+        <span>Прозрачность фото</span><output id="profile-transparency-value" for="profile-transparency">70%</output>
+        <input id="profile-transparency" type="range" min="0" max="100" step="1" value="70" disabled>
+      </label>
       <div class="profile-background-actions-v84">
         <button type="button" class="profile-background-pick-v84" onclick="document.getElementById('profile-background-file-v84').click()">🖼️ Установить фото</button>
         <button type="button" class="profile-background-remove-v84" id="profile-background-remove-v84" onclick="removeProfileBackgroundV84()">Убрать фон</button>
@@ -2398,7 +2402,7 @@ openChat=async function(nick){const value=await openChatBeforeVerified(nick);enh
 <script src="./empty-scenes-v218.js?v=229"></script>
 <script src="./storage-watch-v124.js?v=161"></script>
 <script src="./user-cache-v123.js?v=211"></script>
-<script src="./profile-performance-v11.js?v=269"></script>
+<script src="./profile-performance-v11.js?v=280"></script>
 <script src="./followers-v12.js?v=211"></script>
 <script src="./room-media-v113.js?v=177"></script>
 <script src="./app-performance-v17.js?v=272"></script>
@@ -2430,7 +2434,7 @@ openChat=async function(nick){const value=await openChatBeforeVerified(nick);enh
 <script src="./smooth-ui-v76.js?v=133"></script>
 <script src="./mobile-optimization-v100.js?v=214"></script>
 <script src="./emoji-picker-v182.js?v=277"></script>
-<script src="./profile-background-v84.js?v=93"></script>
+<script src="./profile-background-v84.js?v=280"></script>
 <script src="./profile-editor-v88.js?v=167"></script>
 <script src="./profile-quick-v91.js?v=197"></script>
 <script src="./profile-studio-v92.js?v=246"></script>
@@ -2465,7 +2469,7 @@ openChat=async function(nick){const value=await openChatBeforeVerified(nick);enh
 <script src="./photo-album-model-v183.js?v=183"></script>
 <script src="./media-cache-v248.js?v=248"></script>
 <script src="./attachments-v141.js?v=248"></script>
-<link rel="stylesheet" href="./profile-card-v143.css?v=247">
+<link rel="stylesheet" href="./profile-card-v143.css?v=280">
 <link rel="stylesheet" href="./listening-v145.css?v=145">
 <link rel="stylesheet" href="./music-together-v147.css?v=148">
 <link rel="stylesheet" href="./light-theme-v147.css?v=167">
@@ -2495,7 +2499,7 @@ openChat=async function(nick){const value=await openChatBeforeVerified(nick);enh
 <link rel="stylesheet" href="./settings-navigation-v160.css?v=226">
 <script src="./settings-navigation-v160.js?v=261"></script>
 <link rel="stylesheet" href="./chat-comfort-v167.css?v=167">
-<script src="./chat-comfort-v167.js?v=167"></script>
+<script src="./chat-comfort-v167.js?v=280"></script>
 <script src="./message-archive-v167.js?v=167"></script>
 <script src="./pair-bubble-model-v168.js?v=170"></script>
 <link rel="stylesheet" href="./pair-bubble-v168.css?v=170">
@@ -2504,7 +2508,7 @@ openChat=async function(nick){const value=await openChatBeforeVerified(nick);enh
 <style id="plain-background-v142">html body,html body #chat-screen.active,#startup-loader{background:var(--bg)!important}</style>
 <link rel="stylesheet" href="./conversation-design-v150.css?v=230">
 <link rel="stylesheet" href="./theme-presets-v175.css?v=175">
-<script src="./theme-presets-v175.js?v=279"></script>
+<script src="./theme-presets-v175.js?v=280"></script>
 <link rel="stylesheet" href="./utilities-v176.css?v=176">
 <script src="./sleep-timer-v176.js?v=176"></script>
 <script src="./utilities-v176.js?v=226"></script>
@@ -2517,7 +2521,7 @@ openChat=async function(nick){const value=await openChatBeforeVerified(nick);enh
 <script src="./media-preload-v248.js?v=248"></script>
 <link rel="stylesheet" href="./chat-features-v181.css?v=181">
 <script src="./chat-preferences-model-v181.js?v=189"></script>
-<script src="./chat-preferences-v181.js?v=189"></script>
+<script src="./chat-preferences-v181.js?v=280"></script>
 <script src="./app-restart-v216.js?v=216"></script>
 <script src="./whats-new-v181.js?v=233"></script>
 <link rel="stylesheet" href="./photo-album-v183.css?v=183">
@@ -2525,7 +2529,7 @@ openChat=async function(nick){const value=await openChatBeforeVerified(nick);enh
 <script src="./photo-compose-v183.js?v=184"></script>
 <script src="./emoji-composer-v182.js?v=182"></script>
 <link rel="stylesheet" href="./interface-motion-v184.css?v=244">
-<script src="./interface-motion-v184.js?v=269"></script>
+<script src="./interface-motion-v184.js?v=280"></script>
 <link rel="stylesheet" href="./winter-decor-v225.css?v=225">
 <link rel="stylesheet" href="./winter-snow-v225.css?v=225">
 <script src="./winter-effects-v225.js?v=226"></script>
@@ -2541,7 +2545,7 @@ openChat=async function(nick){const value=await openChatBeforeVerified(nick);enh
 <link rel="stylesheet" href="./wallet-v198.css?v=256b">
 <link rel="stylesheet" href="./gift-card-v207.css?v=256">
 <link rel="stylesheet" href="./gift-experience-v257.css?v=258">
-<link rel="stylesheet" href="./profile-gift-orbit-v233.css?v=258">
+<link rel="stylesheet" href="./profile-gift-orbit-v233.css?v=280">
 <link rel="stylesheet" href="./music-refresh-v199.css?v=199">
 <script src="./wallet-model-v197.js?v=258"></script>
 <script src="./nickname-badge-v197.js?v=260a"></script>
@@ -2553,7 +2557,7 @@ openChat=async function(nick){const value=await openChatBeforeVerified(nick);enh
 <script src="./gift-studio-loader-v258.js?v=258"></script>
 <script src="./gift-particles-v257.js?v=257"></script>
 <script src="./gift-models-v257.js?v=257"></script>
-<script src="./gift-stages-v257.js?v=258"></script>
+<script src="./gift-stages-v257.js?v=280"></script>
 <script src="./gift-toasts-v257.js?v=257"></script>
 <script src="./gift-featured-v257.js?v=258"></script>
 <script src="./gift-card-v207.js?v=268"></script>
@@ -2569,13 +2573,13 @@ openChat=async function(nick){const value=await openChatBeforeVerified(nick);enh
 <script src="./desktop-app/update-model.js?v=204"></script>
 <script src="./desktop-update-v204.js?v=278"></script>
 <link rel="stylesheet" href="./spellcheck-v213.css?v=213">
-<script src="./spellcheck-v213.js?v=213"></script>
+<script src="./spellcheck-v213.js?v=280"></script>
 <link rel="stylesheet" href="./acrylic-surfaces-v231.css?v=231">
 <link rel="stylesheet" href="./quick-interface-v243.css?v=243">
 <script src="./chat-preview-v243.js?v=243"></script>
 <script src="./nav-shortcuts-v243.js?v=263"></script>
 <script src="./motion-events-v244.js?v=276"></script>
-<script src="./profile-settings-v261.js?v=261"></script>
+<script src="./profile-settings-v261.js?v=280"></script>
 <link rel="stylesheet" href="./avatar-frames-v262.css?v=267">
 <link rel="stylesheet" href="./avatar-frame-effects-v262.css?v=262">
 <link rel="stylesheet" href="./profile-frames-v262.css?v=262">
@@ -2585,7 +2589,7 @@ openChat=async function(nick){const value=await openChatBeforeVerified(nick);enh
 <script src="./profile-shop-v263.js?v=268"></script>
 <link rel="stylesheet" href="./collections-play-v268.css?v=268">
 <link rel="stylesheet" href="./prism-v273.css?v=274">
-<link rel="stylesheet" href="./graphite-v275.css?v=279">
+<link rel="stylesheet" href="./graphite-v275.css?v=280">
 <script src="./xrc-v268.js?v=268"></script>
 <script src="./nimb-companion-v268.js?v=268"></script>
 <script src="./exstraplay-v268.js?v=268"></script>

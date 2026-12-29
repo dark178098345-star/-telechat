@@ -1,4 +1,9 @@
 /* Theme chrome only. Never filter the conversation, avatars, artwork or album covers. */
+.composer-shell>.typing-trail{
+  position:absolute;inset:auto auto 0 10px;width:min(36%,162px);height:2px;
+  background:linear-gradient(90deg,transparent,var(--accent3),transparent);
+  border-radius:50%;pointer-events:none;opacity:0;
+}
 body[data-theme-v175] {
   --blue: var(--accent3);
 }
@@ -29,7 +34,8 @@ body[data-theme-v175=amoled] :focus-visible { outline-color: #aaa }
    stay saved and are visible again as soon as another theme is selected. */
 html body[data-theme-v175=amoled] #chat-screen.active #empty-state,
 html body[data-theme-v175=amoled] #chat-screen.active #active-chat #messages.messages {
-  background: #000 url("./amoled-stars.svg?v=279") repeat !important;
+  background: url("./amoled-moon.svg?v=280") 64% 9% / clamp(154px,26vmin,292px) auto no-repeat,
+              #000 url("./amoled-stars.svg?v=279") repeat !important;
 }
 html body[data-theme-v175=amoled] #chat-screen.active #active-chat #messages {
   --private-outgoing-v181: var(--pr-outgoing) !important;
