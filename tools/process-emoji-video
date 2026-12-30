@@ -1,0 +1,47 @@
+#!/usr/bin/env node
+// node tools/process-emoji-video input.mp4 heart [--large] [--output=directory]
+// Requires FFmpeg with libvpx-vp9 and libwebp. Set FFMPEG to override PATH.
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+const {spawnSync}=require('node:child_process');
+const [input,id,...options]=process.argv.slice(2);
+if(!input||!require('../assets/emoji/emoji-presets.json').some(row=>row.id===id)){
+ console.error('node tools/process-emoji-video input.mp4 <emoji-id> [--large] [--output=directory]');
+ process.exit(2);
+}
+const size=options.includes('--large')?512:256,limit=100000;
+const output=path.resolve(options.find(o=>o.startsWith('--output='))?.slice(9)||path.join(__dirname,'../assets/emoji/art'));
+const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'exstra-emoji-'));
+const files=['.webm','.webp','.poster.webp'].map(ext=>id+ext);
+const filter=['format=rgba','colorkey=0x00ff00:0.24:0.12','despill=type=green:mix=0.5:green=-1:alpha=0',
+ 'scale='+size+':'+size+':force_original_aspect_ratio=decrease:force_divisible_by=2:flags=lanczos',
+ 'pad='+size+':'+size+':(ow-iw)/2:(oh-ih)/2:color=black@0','setsar=1','format=yuva420p'].join(',');
+function encode(file,fps,codec){
+ const out=path.join(tmp,file);
+ const result=spawnSync(process.env.FFMPEG||'ffmpeg',['-v','error','-nostdin','-y','-i',path.resolve(input),
+  '-map','0:v:0','-an','-t','3','-vf','fps='+fps+','+filter,...codec,out],{encoding:'utf8',windowsHide:true});
+ if(result.error||result.status!==0)throw result.error||new Error(result.stderr);
+ const bytes=fs.statSync(out).size;
+ if(!bytes)throw new Error('Empty video: '+input);
+ return bytes<=limit;
+}
+try{
+ const levels=[[24,28,78],[20,34,62],[16,40,45],[12,46,30],[10,53,18],[8,61,10]];
+ for(const [i,file] of files.entries()){
+  const fits=levels.some(([fps,crf,q])=>encode(file,fps,i===0?
+   ['-c:v','libvpx-vp9','-auto-alt-ref','0','-b:v','0','-crf',String(crf),'-cpu-used','4']:
+   i===1?['-c:v','libwebp_anim','-loop','1','-quality',String(q)]:
+   ['-frames:v','1','-c:v','libwebp','-quality',String(q)]));
+  if(!fits)throw new Error(file+': более 100 КБ. Сократи исходный клип.');
+ }
+ fs.mkdirSync(output,{recursive:true});
+ for(const file of files){
+  const source=path.join(tmp,file);
+  fs.copyFileSync(source,path.join(output,file));
+  console.log(file,fs.statSync(source).size,'bytes');
+ }
+ console.log('asset:',path.relative(path.join(__dirname,'..'),path.join(output,files[0])).split(path.sep).join('/'));
+}finally{
+ for(const file of files){const f=path.join(tmp,file);if(fs.existsSync(f))fs.unlinkSync(f);}
+ fs.rmdirSync(tmp);
+}

@@ -96,6 +96,7 @@
   const state=active.get(svg);active.delete(svg);
   if(!observed.has(svg))observer?.unobserve(svg);
   if(!state)return;
+  state.release?.();
   for(const a of state.animations)a.cancel();
   svg.classList.remove('emoji-playing','emoji-entering');delete svg.dataset.effect;
   svg.style.removeProperty('--emoji-effect');svg.style.removeProperty('--emoji-time');
@@ -122,6 +123,56 @@
   state.animations.push(count.animate([{transform:'scale(1)'},{transform:'scale(1.4) translateY(-12%)'},
    {transform:'scale(.95)'},{transform:'scale(1)'}],{duration:300,easing:'ease-out'}));
  }
+ // Optional local triplet: assets/emoji/art/<id>.webm, .webp, .poster.webp.
+ function special(svg,entry,state,finish,fallback){
+  const base=entry.asset?.match?.(/^(?:\.\/)?(assets\/emoji\/[a-z0-9_/-]+)\.webm$/i)?.[1];
+  if(!base||svg.localName!=='svg')return false;
+  const body=svg.querySelector('[data-emoji-part="body"]'),still=body?.querySelector('image');
+  if(!still)return false;
+  const layer=document.createElementNS(svg.namespaceURI,'foreignObject');
+  layer.setAttribute('width','100');layer.setAttribute('height','100');layer.style.pointerEvents='none';
+  svg.append(layer);
+  let media,timer,started=false;
+  const poster=base+'.poster.webp';
+  function release(){
+   clearTimeout(timer);
+   if(!media)return;
+   media.onerror=media.onended=media.onplaying=media.onload=null;
+   media.removeAttribute('src');media.load?.();media.remove();media=null;
+  }
+  function cleanup(){
+   release();layer.remove();body.style.visibility='';
+   if(started)still.setAttribute('href',poster);
+   state.release=state.pause=state.resume=state.replay=null;
+  }
+  function reveal(){
+   clearTimeout(timer);started=true;body.style.visibility='hidden';
+  }
+  function webp(){
+   release();
+   const image=media=new Image();
+   image.onerror=()=>{started=false;cleanup();fallback();};
+   image.onload=()=>{reveal();timer=setTimeout(finish,3000);};
+   image.src=base+'.webp';layer.append(image);
+   timer=setTimeout(image.onerror,6000);
+  }
+  function start(){
+   release();
+   const video=media=document.createElement('video');
+   if(!video.canPlayType('video/webm; codecs="vp9"')||CSS.supports('-webkit-touch-callout','none'))return webp();
+   video.muted=true;video.playsInline=true;
+   video.onplaying=()=>{reveal();timer=setTimeout(finish,3400);};
+   video.onended=finish;video.onerror=webp;
+   layer.append(video);video.src=base+'.webm';
+   timer=setTimeout(webp,6000);
+   video.play().catch(()=>{if(media===video&&!paused())webp();});
+  }
+  state.release=cleanup;state.replay=start;
+  state.pause=()=>{clearTimeout(timer);if(media?.pause)media.pause();else finish();};
+  state.resume=()=>{const video=media;if(video?.play)video.play().catch(()=>{if(media===video)webp();});};
+  start();
+  return true;
+ }
  function drain(){
   if(!ready||paused()||blocked())return;
   for(const [svg,job] of queue){
@@ -132,6 +183,12 @@
    const entry=presets.get(svg.dataset.emojiId)||defaults;
    const state={animations:[]};active.set(svg,state);
    const finish=()=>{if(active.get(svg)===state){stop(svg);drain();}};
+   if(entry.asset&&!job.failed&&special(svg,entry,state,finish,()=>{
+    stop(svg);queue.set(svg,{...job,failed:true});drain();
+   })){
+    if(job.reaction)land(svg,job.origin,entry.duration,state);
+    continue;
+   }
    svg.dataset.effect=entry.preset;
    svg.style.setProperty('--emoji-effect','em-'+entry.preset);
    svg.style.setProperty('--emoji-time',entry.duration+'ms');
@@ -150,6 +207,7 @@
   const svg=element?.matches?.('[data-emoji-motion]')?element:element?.querySelector?.('[data-emoji-motion]');
   if(!svg||blocked()||!svg.isConnected)return false;
   if(active.has(svg)){
+   active.get(svg).replay?.();
    for(const a of active.get(svg).animations)a.currentTime=0;
    return true;
   }
@@ -158,8 +216,11 @@
   return active.has(svg)||queue.has(svg);
  }
  function visibility(){
-  for(const state of active.values())for(const a of state.animations){
-   if(paused())a.pause();else if(a.playState==='paused')a.play();
+  for(const state of active.values()){
+   if(paused())state.pause?.();else state.resume?.();
+   for(const a of state.animations){
+    if(paused())a.pause();else if(a.playState==='paused')a.play();
+   }
   }
   drain();
  }
