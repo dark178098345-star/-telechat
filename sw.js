@@ -1,4 +1,4 @@
-const CACHE_NAME='telechat-shell-v281-typing';
+const CACHE_NAME='telechat-shell-v282-emoji';
 const appBasePath=new URL('./',self.location.href).pathname;
 const APP_SHELL=[
   './prism-v273.css?v=274',
@@ -164,7 +164,9 @@ const APP_SHELL=[
   './vendor/qr/jsqr-1.4.0.js',
   './tele-emoji-v127.js?v=277',
   './tele-emoji-v127.css?v=182',
-  './emoji-animation-v128.js?v=277',
+  './assets/emoji/emoji-presets.css?v=282',
+  './assets/emoji/emoji-presets.json?v=282',
+  './emoji-animation-v128.js?v=282',
   './reaction-art-v126.js?v=213',
   './reactions-v126.css?v=213',
   './ui-symbols-v125.js?v=125',

@@ -2,109 +2,182 @@
 (()=>{
  'use strict';
  const active=new Map(),MAX_ACTIVE=8,reduce=matchMedia('(prefers-reduced-motion: reduce)');
- let nativeHidden=false,motionEpoch=0;
- const arrivals=new Map();let arrivalTimer=0;
- try{nativeHidden=window.TelechatAndroid?.isInBackground?.()===true;}catch(_){}
+ const arriving=new WeakMap();
+ const queue=new Map(),seen=new Set(),observed=new WeakSet();
+ const defaults={preset:'pop',duration:850},presets=new Map();
+ let ready=false,enabled=true,owner='',focused=document.hasFocus(),nativeHidden=false;
+ const blocked=()=>!enabled||reduce.matches||['off','lite'].includes(document.body.dataset.uiMotionV184);
+ const paused=()=>document.hidden||nativeHidden||!focused;
+ const box=document.getElementById('messages');
+ const selector='.tele-emoji-run-v127 [data-emoji-motion]';
+ const key=()=> 'exstrachat.emoji-motion.'+owner;
+ const control=document.createElement('input');control.type='checkbox';control.id='emoji-motion-switch';
+ function sync(){
+  const nick=typeof me!=='undefined'&&me?.nick||'guest';
+  if(owner!==nick){owner=nick;stopAll();seen.clear();}
+  try{enabled=localStorage.getItem(key())!=='off';}catch(_){enabled=true;}
+  control.checked=enabled;
+  if(blocked())stopAll();
+ }
+ function settings(){
+  const section=document.getElementById('interface-motion-settings-v184');
+  if(!section||control.isConnected)return;
+  const label=document.createElement('label');label.className='motion-field-v184';
+  label.append('Анимации эмодзи',control);section.append(label);
+ }
+ control.onchange=()=>{
+  enabled=control.checked;
+  try{localStorage.setItem(key(),enabled?'on':'off');}catch(_){}
+  if(!enabled)stopAll();
+ };
+ window.addEventListener('telechat-account-ready-v175',sync);
+ window.addEventListener('exstra-motion-policy-v184',()=>{settings();sync();});
+ document.addEventListener('DOMContentLoaded',settings,{once:true});
+
+ const loaded=fetch('./assets/emoji/emoji-presets.json?v=282').then(r=>r.json()).then(list=>{
+  for(const entry of list)if(/^[a-z]+$/.test(entry.preset))presets.set(entry.id,entry);
+ }).catch(()=>{}).finally(()=>{ready=true;drain();});
  const observer=window.IntersectionObserver?new IntersectionObserver(entries=>{
-  for(const entry of entries)if(!entry.isIntersecting)stop(entry.target);
- },{threshold:0}):null;
- const paused=()=>document.hidden||nativeHidden||reduce.matches||['off','lite'].includes(document.body?.dataset.uiMotionV184);
- window.addEventListener('exstra-motion-policy-v184',()=>{if(paused())stopAll();});
+  for(const entry of entries){
+   const svg=entry.target;
+   if(!entry.isIntersecting){if(queue.has(svg)&&svg.matches(selector))observed.add(svg);stop(svg);continue;}
+   if(!observed.has(svg)||!svg.isConnected)continue;
+   observed.delete(svg);
+   const row=svg.closest('.msg'),id=row?.dataset.id||row?.dataset.messageKeyV105;
+   const token=id&&[window.conversationKey?.(),id,svg.dataset.emojiId,
+    [...row.querySelectorAll(selector)].indexOf(svg)].join('|');
+   const context=arriving.get(row);
+   if(!blocked()&&(!context||context.key===window.conversationKey?.())&&(!token||!seen.has(token)))animate(svg,{token});
+   if(!active.has(svg)&&!queue.has(svg))observer.unobserve(svg);
+  }
+  drain();
+ }):null;
+ function watch(node){
+  if(node.nodeType!==1)return;
+  const icons=node.matches(selector)?[node]:node.querySelectorAll(selector);
+  for(const svg of icons){
+   if(observer){observed.add(svg);observer.observe(svg);}
+   else if(visible(svg))animate(svg);
+  }
+ }
+ if(box){
+  watch(box);
+  new MutationObserver(changes=>{
+   let removed=false;
+   for(const change of changes){
+    for(const node of change.addedNodes)watch(node);
+    for(const node of change.removedNodes){
+     if(node.nodeType!==1||node.isConnected)continue;
+     for(const svg of node.querySelectorAll('[data-emoji-motion]')){
+      observer?.unobserve(svg);observed.delete(svg);
+     }
+    }
+    if(change.removedNodes.length)removed=true;
+   }
+   if(removed&&(active.size||queue.size)){
+    for(const svg of [...active.keys(),...queue.keys()])if(!svg.isConnected)stop(svg);
+    drain();
+   }
+  }).observe(box,{childList:true,subtree:true});
+ }
+ try{nativeHidden=window.TelechatAndroid?.isInBackground?.()===true;}catch(_){}
+ sync();settings();
  function visible(svg){
-  if(!svg?.isConnected||paused())return false;
-  if(svg.checkVisibility&&!svg.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}))return false;
+  if(!svg?.isConnected||blocked())return false;
+  if(svg.checkVisibility&&!svg.checkVisibility({checkOpacity:false,checkVisibilityCSS:true}))return false;
   if(svg.closest('.emoji-picker:not(.open)'))return false;
   const r=svg.getBoundingClientRect();if(!r.width||!r.height||r.bottom<=0||r.top>=innerHeight||r.right<=0||r.left>=innerWidth)return false;
   const box=svg.closest('#messages,.emoji-grid-v80');
   if(box){const b=box.getBoundingClientRect();if(r.bottom<=b.top||r.top>=b.bottom||r.right<=b.left||r.left>=b.right)return false;}
   return true;
  }
- function stop(svg){const state=active.get(svg);if(!state)return;active.delete(svg);observer?.unobserve(svg);for(const animation of state.animations)animation.cancel();}
- function stopAll(){motionEpoch++;clearTimeout(arrivalTimer);arrivalTimer=0;arrivals.clear();for(const svg of [...active.keys()])stop(svg);}
- function animate(element){
+ function stop(svg){
+  queue.delete(svg);
+  const state=active.get(svg);active.delete(svg);
+  if(!observed.has(svg))observer?.unobserve(svg);
+  if(!state)return;
+  for(const a of state.animations)a.cancel();
+  svg.classList.remove('emoji-playing');delete svg.dataset.effect;
+  svg.style.removeProperty('--emoji-effect');svg.style.removeProperty('--emoji-time');
+ }
+ function stopAll(){
+  for(const svg of [...queue.keys(),...active.keys()])stop(svg);
+ }
+ function remember(token){
+  if(!token)return;
+  if(seen.size>=1500)seen.delete(seen.values().next().value);
+  seen.add(token);
+ }
+ function drain(){
+  if(!ready||paused()||blocked())return;
+  for(const [svg,job] of queue){
+   if(active.size>=MAX_ACTIVE)break;
+   queue.delete(svg);
+   if(!visible(svg)){observer?.unobserve(svg);continue;}
+   remember(job.token);
+   const entry=presets.get(svg.dataset.emojiId)||defaults;
+   const state={animations:[]};active.set(svg,state);
+   const finish=()=>{if(active.get(svg)===state){stop(svg);drain();}};
+   svg.dataset.effect=entry.preset;
+   svg.style.setProperty('--emoji-effect','em-'+entry.preset);
+   svg.style.setProperty('--emoji-time',entry.duration+'ms');
+   svg.classList.add('emoji-playing');
+   const body=svg.querySelector('[data-emoji-part="body"]');
+   const animation=body?.getAnimations().find(a=>a.animationName==='em-'+entry.preset);
+   if(!animation){stop(svg);continue;}
+   state.animations.push(animation);
+   animation.finished.then(finish,finish);
+  }
+ }
+ function animate(element,job={}){
   const svg=element?.matches?.('[data-emoji-motion]')?element:element?.querySelector?.('[data-emoji-motion]');
-  if(!svg)return false;
-  stop(svg);
-  if(!visible(svg)||!svg.animate)return false;
-  if(active.size>=MAX_ACTIVE)stop(active.keys().next().value);
-  const state={animations:[]};active.set(svg,state);
-  const play=(part,frames,duration=1000,options={})=>{
-   svg.querySelectorAll(`[data-emoji-part="${part}"]`).forEach((target,index)=>{
-    target.style.transformBox='fill-box';target.style.transformOrigin=options.origin||'50% 50%';
-    state.animations.push(target.animate(frames,{duration,easing:'ease-in-out',iterations:1,fill:'none',delay:(options.stagger||0)*index,...options}));
-   });
-  };
-  const transforms=(...values)=>values.map(transform=>({transform}));
-  const pulse=transforms('scale(1)','scale(1.15)','scale(1)','scale(1.1)','scale(1)','scale(1)');
-  switch(svg.dataset.emojiMotion){
-   case 'heart':play('body',pulse,1150);break;
-   case 'fire':
-    play('flame',transforms('scale(1) skewX(0deg)','scale(.94,1.06) skewX(-4deg)','scale(1.04,.94) skewX(3deg)','scale(.97,1.04) skewX(-2deg)','scale(1)'),1300,{origin:'50% 100%'});
-    break;
-   case 'sleep':
-    play('body',transforms('scale(1)','translateY(2px) rotate(-5deg) scale(1.02,.96)','scale(1)'),1600,{origin:'50% 90%'});
-    break;
-   case 'laugh':play('body',transforms('rotate(0deg)','rotate(-7deg) translateY(-2px)','rotate(7deg)','rotate(-5deg) translateY(-2px)','rotate(0deg)'),1100);break;
-   case 'joy':play('body',transforms('translateY(0)','translateY(-3px) scale(1.04)','translateY(0)','translateY(-1px)','translateY(0)'),900);break;
-   case 'love':play('body',pulse,1150);break;
-   case 'tender':play('body',transforms('rotate(0deg)','rotate(-5deg)','rotate(4deg)','rotate(0deg)'),1200);break;
-   case 'kiss':play('body',transforms('rotate(0deg)','rotate(-4deg) scale(1.02)','rotate(0deg)'),1200);break;
-   case 'cry':play('body',transforms('translateY(0)','translateY(2px) scale(.98)','translateY(0)'),1100);break;
-   case 'anger':play('body',transforms('translateX(0)','translateX(-2px)','translateX(2px)','translateX(-1.5px)','translateX(1px)','translateX(0)'),700);break;
-   case 'surprise':play('body',transforms('scale(1)','scale(1.06)','scale(1)'),1100);break;
-   case 'think':play('body',transforms('rotate(0deg)','rotate(3deg)','rotate(0deg)'),1400);break;
-   case 'thumb':play('body',transforms('rotate(0deg)','rotate(-12deg) translateY(-2px)','rotate(0deg)','rotate(-7deg)','rotate(0deg)'),1000,{origin:'50% 85%'});break;
+  if(!svg||blocked()||!svg.isConnected)return false;
+  if(active.has(svg)){
+   for(const a of active.get(svg).animations)a.currentTime=0;
+   return true;
   }
-  if(!state.animations.length){stop(svg);return false;}
-  observer?.observe(svg);
-  let left=state.animations.length;
-  for(const animation of state.animations)animation.onfinish=()=>{if(--left===0&&active.get(svg)===state)stop(svg);};
-  return true;
+  if(!job.token&&!visible(svg))return false;
+  observer?.observe(svg);queue.set(svg,job);drain();
+  return active.has(svg)||queue.has(svg);
  }
- document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAll();},{passive:true});
- window.addEventListener('pagehide',stopAll,{passive:true});
- window.addEventListener('telechat-native-visibility',event=>{nativeHidden=event.detail?.background===true;if(nativeHidden)stopAll();});
+ function visibility(){
+  for(const state of active.values())for(const a of state.animations){
+   if(paused())a.pause();else if(a.playState==='paused')a.play();
+  }
+  drain();
+ }
+ document.addEventListener('visibilitychange',visibility);
+ window.addEventListener('blur',()=>{focused=false;visibility();});
+ window.addEventListener('focus',()=>{focused=true;visibility();});
+ window.addEventListener('pagehide',stopAll);
+ window.addEventListener('telechat-native-visibility',event=>{nativeHidden=event.detail?.background===true;visibility();});
+ const hover='.emoji-item-v80,[data-reaction-v36],.tele-emoji-run-v127 .tele-emoji-v127';
+ document.addEventListener('pointerover',e=>{
+  if(e.pointerType==='touch')return;
+  const item=e.target.closest?.(hover);
+  if(item&&!item.contains(e.relatedTarget))animate(item);
+ },true);
+ document.addEventListener('click',e=>{
+  const item=e.target.closest?.('#messages .tele-emoji-v127');
+  if(item)animate(item);
+ },true);
  const changed=()=>{if(reduce.matches)stopAll();};if(reduce.addEventListener)reduce.addEventListener('change',changed);else reduce.addListener?.(changed);
- function messageKey(message){return `msg:${message.id??`${message.from_nick||''}:${message.ts||0}`}`;}
- function findRow(box,message){
-  if(!box)return null;
-  const last=box.lastElementChild,key=messageKey(message),id=message.id;
-  if(last?.matches('.msg')&&(id!=null&&last.dataset.id===String(id)||last.dataset.messageKeyV105===key))return last;
-  const byId=id==null?'':'.msg[data-id="'+CSS.escape(String(id))+'"],';
-  return box.querySelector(byId+'.msg[data-message-key-v105="'+CSS.escape(key)+'"]');
- }
- function flushArrivals(){
-  arrivalTimer=0;
-  for(const [token,job] of arrivals){
-   if(Date.now()>job.until||job.epoch!==motionEpoch||job.key!==window.conversationKey?.()||paused()){arrivals.delete(token);continue;}
-   if(!job.row?.isConnected)job.row=findRow(document.getElementById('messages'),job.message);
-   const row=job.row;
-   if(row&&!job.played.has(row)){
-    const emoji=[...row.querySelectorAll('.tele-emoji-v127')].slice(0,4);
-    // Wait for layout, entry opacity and the frame-aligned chat scroll to settle.
-    if(emoji.length&&emoji.some(item=>visible(item.querySelector('[data-emoji-motion]')))){
-     job.played.add(row);for(const item of emoji)animate(item);
-    }
-   }
-  }
-  if(arrivals.size)arrivalTimer=setTimeout(flushArrivals,100);
- }
- function acknowledge(message){for(const job of arrivals.values())if(job.key===message.chat_key&&job.message.from_nick===message.from_nick&&Number(job.message.ts)===Number(message.ts))job.message={...job.message,...message};}
- // History rendering passes false. A short queue follows new messages through
- // entry/scroll and optimistic-to-saved row replacement, then destroys itself.
+ // Only a new, scrolling append is an entrance; history uses the normal visibility path.
  if(typeof window.appendMessage==='function'){
   const before=window.appendMessage;
   window.appendMessage=async function(message,doScroll=true){
-   if(!doScroll||paused()||!message||!(/\p{Extended_Pictographic}|\[ex182:/u.test(message.text||'')))return before.apply(this,arguments);
-   const box=document.getElementById('messages'),previous=findRow(box,message),last=box?.lastElementChild,key=window.conversationKey?.(),epoch=motionEpoch;
-   const result=await before.apply(this,arguments),row=findRow(box,message)||(result?.matches?.('.msg')?result:box?.lastElementChild);
-   if(!paused()&&epoch===motionEpoch&&row&&row!==previous&&row!==last&&row.classList.contains('msg')&&key===window.conversationKey?.()&&row.querySelector('.tele-emoji-v127')){
-    if(arrivals.size>=MAX_ACTIVE)arrivals.delete(arrivals.keys().next().value);
-    arrivals.set(key+'|'+messageKey(message),{message:{...message},row,key,epoch,until:Date.now()+1800,played:new WeakSet()});
-    if(!arrivalTimer)arrivalTimer=setTimeout(flushArrivals,100);
-   }
+   if(!doScroll||!message||!(/\p{Extended_Pictographic}|\[ex182:/u.test(message.text||'')))return before.apply(this,arguments);
+   const key=window.conversationKey?.(),last=box?.lastElementChild;
+   const result=await before.apply(this,arguments);
+   const row=result?.matches?.('.msg')?result:box?.lastElementChild;
+   if(row&&row!==last&&row.matches('.msg')&&row.querySelector('.tele-emoji-run-v127'))arriving.set(row,{key});
    return result;
   };
  }
- window.telechatEmojiMotionV128={animate,stopAll,acknowledge,info:()=>({active:active.size,max:MAX_ACTIVE,pending:arrivals.size})};
+ // Preserve the delivery hook without scanning or polling the conversation.
+ function acknowledge(message){
+  const prefix=message.chat_key+'|msg:'+message.from_nick+':'+message.ts+'|';
+  for(const token of seen)if(token.startsWith(prefix))remember(message.chat_key+'|'+message.id+'|'+token.slice(prefix.length));
+ }
+ window.telechatEmojiMotionV128={animate,stopAll,acknowledge,loaded,enabled:()=>!blocked()&&!paused(),info:()=>({active:active.size,max:MAX_ACTIVE,pending:queue.size})};
 })();
