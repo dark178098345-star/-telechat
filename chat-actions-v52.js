@@ -383,7 +383,7 @@
   document.addEventListener('keydown', event => { if (event.key === 'Escape') closeMenuV52(); });
   listV52?.addEventListener('scroll', () => {
     if(!contactPressV243?.opened)clearContactPressV243();
-    if (Date.now() - menuOpenedAtV52 > 280) closeMenuV52();
+    if (activeTargetV52 && Date.now() - menuOpenedAtV52 > 280) closeMenuV52();
   }, { passive: true });
 
   window.telechatApplySidebarCustomV52 = applySidebarCustomV52;

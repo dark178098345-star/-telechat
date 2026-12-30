@@ -2194,7 +2194,13 @@ avatarMarkup=function(user){
   const media=safeMediaUrl(user&&user.avatar_video);
   const marker='<i class="profile-nick-marker" data-profile-nick="'+escapeMediaAttribute(nick)+'"></i>';
   if(canUseProfileVideo(user)&&media){
-    return '<video class="avatar-photo avatar-video" src="'+escapeMediaAttribute(media)+'" autoplay loop muted playsinline preload="metadata"></video>'+marker;
+    const source=escapeMediaAttribute(media);
+    if(window.telechatViewportV124?.deferMedia){
+      const photo=getAvatarPhoto(user);
+      const poster=photo?' poster="'+escapeMediaAttribute(photo)+'"':'';
+      return '<video class="avatar-photo avatar-video" data-prepared-v62="1" data-profile-src="'+source+'"'+poster+' loop muted playsinline preload="none"></video>'+marker;
+    }
+    return '<video class="avatar-photo avatar-video" src="'+source+'" autoplay loop muted playsinline preload="metadata"></video>'+marker;
   }
   return avatarMarkupBeforeVideo(user)+marker;
 };
@@ -2209,7 +2215,7 @@ const applyProfileBannerBeforeVideo=applyProfileBanner;
 applyProfileBanner=function(element,value){
   if(!element)return;
   const oldVideo=element.querySelector('.profile-banner-video');
-  if(oldVideo)oldVideo.remove();
+
   const raw=String(value||'');
   const ownerNick=element.id==='view-profile-cover'?viewedProfileNickV5:(me&&me.nick);
   const videoUrl=raw.startsWith('video:')?safeMediaUrl(raw.slice(6)):'';
@@ -2217,14 +2223,21 @@ applyProfileBanner=function(element,value){
     PROFILE_BANNER_PRESETS.forEach(item=>element.classList.remove('banner-preset-'+item.id));
     element.classList.remove('banner-photo');
     element.style.backgroundImage='';
+    if(oldVideo&&!oldVideo.error&&(oldVideo.dataset.profileSrc||oldVideo.getAttribute('src'))===videoUrl)return;
     const video=document.createElement('video');
     video.className='profile-banner-video';
-    video.src=videoUrl;
-    video.autoplay=true;video.loop=true;video.muted=true;video.playsInline=true;video.preload='metadata';
-    element.appendChild(video);
-    video.play().catch(()=>{});
+    video.loop=true;video.muted=true;video.playsInline=true;
+    if(window.telechatViewportV124?.deferMedia){
+      video.dataset.profileSrc=videoUrl;
+      // The editor also draws a static thumbnail from its hidden preview.
+      if(element.id==='profile-banner-preview')video.src=videoUrl;
+    }
+    else {video.autoplay=true;video.src=videoUrl;}
+    if(oldVideo)oldVideo.replaceWith(video);
+    else element.appendChild(video);
     return;
   }
+  oldVideo?.remove();
   applyProfileBannerBeforeVideo(element,value);
 };
 
@@ -2274,10 +2287,13 @@ renderProfileAvatar=function(){
   const removeBtn=document.getElementById('avatar-remove-btn');
   const videoUrl=safeMediaUrl(selectedAvatarVideo);
   if(canUseProfileVideo(me)&&videoUrl){
-    preview.innerHTML='<video class="avatar-photo avatar-video" src="'+escapeMediaAttribute(videoUrl)+'" autoplay loop muted playsinline preload="metadata"></video>';
+    const old=preview.querySelector('video.avatar-video');
+    if(!old||old.error||old.getAttribute('src')!==videoUrl){
+      preview.innerHTML='<video class="avatar-photo avatar-video" data-prepared-v62="1" src="'+escapeMediaAttribute(videoUrl)+'" autoplay loop muted playsinline preload="auto"></video>';
+    }
     panel.classList.add('has-photo');
     removeBtn.hidden=false;
-    preview.querySelector('video').play().catch(()=>{});
+    if(!window.telechatViewportV124?.deferMedia)preview.querySelector('video').play().catch(()=>{});
     return;
   }
   renderProfileAvatarBeforeVideo();
@@ -2424,7 +2440,7 @@ openChat=async function(nick){const value=await openChatBeforeVerified(nick);enh
 <script src="./fluid-ui-v42.js?v=184"></script>
 <script src="./chat-open-loader-v44.js?v=276"></script>
 <script src="./chat-speed-v51.js?v=276"></script>
-<script src="./chat-actions-v52.js?v=272"></script>
+<script src="./chat-actions-v52.js?v=287"></script>
 <script src="./sound-studio-v53.js?v=181"></script>
 <script src="./chat-experience-v62.js?v=244"></script>
 <script src="./chat-flow-v64.js?v=181"></script>
@@ -2455,7 +2471,7 @@ openChat=async function(nick){const value=await openChatBeforeVerified(nick);enh
 <script src="./chat-wallpaper-v119.js?v=124"></script>
 <script src="./presence-model-v120.js?v=172"></script>
 <script src="./presence-v120.js?v=269"></script>
-<script src="./viewport-performance-v124.js?v=180"></script>
+<script src="./viewport-performance-v124.js?v=287"></script>
 <script src="./activity-model-v124.js?v=124"></script>
 <script src="./activity-stats-v124.js?v=187"></script>
 <script src="./ui-icons-v125.js?v=159"></script>
