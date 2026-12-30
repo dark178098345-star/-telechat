@@ -6,8 +6,7 @@
     all: svg('<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-3 2 1.5-5A8.5 8.5 0 1 1 21 11.5Z"/><path d="M7 9h9M7 13h6"/>'),
     unread: svg('<path d="M21 12v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8M3 7l9 6 5-3"/><circle cx="19" cy="5" r="3" fill="currentColor" stroke="none"/>'),
     group: svg('<path d="M3 7V5a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M3 9h18"/>'),
-    channel: svg('<path d="m3 10 17-6v16L3 14zM7 16l1 5h4l-2-4"/>'),
-    eye: svg('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>')
+    channel: svg('<path d="m3 10 17-6v16L3 14zM7 16l1 5h4l-2-4"/>')
   };
 
   const sidebar = document.getElementById('sidebar');
@@ -91,10 +90,15 @@
     const signature = shown.map((nick, i) => [nick, profiles[i]?.name, profiles[i]?.av, profiles[i]?.status]);
     let receipt = row.querySelector('.readers-v109');
     if (receipt?._totalV109 === state.readers.length && signature.every((fields, i) => fields.every((value, j) => receipt._signatureV109?.[i]?.[j] === value))) return;
-    if (!receipt) { receipt = document.createElement('div');receipt.className = 'readers-v109';row.append(receipt); }
+    if (!receipt) {
+      receipt = document.createElement('span');
+      receipt.className = 'readers-v109';
+      receipt.setAttribute('role', 'img');
+      (row.querySelector('.msg-meta') || row).append(receipt);
+    }
     const label = 'Прочитали: ' + state.readers.map(nick => cached(nick)?.name || nick).join(', ');
     receipt.setAttribute('aria-label', label);receipt.title = label;
-    receipt.innerHTML = icons.eye;
+    receipt.replaceChildren();
     shown.forEach((nick, i) => {
       const user = profiles[i];
       const avatar = document.createElement('span');avatar.className = 'reader-avatar-v109';

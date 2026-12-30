@@ -1,4 +1,4 @@
-const CACHE_NAME='telechat-shell-v290-calls';
+const CACHE_NAME='telechat-shell-v291-readers';
 const appBasePath=new URL('./',self.location.href).pathname;
 const APP_SHELL=[
   './prism-v273.css?v=274',
@@ -193,8 +193,8 @@ const APP_SHELL=[
   './app-performance-v17.js?v=272',
   './chat-open-loader-v44.js?v=276',
   './message-context-v36.js?v=284',
-  './navigation-readers-v109.js?v=244',
-  './navigation-readers-v109.css?v=230',
+  './navigation-readers-v109.js?v=291',
+  './navigation-readers-v109.css?v=291',
   './performance-v107.js?v=188',
   './mentions-v106.js?v=208',
   './mentions-v106.css?v=208',
