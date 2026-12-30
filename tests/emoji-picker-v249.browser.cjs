@@ -8,10 +8,12 @@ async function fixture(browser,width){
   '<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{--bg:#151522;--bg2:#1c1a2b;--bg3:#26243c;--text:#eee;--text2:#bab6cd;--text3:#9894ae;--border:#4b4565;--accent:#9372ec;--accent3:#c8b4fb;margin:0;min-height:130vh}.emoji-picker{position:fixed}.emoji-picker:not(.open){visibility:hidden}</style>'+
   '<textarea id="msg-input"></textarea><button class="composer-tool" onclick="toggleEmojiPicker(event)">Эмодзи</button><div id="emoji-picker" class="emoji-picker"></div>'}));
  await require('./emoji-assets.cjs')(page);
+ await page.route('**/emoji-presets.json*',r=>r.fulfill({json:require('../assets/emoji/emoji-presets.json')}));
  await page.goto('https://emoji.test/app/');
  await page.evaluate(phone=>{document.body.classList.toggle('telechat-phone-v159',phone);window.me={nick:'alice'};},width<600);
  await page.addStyleTag({content:read('emoji-studio-v182.css')});
- for(const script of ['emoji-catalog-v182.js','emoji-art-v182.js','emoji-picker-v182.js'])await page.addScriptTag({content:read(script)});
+ await page.addStyleTag({content:read('assets/emoji/emoji-presets.css')});
+ for(const script of ['emoji-catalog-v182.js','emoji-art-v182.js','emoji-picker-v182.js','emoji-animation-v128.js'])await page.addScriptTag({content:read(script)});
  return{page,errors};
 }
 (async()=>{
@@ -21,9 +23,12 @@ async function fixture(browser,width){
    const {page,errors}=await fixture(browser,width);
    await page.locator('.composer-tool').click();
    const panel=page.locator('#emoji-picker'), grid=panel.locator('.emoji-grid-v80'),item=grid.locator('.emoji-item-v80').first();
+   await item.locator('image[href$="-80.webp"]').waitFor({state:'attached',timeout:3000});
+   assert.equal(await grid.locator('image[href]:not([href$="-80.webp"])').count(),0);
    const art=await item.locator('.tele-emoji-art-v127').boundingBox();
    assert(art.width>=36&&art.width<=40&&art.height===art.width);
    const initial=await panel.boundingBox();
+   assert.equal(await page.evaluate(()=>telechatEmojiMotionV128.info().active),0,'picker is still until hover');
    if(width===390)await panel.screenshot({path:path.join(__dirname,'../outputs/emoji-fluent-phone.png')});
    assert(initial.x>=0&&initial.x+initial.width<=width+1);
    assert.equal(await panel.evaluate(n=>getComputedStyle(n).backdropFilter),width<600?'blur(6px)':'blur(10px)');
@@ -33,6 +38,7 @@ async function fixture(browser,width){
    if(width===1440){
     const svg=item.locator('svg'),scale=()=>svg.evaluate(n=>new DOMMatrix(getComputedStyle(n).transform).a);
     await item.hover();
+    await item.locator('svg.emoji-playing').waitFor({state:'attached',timeout:2000});
     await page.waitForFunction(()=>Math.abs(new DOMMatrix(getComputedStyle(document.querySelector('.emoji-item-v80 svg')).transform).a-1.4)<.005);
     await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.emoji-item-v80'),'::before').opacity)>.99);
     assert.equal(await item.evaluate(n=>n.clientHeight),56,'Hover does not move the grid');

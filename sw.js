@@ -1,4 +1,4 @@
-const CACHE_NAME='telechat-shell-v285-emoji';
+const CACHE_NAME='telechat-shell-v286-emoji';
 const appBasePath=new URL('./',self.location.href).pathname;
 const APP_SHELL=[
   './prism-v273.css?v=274',
@@ -86,8 +86,8 @@ const APP_SHELL=[
   './action-dialog.css?v=272',
   './action-dialog.js?v=272',
   './emoji-catalog-v182.js?v=277',
-  './emoji-art-v182.js?v=277',
-  './emoji-picker-v182.js?v=277',
+  './emoji-art-v182.js?v=286',
+  './emoji-picker-v182.js?v=286',
   './emoji-studio-v182.css?v=255',
   './photo-album-model-v183.js?v=183',
   './photo-album-v183.css?v=183',
@@ -162,12 +162,12 @@ const APP_SHELL=[
   './qr-profile-v131.css?v=131',
   './vendor/qr/qrcode-1.4.4.js',
   './vendor/qr/jsqr-1.4.0.js',
-  './tele-emoji-v127.js?v=283',
+  './tele-emoji-v127.js?v=286',
   './tele-emoji-v127.css?v=283',
   './assets/emoji/emoji-presets.css?v=285',
   './assets/emoji/emoji-presets.json?v=282',
-  './emoji-animation-v128.js?v=285',
-  './reaction-art-v126.js?v=284',
+  './emoji-animation-v128.js?v=286',
+  './reaction-art-v126.js?v=286',
   './reactions-v126.css?v=213',
   './ui-symbols-v125.js?v=125',
   './ui-icons-v125.js?v=159',

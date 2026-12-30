@@ -13,7 +13,7 @@ if(!dir){console.log('SKIP: supply a processed heart clip directory');process.ex
     const name=new URL(r.request().url()).pathname.split('/').at(-1);
     if(!name)return r.fulfill({contentType:'text/html',body:'<div id="messages"></div>'});
     if(name==='emoji-presets.json')return r.fulfill({json:[{id:'heart',asset:'assets/emoji/art/heart.webm',duration:1500,preset:'heartbeat'}]});
-    if(name==='heart.png')return r.fulfill({path:path.resolve('assets/emoji-fluent',name)});
+    if(name==='heart-256.webp')return r.fulfill({path:path.resolve('assets/emoji-fluent',name)});
     if(name==='heart.webm'&&fallback)return r.abort();
     if(!['heart.webm','heart.webp','heart.poster.webp'].includes(name))return r.abort();
     const file=path.resolve(dir,name);assert(fs.statSync(file).size<=100000);

@@ -10,6 +10,7 @@
  const paused=()=>document.hidden||nativeHidden||!focused;
  const box=document.getElementById('messages');
  const selector='.tele-emoji-run-v127 [data-emoji-motion]';
+ const candidates='[data-emoji-motion]';
  const key=()=> 'exstrachat.emoji-motion.'+owner;
  const control=document.createElement('input');control.type='checkbox';control.id='emoji-motion-switch';
  function sync(){
@@ -44,8 +45,9 @@
    if(!observed.has(svg)||!svg.isConnected)continue;
    observed.delete(svg);
    const row=svg.closest('.msg'),id=row?.dataset.id||row?.dataset.messageKeyV105;
-   const token=id&&[window.conversationKey?.(),id,svg.dataset.emojiId,
-    [...row.querySelectorAll(selector)].indexOf(svg)].join('|');
+   const span=svg.closest('.tele-emoji-v127');
+   const index=span?.previousElementSibling?(span.previousElementSibling.previousElementSibling?2:1):0;
+   const token=id&&[window.conversationKey?.(),id,svg.dataset.emojiId||span?.dataset.teleEmoji,index].join('|');
    const context=arriving.get(row);
    if(!blocked()&&(!context||context.key===window.conversationKey?.())&&(!token||!seen.has(token)))animate(svg,{token,enter:!!context});
    if(!active.has(svg)&&!queue.has(svg))observer.unobserve(svg);
@@ -53,7 +55,7 @@
   drain();
  }):null;
  function watch(node){
-  if(node.nodeType!==1)return;
+  if(node.nodeType!==1||!node.isConnected||!node.firstElementChild)return;
   const icons=node.matches(selector)?[node]:node.querySelectorAll(selector);
   for(const svg of icons){
    if(observer){observed.add(svg);observer.observe(svg);}
@@ -67,8 +69,8 @@
    for(const change of changes){
     for(const node of change.addedNodes)watch(node);
     for(const node of change.removedNodes){
-     if(node.nodeType!==1||node.isConnected)continue;
-     for(const svg of node.querySelectorAll('[data-emoji-motion]')){
+     if(node.nodeType!==1||node.isConnected||!node.firstElementChild)continue;
+     for(const svg of node.matches(candidates)?[node]:node.querySelectorAll(candidates)){
       observer?.unobserve(svg);observed.delete(svg);
      }
     }

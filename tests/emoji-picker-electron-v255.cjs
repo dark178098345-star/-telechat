@@ -16,7 +16,9 @@ if(process.versions.electron){
   const app=await _electron.launch({executablePath:process.env.EXSTRA_ELECTRON||join(root,'desktop-app','node_modules','electron','dist','electron.exe'),args:[__filename]});
   try{
    const page=await app.firstWindow();await page.locator('#emoji-picker').waitFor({state:'attached'});
+   await require('./emoji-assets.cjs')(page);
    await page.evaluate(()=>{
+    const base=document.createElement('base');base.href='https://emoji.test/';document.head.append(base);
     const storage=new Map();
     Object.defineProperty(window,'localStorage',{value:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)}});
     window.me={nick:'tester'};

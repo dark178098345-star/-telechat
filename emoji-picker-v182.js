@@ -1,4 +1,4 @@
-/* One current catalog; chunked rendering and no image/network dependencies. */
+/* One catalog, chunked DOM, decode only visible thumbnails. */
 (()=>{'use strict';
  const art=window.telechatEmojiArtV127,picker=document.getElementById('emoji-picker');if(!art||!picker)return;picker.replaceChildren();
  const categories=[['all','Все','grid'],['faces','Эмоции','smile'],['love','Любовь','heart'],['characters','Образы','spark'],['hands','Жесты','hand'],['recent','Недавние','clock']];
@@ -81,13 +81,36 @@
  function choose(item){const input=document.getElementById('msg-input');if(!input)return;if(window.exstraEmojiComposerV182)window.exstraEmojiComposerV182.insert(item);else{const start=Number.isFinite(input.selectionStart)?input.selectionStart:input.value.length,end=Number.isFinite(input.selectionEnd)?input.selectionEnd:start;input.setRangeText(item.token,start,end,'end');input.dispatchEvent(new Event('input',{bubbles:true}));}remember(item.token);window.sendTyping?.();
   if(document.body.classList.contains('telechat-phone-v159')){close();input.focus({preventScroll:true});}else input.focus({preventScroll:true});
  }
- function chunk(){if(offset>=items.length)return;const fragment=document.createDocumentFragment();for(const item of items.slice(offset,offset+24)){const b=document.createElement('button');b.type='button';b.className='emoji-item-v80';b.dataset.teleEmoji=item.token;b.dataset.emojiId=item.id;b.title=item.label;b.setAttribute('aria-label','Вставить '+item.label);b.innerHTML=item.html;b.onclick=()=>choose(item);fragment.append(b);}offset+=24;more.before(fragment);more.hidden=offset>=items.length;more.textContent='Ещё эмоции ('+Math.max(0,items.length-offset)+')';}
- function observeMore(){if(more&&!more.hidden&&picker.classList.contains('open')&&!document.hidden)observer?.observe(more);}
+ // Spread cold decodes across frames. Don't start new requests for a dismissed tab.
+ const waiting=new Set();
+ let thumbFrame=0;
+ function decodeVisible(){
+  thumbFrame=0;
+  if(!picker.classList.contains('open')||view!=='emoji'||document.hidden)return;
+  let left=6;
+  for(const node of waiting){
+   waiting.delete(node);thumbs.unobserve(node);
+   if(node.isConnected){art.loadThumb(node);if(!--left)break;}
+  }
+  scheduleThumbs();
+ }
+ function scheduleThumbs(){
+  if(!thumbFrame&&waiting.size)thumbFrame=requestAnimationFrame(decodeVisible);
+ }
+ const thumbs=window.IntersectionObserver?new IntersectionObserver(entries=>{
+  for(const {target,isIntersecting} of entries){
+   if(isIntersecting&&target.isConnected)waiting.add(target);else waiting.delete(target);
+  }
+  scheduleThumbs();
+ }):null;
+ function chunk(){if(offset>=items.length)return;const fragment=document.createDocumentFragment();for(const item of items.slice(offset,offset+24)){const b=document.createElement('button');b.type='button';b.className='emoji-item-v80';b.dataset.teleEmoji=item.token;b.dataset.emojiId=item.id;b.title=item.label;b.setAttribute('aria-label','Вставить '+item.label);b.innerHTML=thumbs?item.thumbnail:item.small;b.onclick=()=>choose(item);fragment.append(b);thumbs?.observe(b);}offset+=24;more.before(fragment);more.hidden=offset>=items.length;more.textContent='Ещё эмоции ('+Math.max(0,items.length-offset)+')';}
+ function observeMore(){scheduleThumbs();if(more&&!more.hidden&&picker.classList.contains('open')&&!document.hidden)observer?.observe(more);}
  function render(){if(!grid||view!=='emoji')return false;observer?.disconnect();const q=normalize(query),words=q?q.split(/\s+/u):[];items=(group==='recent'?recent().map(t=>art.get(t)):choices.filter(x=>group==='all'||x.group===group)).filter(x=>matches(x,words));
   footerCount.textContent=items.length+' эмодзи';
   const emptyKind=items.length?'':group==='recent'&&!q?'emoji':'emoji-search';
   if(emptyKind&&grid.querySelector('.emoji-empty-v80')?.dataset.emptyKindV219===emptyKind)return false;
-  offset=0;grid.replaceChildren();more=document.createElement('button');more.type='button';more.className='emoji-more-v182';more.onclick=chunk;grid.append(more);
+  const resetScroll=!!more;
+  offset=0;waiting.clear();thumbs?.disconnect();grid.replaceChildren();more=document.createElement('button');more.type='button';more.className='emoji-more-v182';more.onclick=chunk;grid.append(more);
   if(emptyKind){
    const n=document.createElement('div');n.className='emoji-empty-v80';n.dataset.emptyKindV219=emptyKind;n.setAttribute('role','status');
    n.innerHTML=emptyKind==='emoji'
@@ -95,7 +118,7 @@
     :'<span class="emoji-empty-art-v252">'+categoryIcon('search')+'</span><strong>Не нашли такого 🤷</strong><small>Попробуй другое слово или сам эмодзи</small>';
    grid.prepend(n);more.hidden=true;
   }else chunk();
-  grid.scrollTo({top:0,behavior:'instant'});observeMore();
+  if(resetScroll)grid.scrollTo({top:0,behavior:'instant'});observeMore();
   return true;
  }
  function switchView(next){
@@ -138,7 +161,7 @@
   });
   if('ResizeObserver'in window)new ResizeObserver(placeMarker).observe(track);
   else window.addEventListener('resize',placeMarker,{passive:true});
-  placeMarker();
+  if(picker.classList.contains('open'))placeMarker();
   const changeSearch=()=>{if(query===search.value)return;query=search.value;if(render())animateResults();};
   search.oninput=event=>{if(!event.isComposing)changeSearch();};search.addEventListener('compositionend',changeSearch);
   picker.querySelector('.emoji-close-v80').onclick=close;

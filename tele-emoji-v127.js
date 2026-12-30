@@ -29,13 +29,14 @@
      continue;
     }
     const span=document.createElement('span');span.className='tele-emoji-v127';span.dataset.teleEmoji=match[0];span.setAttribute('role','img');span.setAttribute('aria-label',item.label);span.title=item.label;
-    const fallback=document.createElement('span');fallback.className='tele-emoji-text-v127';fallback.textContent=item.emoji;fallback.setAttribute('aria-hidden','true');span.append(fallback);span.insertAdjacentHTML('beforeend',item.html);fragment.append(span);last=match.index+match[0].length;
+    const fallback=document.createElement('span');fallback.className='tele-emoji-text-v127';fallback.textContent=item.emoji;fallback.setAttribute('aria-hidden','true');span.append(fallback);span.insertAdjacentHTML('beforeend',item.small);fragment.append(span);last=match.index+match[0].length;
    }
    if(fragment){fragment.append(document.createTextNode(text.slice(last)));node.replaceWith(fragment);}
   }
   const plain=template.content.textContent.trim(),tokens=[...plain.matchAll(emojiPattern)];
   if(large&&tokens.length>0&&tokens.length<=3&&template.content.querySelectorAll('.tele-emoji-v127').length===tokens.length&&!plain.replace(emojiPattern,'').trim()&&template.content.querySelector('.tele-emoji-v127')&&[...template.content.children].every(node=>node.matches('.tele-emoji-v127,br'))){
    const run=document.createElement('span');run.className='tele-emoji-run-v127';run.append(...template.content.querySelectorAll('.tele-emoji-v127'));
+   for(const span of run.children)art.enlarge(span);
    template.content.replaceChildren(run);
   }
   return template.innerHTML;

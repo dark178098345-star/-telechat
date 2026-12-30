@@ -171,6 +171,10 @@ async function capture(browser,width){
   await snap('settings');
   await p.locator('[data-settings-section="appearance"]').click();
   await p.locator('[data-settings-section="effects"]').click();
+  const emojiToggle=p.getByLabel('Анимации эмодзи',{exact:true});
+  await emojiToggle.uncheck({timeout:4000});
+  assert.equal(await p.evaluate(()=>telechatEmojiMotionV128.enabled()),false);
+  await emojiToggle.check();
   await p.getByLabel('Анимации интерфейса',{exact:true}).selectOption('off');
   assert.equal(await p.evaluate(()=>exstraMotionV184.enabled()),false);
   await p.evaluate(()=>{window.exstraConfirm('Удалить чат?','Тест подтверждения','Удалить','remove')});

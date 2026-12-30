@@ -32,6 +32,10 @@ const root=path.resolve(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f
   const size=el.querySelector('.tele-emoji-run-v127 .tele-emoji-v127')?.offsetWidth||0;el.remove();return size;
  }));
  assert.deepEqual(sizes,[96,72,56,0,0,72]);
+ assert.deepEqual(await p.evaluate(()=>['😊','Текст 😊'].map(s=>{
+  const box=document.createElement('div');box.innerHTML=renderMessageContent(s);
+  return box.querySelector('image').getAttribute('href').split('/').pop();
+ })),['smile-256.webp','smile-80.webp']);
  for(const width of [320,390]){await p.setViewportSize({width,height:800});await p.evaluate(()=>{document.querySelector('#messages').insertAdjacentHTML('beforeend','<div class="msg me mobile-check"><div class="msg-bubble">'+renderMessageContent('❤️ 🌧️ 🌙')+'</div></div>');});const r=await p.locator('.mobile-check').last().boundingBox();assert(r.x>=0&&r.x+r.width<=width,'three standalone emoji fit a phone viewport');await p.locator('.mobile-check').last().evaluate(el=>el.remove());}
  await p.waitForFunction(()=>telechatEmojiMotionV128.info().active===0);
  await p.evaluate(()=>renderMessages());await p.waitForTimeout(400);assert.equal(await p.evaluate(()=>telechatEmojiMotionV128.info().active),0,'reopening history never animates');assert.deepEqual(errors,[]);
