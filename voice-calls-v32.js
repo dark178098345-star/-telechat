@@ -35,7 +35,8 @@
   let callState=null,incomingInvite=null,lastPersonalPeer='';
   let inboxRealtime=null,activeRealtime=null,initializedFor='',inboxPollTimer=null,inboxPollBusy=false;
   let ringTimer=null,ringContext=null,ringStep=0,callTimer=null,callPollTimer=null,noAnswerTimer=null,callQualityTimerV72=null;
-  let meterContext=null,meterFrame=0,meterSources=[];
+  let meterContext=null,meterFrame=0,meterSources=[],meterHidden=false;
+  const reduceCallMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)');
   let renderToken=0;
 
   const byId=id=>document.getElementById(id);
@@ -79,10 +80,14 @@
       document.body.insertAdjacentHTML('beforeend',`
         <div class="voice-call-overlay" id="voice-call-overlay" data-mode="calling" role="dialog" aria-modal="true" aria-label="Голосовой звонок">
           <section class="voice-call-surface">
+            <div class="call-sakura" aria-hidden="true">
+              <div class="call-bough"><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="call-bough"><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
             <header class="voice-call-topbar">
               <button class="voice-call-minimize" id="call-minimize-btn" type="button" onclick="minimizeCallV32()" aria-label="Свернуть звонок">⌄</button>
               <div>
-                <div class="voice-call-brand">Exstra<span>Chat</span></div>
+                <div class="voice-call-brand"><img src="./branding/logo-v178-128.webp" alt="" width="30" height="30"><strong>ExstraChat</strong></div>
                 <div class="voice-call-status-row"><div class="voice-call-status" id="voice-call-status">Соединяем…</div><span class="voice-call-quality-v72" id="voice-call-quality-v72" hidden><i></i><i></i><i></i><b>Связь</b></span></div>
               </div>
               <div class="voice-call-top-actions">
@@ -490,12 +495,14 @@
     byId('voice-call-status').textContent=statusText||(mode==='incoming'?'Входящий групповой звонок':mode==='calling'?'Вызываем…':'Соединено');
     byId('voice-call-timer').textContent=mode==='active'?formatCallTimeV32(callDurationV32(state)):'0:00';
     byId('call-minimize-btn').style.display=mode==='incoming'||mode==='calling'?'none':'';
+    syncCallMotionV32();
     closeCallSheetsV32();await renderCallPeopleV32(state);
   }
 
   function hideCallUiV32(){
     ++renderToken;
     byId('voice-call-overlay')?.classList.remove('show');byId('voice-call-mini')?.classList.remove('show');
+    syncCallMotionV32();
     for(const id of ['voice-call-parties','voice-call-mini-avatars','call-mixer-list']){
       const box=byId(id);if(!box)continue;
       box.querySelectorAll('video').forEach(video=>{video.pause();video.removeAttribute('src');video.load();});
@@ -508,12 +515,14 @@
   function minimizeCallV32(){
     if(!callState||callState.status==='calling')return;
     byId('voice-call-overlay').classList.remove('show');byId('voice-call-mini').classList.add('show');
+    syncCallMotionV32();
     document.body.classList.remove('voice-call-full-v32');closeCallSheetsV32();
   }
 
   function restoreCallV32(){
     if(!callState)return;
     byId('voice-call-mini').classList.remove('show');byId('voice-call-overlay').classList.add('show');
+    syncCallMotionV32();
     document.body.classList.add('voice-call-full-v32');
   }
 
@@ -828,31 +837,88 @@
     removeSpeakingMeterV32(key);
     try{
       meterContext=meterContext||new (window.AudioContext||window.webkitAudioContext)();
-      const analyser=meterContext.createAnalyser();analyser.fftSize=256;analyser.smoothingTimeConstant=.72;
+      if(meterContext.state==='suspended')meterContext.resume().catch(()=>{});
+      const analyser=meterContext.createAnalyser();analyser.fftSize=512;
       const source=meterContext.createMediaStreamSource(stream);source.connect(analyser);
-      meterSources.push({key,source,analyser,data:new Uint8Array(analyser.fftSize),targetId});
-      if(!meterFrame)measureSpeakingV32();
+      meterSources.push({key,source,analyser,data:new Uint8Array(analyser.fftSize),targetId,
+        level:0,hold:0,last:0,phase:0,energy:0,sampleAt:0});
+      syncCallMotionV32();
     }catch(error){}
   }
 
   function removeSpeakingMeterV32(key){
     const removed=meterSources.filter(item=>item.key===key);
-    removed.forEach(item=>{try{item.source.disconnect();}catch(error){}});
+    removed.forEach(item=>{resetSpeakerV32(item);try{item.source.disconnect();}catch(error){}});
     meterSources=meterSources.filter(item=>item.key!==key);
+    if(!meterSources.length)syncCallMotionV32();
   }
 
-  function measureSpeakingV32(){
+  function resetSpeakerV32(meter){
+    const person=byId(meter.targetId);
+    person?.classList.remove('speaking');
+    person?.querySelector('.voice-call-avatar')?.style.removeProperty('transform');
+    meter.level=meter.energy=meter.last=meter.hold=meter.sampleAt=meter.phase=0;
+  }
+
+  function syncCallMotionV32(){
+    const overlay=byId('voice-call-overlay');
+    const hidden=document.hidden||meterHidden;
+    overlay?.toggleAttribute('data-paused',hidden);
+    if(!hidden&&meterSources.length&&overlay?.classList.contains('show')){
+      if(!meterFrame)meterFrame=requestAnimationFrame(measureSpeakingV32);
+    }else{
+      if(meterFrame)cancelAnimationFrame(meterFrame);
+      meterFrame=0;meterSources.forEach(resetSpeakerV32);
+    }
+  }
+  document.addEventListener('visibilitychange',syncCallMotionV32);
+  window.addEventListener('telechat-native-visibility',event=>{
+    meterHidden=event.detail?.background===true;syncCallMotionV32();
+  });
+
+  function measureSpeakingV32(now){
+    const animate=!reduceCallMotion?.matches&&!['off','lite'].includes(document.body.dataset.uiMotionV184);
     for(const meter of meterSources){
-      meter.analyser.getByteTimeDomainData(meter.data);let sum=0;
-      for(const sample of meter.data){const value=(sample-128)/128;sum+=value*value;}
-      byId(meter.targetId)?.classList.toggle('speaking',Math.sqrt(sum/meter.data.length)>.045);
+      const person=byId(meter.targetId);
+      if(!person)continue;
+      const dt=Math.min(50,now-meter.last);
+      meter.last=now;
+      // Sample speech at ~30 Hz, interpolate the pose at the display rate.
+      if(now>=meter.sampleAt){
+        meter.sampleAt=now+30;
+        let sum=0;
+        const muted=callState?.mutedMembers?.has(meter.key);
+        if(!muted){
+          meter.analyser.getByteTimeDomainData(meter.data);
+          for(const sample of meter.data){const value=(sample-128)/128;sum+=value*value;}
+        }
+        const rms=Math.sqrt(sum/meter.data.length);
+        if(rms > (meter.hold > now ? .024 : .045))meter.hold=now+165;
+        if(muted)meter.hold=0;
+        meter.energy=meter.hold>now?Math.min(1,.22+3.8*rms):0;
+        person.classList.toggle('speaking',meter.hold>now);
+      }
+      if(!meter.energy&&!meter.level)continue;
+      if(!animate&&!meter.level)continue;
+      const avatar=person.querySelector('.voice-call-avatar');
+      if(!avatar)continue;
+      meter.level+=(meter.energy-meter.level)*(1-Math.exp(-dt/(meter.energy>meter.level?52:110)));
+      if(!animate||meter.level<.004){
+        meter.level=meter.phase=0;avatar.style.removeProperty('transform');continue;
+      }
+      meter.phase+=dt*(.0062+.002*meter.energy);
+      const a=meter.level,wave=Math.sin(meter.phase),beat=Math.sin(2*meter.phase-.9);
+      const lean=person.classList.contains('local')?1:-1;
+      const scale=1-a*(.075-.065*beat);
+      avatar.style.transform='translate3d('+(lean*wave*a*4).toFixed(2)+'%,'+(-a*(3+beat*5)).toFixed(2)+'%,0) rotate('+
+        (lean*wave*a*9).toFixed(2)+'deg) scale('+scale.toFixed(3)+','+(scale+.052*beat*a).toFixed(3)+')';
     }
     meterFrame=requestAnimationFrame(measureSpeakingV32);
   }
 
   function stopSpeakingMetersV32(){
     if(meterFrame)cancelAnimationFrame(meterFrame);meterFrame=0;
-    meterSources.forEach(item=>{try{item.source.disconnect();}catch(error){}});
+    meterSources.forEach(item=>{resetSpeakerV32(item);try{item.source.disconnect();}catch(error){}});
     meterSources=[];
     document.querySelectorAll('.voice-call-person.speaking').forEach(item=>item.classList.remove('speaking'));
     if(meterContext){meterContext.close().catch(()=>{});meterContext=null;}

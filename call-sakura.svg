@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 360 240" fill="none">
+  <defs>
+    <linearGradient id="bark" x2=".4" y2="1">
+      <stop stop-color="#271b23"/><stop offset=".5" stop-color="#744452"/><stop offset=".65" stop-color="#492e39"/><stop offset="1" stop-color="#301c2c"/>
+    </linearGradient>
+    <linearGradient id="silk" x2=".25" y2="1">
+      <stop stop-color="#fff4f3"/><stop offset=".46" stop-color="#ffc1d2"/><stop offset="1" stop-color="#b83866"/>
+    </linearGradient>
+    <g id="lobe">
+      <path fill="url(#silk)" d="M0 1C-4 0-13-12-6-16Q-4-18-1-14Q1-19 5-16C11-11 6-3 0 1Z"/>
+      <path stroke="#b9466a" opacity=".36" stroke-width=".55" d="M0 0Q-1-6-5-11M1-1Q1-7 4-13M0-2V-11"/>
+      <path stroke="#fff2d1" stroke-width=".55" d="M0 0L-2-6M0 0L2-8"/>
+      <circle cx="-2" cy="-6" r=".9" fill="#ffe8b1"/><circle cx="2" cy="-8" r=".7" fill="#ffe8b1"/>
+    </g>
+    <g id="flower">
+      <use xlink:href="#lobe"/><use xlink:href="#lobe" transform="rotate(72)"/>
+      <use xlink:href="#lobe" transform="rotate(144)"/><use xlink:href="#lobe" transform="rotate(216)"/>
+      <use xlink:href="#lobe" transform="rotate(288)"/><circle r="2" fill="#ffcd96"/>
+    </g>
+    <g id="bud">
+      <path fill="#9c4760" d="M0 0Q-14-7 0-19Q10-13 0 0"/>
+      <path fill="url(#silk)" d="M-3-5Q-9-17 1-20Q8-15-3-5"/>
+    </g>
+    <g id="spray">
+      <path stroke="#925060" stroke-width="1.25" d="M0 0l11-20M0 0l-15-17M0 0l23 3"/>
+      <use xlink:href="#bud" transform="translate(11 -20) rotate(35) scale(.75)"/>
+      <use xlink:href="#bud" transform="translate(21 3) rotate(99) scale(.5)"/>
+      <use xlink:href="#flower" transform="translate(-12 -15) rotate(43) scale(.78 .6)"/>
+      <use xlink:href="#flower" transform="translate(13 -7) scale(.8)"/>
+      <use xlink:href="#flower" transform="translate(-4 4) rotate(18)"/>
+    </g>
+  </defs>
+  <g stroke="#6d404f" stroke-width="1.75" stroke-linecap="round">
+    <path d="M21 78L61 41 77 37 102 14M62 42l-3-19M95 98L140 69 166 63 194 31M147 66l33 3 21-13M154 115l28 31 31 7 18 21M177 142l3 26M212 97l34-38 27-6 18-20M242 65l8-28M257 91l39 16 26-5 22 7M294 106l11 18M62 95l28 52 10 30 32 27M100 176l-5 31M86 141l39 10"/>
+  </g>
+  <path fill="url(#bark)" d="M-6 41Q16 65 48 75L87 94Q121 91 163 109L211 91 250 88Q294 84 336 57L300 80 263 94 212 98 165 118Q151 119 136 113L90 106Q61 103 38 86L-6 74Z"/>
+  <path stroke="#b7747c" stroke-width="1.2" d="M0 56Q32 83 50 80L86 97 123 101M136 109l26 4 39-15M261 90l41-13"/>
+  <g opacity=".64">
+    <use xlink:href="#spray" transform="translate(54 41) rotate(-15) scale(.7)"/>
+    <use xlink:href="#spray" transform="translate(133 102) rotate(-6) scale(.88)"/>
+    <use xlink:href="#spray" transform="translate(258 56) rotate(35) scale(.65)"/>
+    <use xlink:href="#spray" transform="translate(296 106) rotate(104) scale(.55)"/>
+    <use xlink:href="#flower" transform="translate(184 51) scale(.65)"/>
+  </g>
+  <use xlink:href="#spray" transform="translate(14 76) rotate(174) scale(1.28)"/>
+  <use xlink:href="#flower" transform="translate(78 36) rotate(-19) scale(.83)"/>
+  <use xlink:href="#bud" transform="translate(98 18) rotate(38) scale(.7)"/>
+  <use xlink:href="#spray" transform="translate(68 93) rotate(18) scale(1.06)"/>
+  <use xlink:href="#flower" transform="translate(37 69) rotate(-48) scale(.85 .64)"/>
+  <use xlink:href="#spray" transform="translate(95 146) rotate(154) scale(.91)"/>
+  <use xlink:href="#flower" transform="translate(125 151) rotate(7) scale(.62)"/>
+  <use xlink:href="#spray" transform="translate(108 190) rotate(167) scale(.75)"/>
+  <use xlink:href="#bud" transform="translate(133 203) rotate(130) scale(.66)"/>
+  <use xlink:href="#spray" transform="translate(156 69) rotate(-6) scale(.88)"/>
+  <use xlink:href="#bud" transform="translate(192 35) rotate(20) scale(.71)"/>
+  <use xlink:href="#spray" transform="translate(175 120) rotate(120) scale(.76)"/>
+  <use xlink:href="#flower" transform="translate(188 150) rotate(60) scale(.69)"/>
+  <use xlink:href="#bud" transform="translate(222 165) rotate(132) scale(.84)"/>
+  <use xlink:href="#spray" transform="translate(222 91) rotate(-30) scale(.77)"/>
+  <use xlink:href="#flower" transform="translate(268 90) rotate(19) scale(.66)"/>
+  <use xlink:href="#spray" transform="translate(308 74) rotate(42) scale(.58)"/>
+  <use xlink:href="#bud" transform="translate(337 58) rotate(55) scale(.55)"/>
+  <use xlink:href="#bud" transform="translate(281 44) rotate(27) scale(.65)"/>
+  <use xlink:href="#bud" transform="translate(334 105) rotate(106) scale(.64)"/>
+</svg>

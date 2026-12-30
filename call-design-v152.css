@@ -24,6 +24,111 @@ html body #voice-call-overlay .voice-call-surface{width:min(1000px,100%);height:
 @media(max-width:640px){html body #voice-call-overlay{padding:0}html body #voice-call-overlay .voice-call-surface{height:100dvh;border-radius:0;border:0}#voice-call-overlay .voice-call-topbar{min-height:calc(84px + env(safe-area-inset-top));padding:calc(16px + env(safe-area-inset-top)) 62px 12px}#voice-call-overlay .voice-call-brand{font-size:15px}#voice-call-overlay .voice-call-minimize{top:calc(18px + env(safe-area-inset-top));left:12px}#voice-call-overlay .voice-call-top-actions{top:calc(18px + env(safe-area-inset-top));right:12px}#voice-call-overlay .voice-call-count{display:none}#voice-call-overlay .voice-call-add-top{width:40px}#voice-call-overlay .voice-call-stage{padding:18px 14px 8px}#voice-call-overlay .voice-call-parties{gap:10px}#voice-call-overlay .voice-call-parties.group-call{grid-template-columns:repeat(2,minmax(0,1fr))}#voice-call-overlay .voice-call-person{min-height:190px;padding:24px 9px 18px;gap:10px;border-radius:15px}#voice-call-overlay .voice-call-avatar,#voice-call-overlay .voice-call-parties.group-call .voice-call-avatar{width:76px;height:76px;border-radius:23px}#voice-call-overlay .voice-call-avatar img,#voice-call-overlay .voice-call-avatar video{border-radius:20px}#voice-call-overlay .voice-call-person-name{font-size:14px;max-width:34vw}#voice-call-overlay .voice-call-controls,#voice-call-overlay .voice-call-incoming-actions{gap:18px;padding:13px 14px;margin:10px 0 max(14px,env(safe-area-inset-bottom));min-height:96px}#voice-call-overlay .voice-call-control{width:48px;height:48px}#call-chat-panel-v152{top:calc(92px + env(safe-area-inset-top));bottom:124px}#call-message-toast-v152{top:calc(94px + env(safe-area-inset-top))}}
 @media(max-height:580px){#voice-call-overlay .voice-call-stage{padding:8px}#voice-call-overlay .voice-call-person{min-height:120px;padding:10px;gap:5px}#voice-call-overlay .voice-call-avatar,#voice-call-overlay .voice-call-parties.group-call .voice-call-avatar{width:50px;height:50px;border-radius:17px}#voice-call-overlay .voice-call-controls{min-height:78px;margin:6px 0;padding:8px}#call-chat-panel-v152{bottom:90px}#voice-call-overlay .voice-call-timer{font-size:13px}}
 @media(prefers-reduced-motion:reduce){#call-message-toast-v152{animation:none}#voice-call-overlay *{transition:none!important}}
+
+/* The two portraits share a stage. Names and controls never move with the voice. */
+html body #voice-call-overlay.show {background:#040404ed!important}
+html body #voice-call-overlay.show .voice-call-surface {
+  background:radial-gradient(ellipse at 50% 38%,#191719 0%,#0a090a 50%,#040404 85%)!important;
+  border-color:#ffffff1a;
+}
+#voice-call-overlay .voice-call-topbar {background:none!important;border:0}
+#voice-call-overlay .voice-call-topbar>div:not(.voice-call-top-actions) {min-width:0}
+#voice-call-overlay .voice-call-brand {display:flex;align-items:center;justify-content:center;gap:8px;color:#eee;font-size:18px}
+#voice-call-overlay .voice-call-brand img {border-radius:10px;filter:grayscale(1);border:1px solid #ffffff20}
+#voice-call-overlay .voice-call-status-row {margin-top:7px}
+#voice-call-overlay .voice-call-status {margin:0;min-width:0;color:#b2adb0}
+#voice-call-overlay .voice-call-stage {justify-content:safe center;overflow-x:hidden}
+#voice-call-overlay .voice-call-parties {flex:none;--face:clamp(76px,min(24vw,22dvh),156px)}
+#voice-call-overlay .voice-call-parties.two-person {
+  width:min(100%,630px);grid-template-columns:1fr auto 1fr;gap:clamp(6px,2vw,24px);
+}
+#voice-call-overlay .voice-call-parties .voice-call-person {
+  background:none;border:0;padding:16px 0;gap:6px;min-height:0;position:relative;
+}
+#voice-call-overlay .voice-call-parties .voice-call-avatar {
+  width:var(--face);height:var(--face);border:0!important;background:#242224;
+  border-radius:50%;overflow:visible;transform-origin:50% 58%;font-size:calc(var(--face)*.49);
+  animation:none!important;transition:none;box-shadow:0 5px 22px #0005!important;
+}
+#voice-call-overlay .voice-call-parties .voice-call-avatar :is(img,video) {border-radius:50%}
+#voice-call-overlay .voice-call-parties .voice-call-avatar::before {
+  content:"";position:absolute;inset:-6%;border:clamp(2px,.34vw,4px) solid #78da9c;
+  border-radius:50%;opacity:0;transform:scale(.91);pointer-events:none;
+}
+#voice-call-overlay .voice-call-person.speaking .voice-call-avatar::before {opacity:1;transform:scale(1)}
+#voice-call-overlay .voice-call-person .voice-call-person-name {margin-top:14px;line-height:20px;color:#eee}
+#voice-call-overlay .voice-call-person .voice-call-person-hint {margin:0;color:#aaa;line-height:14px}
+#voice-call-overlay .voice-call-parties.group-call {--face:clamp(58px,min(19vw,12dvh),98px);gap:8px}
+#voice-call-overlay .voice-call-parties.two-person .voice-call-connector {
+  display:flex;align-self:start;align-items:center;gap:clamp(5px,1vw,9px);
+  margin-top:16px;height:var(--face);width:auto;
+}
+#voice-call-overlay .voice-call-connector .voice-call-connector-dot {
+  display:block;width:clamp(9px,2.45vw,17px)!important;height:auto!important;aspect-ratio:1;
+  border-radius:50%;background:#858285!important;opacity:.65;box-shadow:none!important;animation:none;
+}
+#voice-call-overlay .voice-call-timer {font-size:15px;color:#bdbabc;font-variant-numeric:tabular-nums}
+html body #voice-call-overlay.show :is(.voice-call-controls,.voice-call-incoming-actions) {
+  background:#151515e8!important;border-color:#ffffff1f!important;border-radius:26px!important;
+}
+html body #voice-call-overlay.show :is(.voice-call-add-top,.voice-call-minimize,.voice-call-control:not(.muted,.end,.accept)) {
+  background:#292829!important;border-color:#ffffff14!important;color:#eee;
+}
+#voice-call-overlay.show .voice-call-control-label {color:#bdbabd}
+#voice-call-overlay.show .voice-call-control {border-radius:50%}
+#voice-call-overlay .call-sakura {position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.call-sakura .call-bough {
+  position:absolute;top:clamp(70px,10%,92px);left:-2%;width:min(41%,350px);aspect-ratio:3/2;
+  background:url("./call-sakura.svg?v=290") center/contain no-repeat;transform-origin:0 25%;opacity:.85;
+}
+.call-sakura .call-bough:last-child {left:auto;right:-3%;top:14%;scale:-1 1;width:min(38%,320px);transform-origin:50% 25%}
+.call-bough i {
+  display:none;position:absolute;left:22%;top:43%;width:9px;height:6px;border-radius:85% 12% 75% 25%;
+  background:linear-gradient(120deg,#fbd2dc,#b85b76);--fall:8s;--wait:1.9s;--wind:64px;
+}
+.call-bough i:nth-child(2){left:58%;top:39%;--fall:10s;--wait:3.4s;--wind:104px}
+.call-bough i:nth-child(3){left:85%;top:30%;--fall:9s;--wait:1.5s;--wind:-58px}
+.call-bough i:nth-child(4){left:31%;top:78%;--fall:7s;--wait:4.5s;--wind:96px}
+.call-bough i:nth-child(5){left:48%;top:52%;--fall:12s;--wait:6s;--wind:-45px}
+.call-bough:last-child i {--offset:1.25s}
+@keyframes call-branch-in {from{opacity:0;transform:translateX(-100%) rotate(-12deg)}to{opacity:.85;transform:none}}
+@keyframes call-petal {
+  0% {opacity:0;transform:translate(0,0) rotate(0)}
+  7% {opacity:.9}
+  27% {transform:translate(var(--wind),min(17dvh,140px)) rotate(130deg) scaleY(.45)}
+  52% {transform:translate(12px,min(34dvh,280px)) rotate(220deg)}
+  76% {opacity:.55;transform:translate(var(--wind),min(51dvh,420px)) rotate(350deg) scaleY(.35)}
+  100% {opacity:0;transform:translate(28px,min(67dvh,550px)) rotate(470deg)}
+}
+@keyframes call-signal-dot {0%,100%{opacity:.48;transform:scale(.78)}50%{opacity:.92;transform:scale(1.15)}}
+@keyframes call-logo-rock {0%,100%{transform:rotate(-6deg)}50%{transform:translateY(-2px) rotate(6deg) scale(1.04)}}
+@media(prefers-reduced-motion:no-preference){
+  body:not([data-ui-motion-v184=off],[data-ui-motion-v184=lite]) #voice-call-overlay.show .call-bough {animation:call-branch-in 1.55s cubic-bezier(.2,.75,.25,1) backwards}
+  body:not([data-ui-motion-v184=off],[data-ui-motion-v184=lite]) #voice-call-overlay.show .call-bough i {display:block;animation:call-petal var(--fall) linear calc(var(--wait) + var(--offset,0s)) infinite both}
+  body:not([data-ui-motion-v184=off],[data-ui-motion-v184=lite]) #voice-call-overlay.show .voice-call-brand img {animation:call-logo-rock 3.2s ease-in-out infinite}
+  body:not([data-ui-motion-v184=off],[data-ui-motion-v184=lite]) #voice-call-overlay.show .voice-call-connector-dot {animation:call-signal-dot 1s ease-in-out infinite}
+  #voice-call-overlay.show .voice-call-connector-dot:nth-child(2){animation-delay:-.33s!important}
+  #voice-call-overlay.show .voice-call-connector-dot:nth-child(3){animation-delay:-.66s!important}
+  body:not([data-ui-motion-v184=off],[data-ui-motion-v184=lite]) #voice-call-overlay .voice-call-avatar::before {transition:transform .14s ease-out,opacity .12s ease-out}
+}
+#voice-call-overlay[data-paused] :is(.call-bough,.call-bough i,.voice-call-brand img,.voice-call-connector-dot){animation-play-state:paused!important}
+@media(max-width:640px){
+  #voice-call-overlay .voice-call-brand {font-size:16px;gap:6px}
+  #voice-call-overlay .voice-call-brand img {width:26px;height:26px}
+  #voice-call-overlay .voice-call-parties.group-call {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .call-sakura .call-bough {top:calc(88px + env(safe-area-inset-top));width:50%}
+  .call-sakura .call-bough:last-child {top:calc(114px + env(safe-area-inset-top));width:43%}
+  .call-bough i {width:7px;height:5px}
+}
+@media(max-height:580px){
+  #voice-call-overlay .voice-call-parties .voice-call-person {padding:8px 0}
+  #voice-call-overlay .voice-call-parties.two-person .voice-call-connector {margin-top:8px}
+  .call-sakura .call-bough,.call-sakura .call-bough:last-child {width:min(24%,160px);top:calc(66px + env(safe-area-inset-top));opacity:.55}
+}
+@media(max-height:680px) and (orientation:portrait){
+  .call-sakura .call-bough {width:40%;top:calc(74px + env(safe-area-inset-top));opacity:.85}
+  .call-sakura .call-bough:last-child {width:36%;top:calc(93px + env(safe-area-inset-top));opacity:.8}
+}
 /* Retire the older global call decorations without changing other screens. */
 html body #voice-call-overlay{background:#090d15!important}html body #voice-call-overlay::before{display:none!important}html body #voice-call-overlay .voice-call-surface{background:#121620!important}
 #voice-call-overlay .voice-call-avatar{border-width:2px!important;border-color:#ffffff18!important;box-shadow:none!important}#voice-call-overlay .voice-call-person.speaking .voice-call-avatar{border-color:#6dc8a0!important;box-shadow:none!important}
