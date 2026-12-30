@@ -47,7 +47,7 @@
    const token=id&&[window.conversationKey?.(),id,svg.dataset.emojiId,
     [...row.querySelectorAll(selector)].indexOf(svg)].join('|');
    const context=arriving.get(row);
-   if(!blocked()&&(!context||context.key===window.conversationKey?.())&&(!token||!seen.has(token)))animate(svg,{token});
+   if(!blocked()&&(!context||context.key===window.conversationKey?.())&&(!token||!seen.has(token)))animate(svg,{token,enter:!!context});
    if(!active.has(svg)&&!queue.has(svg))observer.unobserve(svg);
   }
   drain();
@@ -97,7 +97,7 @@
   if(!observed.has(svg))observer?.unobserve(svg);
   if(!state)return;
   for(const a of state.animations)a.cancel();
-  svg.classList.remove('emoji-playing');delete svg.dataset.effect;
+  svg.classList.remove('emoji-playing','emoji-entering');delete svg.dataset.effect;
   svg.style.removeProperty('--emoji-effect');svg.style.removeProperty('--emoji-time');
  }
  function stopAll(){
@@ -121,10 +121,12 @@
    svg.dataset.effect=entry.preset;
    svg.style.setProperty('--emoji-effect','em-'+entry.preset);
    svg.style.setProperty('--emoji-time',entry.duration+'ms');
+   svg.classList.toggle('emoji-entering',!!job.enter);
    svg.classList.add('emoji-playing');
    const body=svg.querySelector('[data-emoji-part="body"]');
    const animation=body?.getAnimations().find(a=>a.animationName==='em-'+entry.preset);
    if(!animation){stop(svg);continue;}
+   if(job.enter)state.animations.push(...svg.getAnimations().filter(a=>a.animationName==='em-enter'));
    state.animations.push(animation);
    animation.finished.then(finish,finish);
   }
@@ -166,7 +168,7 @@
  if(typeof window.appendMessage==='function'){
   const before=window.appendMessage;
   window.appendMessage=async function(message,doScroll=true){
-   if(!doScroll||!message||!(/\p{Extended_Pictographic}|\[ex182:/u.test(message.text||'')))return before.apply(this,arguments);
+   if(!doScroll||!message||!(/\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20E3|\[ex182:/u.test(message.text||'')))return before.apply(this,arguments);
    const key=window.conversationKey?.(),last=box?.lastElementChild;
    const result=await before.apply(this,arguments);
    const row=result?.matches?.('.msg')?result:box?.lastElementChild;

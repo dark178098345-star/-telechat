@@ -9,6 +9,15 @@
   }
   .emoji-playing[data-effect="wave"],.emoji-playing[data-effect="flicker"],.emoji-playing[data-effect="flex"] {--pivot:86%}
 }
+@media (prefers-reduced-motion:no-preference) {
+  .tele-emoji-run-v127 .emoji-playing.emoji-entering {animation:em-enter 280ms ease-out both}
+  .tele-emoji-run-v127 .emoji-playing.emoji-entering > [data-emoji-part="body"] {animation-delay:210ms!important}
+}
+@keyframes em-enter {
+  0% {transform:translateY(15%) scale(.48);opacity:.16}
+  64% {transform:translateY(-3%) scale(1.11);opacity:1}
+  84% {transform:scale(.97)}
+}
 /* The artwork's resting pose supplies the implicit first and last frames. */
 @keyframes em-heartbeat {
   10%,49% {transform:scale(1.18);filter:brightness(1.13)}
