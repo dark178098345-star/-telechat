@@ -32,6 +32,42 @@
  function musicButton(){const b=document.createElement('button');b.type='button';b.className='sleep-open-v176';b.dataset.sleepOpenV176='';b.innerHTML=clockIcon+'<span><strong>Таймер сна</strong><small data-sleep-label-v176>Выключен</small></span><span aria-hidden="true">›</span>';b.onclick=()=>openTimer(b);return b;}
  function attachMusic(root){if(!root||root.querySelector('[data-sleep-open-v176]'))return;root.querySelector('.mh-queue-heading')?.before(musicButton());paintTimer();}
  function shown(){return section&&!section.closest('[hidden]')&&panel?.classList.contains('open')&&!document.hidden;}
+ // Use the browser's network state and existing realtime events, never a polling loop.
+ const notice=document.createElement('div');
+ notice.id='connection-notice-v176';
+ notice.setAttribute('role','status');
+ notice.setAttribute('aria-atomic','true');
+ notice.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l18 18M2 8q1-1 3-2m5-1q7-1 12 3M5 12q2-2 5-2m5 0q2 0 4 2M8 16q4-4 8 0M12 20h.01"/></svg><span></span>';
+ document.body.append(notice);
+ let delay=0;
+ function showConnection(state){
+  if(notice.dataset.state===state)return;
+  notice.dataset.state=state;
+  notice.lastElementChild.textContent=state==='offline'?'Нет интернета':state==='retry'?'Восстанавливаем связь…':'';
+ }
+ function connectionChanged(confirmed=false){
+  const offline=navigator.onLine===false;
+  if(!offline){
+   const presence=window.telechatPresenceV120?.diagnostics?.();
+   const chat=window.telechatMessageCoreV104?.diagnostics?.();
+   const lost=presence?.hasSession&&!presence.connected&&(!chat?.active||!chat.connected);
+   if(lost){
+    if(confirmed===true||notice.dataset.state==='retry'||notice.dataset.state==='offline'){
+     showConnection('retry');
+    }else if(!delay){
+     delay=setTimeout(()=>{delay=0;connectionChanged(true);},2500);
+    }
+    return;
+   }
+  }
+  clearTimeout(delay);delay=0;
+  showConnection(offline?'offline':'');
+ }
+ for(const event of ['online','offline','pageshow','telechat-account-ready-v175','exstra-connection-change-v176']){
+  window.addEventListener(event,connectionChanged);
+ }
+ document.addEventListener('visibilitychange',connectionChanged);
+ connectionChanged();
  function field(name,text){const node=$('connection-'+name+'-v176');if(node&&node.textContent!==String(text))node.textContent=String(text);}
  async function refresh(){
   if(!shown())return;const token=++revision,nick=account(),transport=window.telechatTransportV172?.diagnostics(),presence=window.telechatPresenceV120?.diagnostics(),messages=window.telechatMessageCoreV104?.diagnostics();

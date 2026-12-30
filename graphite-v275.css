@@ -38,6 +38,9 @@ html body[data-theme-v175=amoled] #chat-screen.active #active-chat #messages.mes
               #000 url("./amoled-stars.svg?v=279") repeat !important;
 }
 html body[data-theme-v175=amoled] #chat-screen.active #active-chat #messages {
+  /* Keep the filtered moon separate from moving rows, not a layer per message. */
+  isolation: isolate;
+  will-change: scroll-position;
   --private-outgoing-v181: var(--pr-outgoing) !important;
   --private-text-v181: var(--text) !important;
   --bubble-art: none !important;

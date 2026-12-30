@@ -12,7 +12,7 @@ for(const host of ['index.html','sw.js']){
   const src=fs.readFileSync(path.join(root,host),'utf8');
   for(const [file,version] of [
     ['winter-decor-v225.css',225],['winter-snow-v225.css',225],['winter-effects-v225.js',226],
-    ['winter-surfaces-v226.css',229],['winter-surfaces-v226.js',229]
+    ['winter-surfaces-v226.css',229],['winter-surfaces-v226.js',288]
   ]){
     assert(src.includes('./'+file+'?v='+version),host+' references winter asset '+file);
   }

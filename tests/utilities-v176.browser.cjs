@@ -18,7 +18,20 @@ const root=path.resolve(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f
   await p.locator('#connection-probe-v176').click();assert.equal(await p.evaluate(()=>probes),1);await p.locator('#connection-probe-v176').click();assert.equal(await p.evaluate(()=>probes),1,'Repeated check is bounded');
   await p.clock.fastForward(3100);await p.locator('#connection-reconnect-v176').click();assert.equal(await p.evaluate(()=>reconnectCalls),2);assert.equal(await p.evaluate(()=>drainCalls),1);
   await p.evaluate(()=>{Object.defineProperty(navigator,'onLine',{configurable:true,value:false});window.dispatchEvent(new Event('offline'));});await p.clock.runFor(150);assert.equal(await p.locator('#connection-network-v176').textContent(),'Нет подключения');
+  const notice=p.locator('#connection-notice-v176');
+  assert.equal(await notice.textContent(),'Нет интернета');
+  assert(await notice.evaluate(n=>getComputedStyle(n).pointerEvents==='none'&&n.getBoundingClientRect().right<=innerWidth));
   await p.clock.fastForward(3100);await p.locator('#connection-reconnect-v176').click();assert.equal(await p.evaluate(()=>reconnectCalls),2,'Offline does not reconnect or send');await p.evaluate(()=>{delete navigator.onLine;window.dispatchEvent(new Event('online'));});
+  assert.equal(await notice.textContent(),'');
+  const signal=connected=>p.evaluate(connected=>{
+   telechatPresenceV120.diagnostics=()=>({connected,hasSession:true});
+   telechatMessageCoreV104.diagnostics=()=>({connected,active:true});
+   dispatchEvent(new Event('exstra-connection-change-v176'));
+  },connected);
+  await signal(false);await p.clock.runFor(500);assert.equal(await notice.textContent(),'');
+  await signal(true);await p.clock.fastForward(3000);assert.equal(await notice.textContent(),'');
+  await signal(false);await p.clock.fastForward(2600);assert.equal(await notice.textContent(),'Восстанавливаем связь…');
+  await signal(true);assert.equal(await notice.textContent(),'');assert.equal(await p.evaluate(()=>probes),2);
   await p.evaluate(()=>telechatSettingsV160.openSection('music'));await p.locator('#sleep-settings-v176 [data-sleep-open-v176]').click();assert(await p.locator('#sleep-timer-v176').isVisible());
   assert(await p.locator('#sleep-timer-v176').evaluate(n=>n.scrollWidth<=n.clientWidth),'Timer fits '+width);
   await p.locator('#sleep-minutes-v176').fill('1');await p.locator('#sleep-form-v176 button').click();assert.equal(await p.evaluate(()=>exstraSleepTimerV176.getState().mode),'time');
@@ -42,7 +55,7 @@ const root=path.resolve(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f
   await p.evaluate(()=>exstraSleepTimerV176.setMinutes(30));const deadline=await p.evaluate(()=>exstraSleepTimerV176.getState().deadline);
   assert(deadline>Date.now());assert.deepEqual(errors,[]);await p.close();
  }
- for(const [file,version] of [['utilities-v176.js',226],['utilities-v176.css',176],['sleep-timer-v176.js',176]]){
+ for(const [file,version] of [['utilities-v176.js',288],['utilities-v176.css',288],['sleep-timer-v176.js',176]]){
   assert(read('index.html').includes(file+'?v='+version));assert(read('sw.js').includes(file+'?v='+version));
  }
  console.log('PASS v176 utilities: local-only diagnostics, real reconnect entry points, no offline requests, 320/390/1440 fit, sleep deadline/fade/end/cancel/account/room safety.');

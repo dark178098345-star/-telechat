@@ -20,7 +20,8 @@
   cover.classList.add('winter-powder-v228');heaps.classList.add('winter-heaps-v228');
   tile.append(cover,heaps);node.append(tile);node.dataset.snowShelf=kind;
   const saved=kind==='bubble'?memo.get(host):null,size=kind==='bubble'?28:kind==='icon'?12:72;
-  const rec={host,node,kind,tile,cover,heaps,width:(node.clientWidth||1),cells:saved?.cells||new Float32Array(size).fill(1),piles:saved?.piles||[],at:saved?.at??snowTime(performance.now())};
+  // Only existing heaps need a pixel width. Interactions measure it in box().
+  const rec={host,node,kind,tile,cover,heaps,width:saved?.piles.length?node.clientWidth:1,cells:saved?.cells||new Float32Array(size).fill(1),piles:saved?.piles||[],at:saved?.at??snowTime(performance.now())};
   tracks.set(host,rec);refill(rec,snowTime(performance.now()));draw(rec);scheduleRefill();
  }
  function forget(rec){
@@ -42,12 +43,25 @@
   if(!enabled||!watched.has(host))return;
   makeTrack(host,'winter-bubble-cap-v226','bubble');
  }
- const view=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
-  for(const entry of entries){
-   if(entry.isIntersecting)mountBubble(entry.target);
-   else{const rec=tracks.get(entry.target);if(rec)forget(rec);}
+ // Keep only the final intersection per bubble. Passing rows need no SVG or
+ // DOM mutations (which would also wake the message and media observers).
+ const pendingBubbles=new Map();
+ let scrollAt=-Infinity,settleTimer=0;
+ function settleBubbles(){
+  settleTimer=0;
+  const remaining=90-(performance.now()-scrollAt);
+  if(remaining>0){settleTimer=setTimeout(settleBubbles,Math.ceil(remaining));return;}
+  for(const [bubble,inside] of pendingBubbles){
+   if(inside&&bubble.isConnected)mountBubble(bubble);
+   else{const rec=tracks.get(bubble);if(rec)forget(rec);}
   }
+  pendingBubbles.clear();
+ }
+ const view=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
+  for(const entry of entries)pendingBubbles.set(entry.target,entry.isIntersecting);
+  if(!settleTimer)settleBubbles();
  },{root:messages}):null;
+ if(view)messages.addEventListener('scroll',()=>{scrollAt=performance.now();},{passive:true});
  function updateMessages(){
   const next=new Set();
   for(const row of messages.children){
@@ -56,7 +70,7 @@
    if(bubble&&!bubble.querySelector(':scope > .tele-emoji-run-v127'))next.add(bubble);
   }
   for(const bubble of watched)if(!next.has(bubble)){
-   view?.unobserve(bubble);watched.delete(bubble);const rec=tracks.get(bubble);if(rec)forget(rec);
+   view?.unobserve(bubble);pendingBubbles.delete(bubble);watched.delete(bubble);const rec=tracks.get(bubble);if(rec)forget(rec);
   }
   for(const bubble of next)if(!watched.has(bubble)){watched.add(bubble);view?.observe(bubble);}
   if(!view){
@@ -130,7 +144,8 @@
   if(!next.active||owner!==next.owner){
    enabled=false;
    for(const bubble of watched)view?.unobserve(bubble);
-   watched.clear();for(const rec of tracks.values())forget(rec);
+   watched.clear();pendingBubbles.clear();clearTimeout(settleTimer);settleTimer=0;
+   for(const rec of tracks.values())forget(rec);
    memo=new WeakMap();snowElapsed=0;snowStarted=performance.now();owner=next.owner;
   }
   enabled=next.active;
