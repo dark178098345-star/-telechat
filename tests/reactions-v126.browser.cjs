@@ -7,6 +7,8 @@ const root=path.resolve(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f
   p.on('pageerror',e=>errors.push(e.message));
   await p.route('**/*',r=>r.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><meta charset="utf-8"><div id="messages"><div class="msg them" data-id="1"><div class="msg-bubble">Вот это обновление!</div><div class="msg-meta">16:24</div></div></div><div class="ctx-menu" id="ctx-menu"></div>'}));
   await p.goto('http://telechat.test');
+  await require('./emoji-assets.cjs')(p);
+  await p.route('**/emoji-presets.json*',r=>r.fulfill({json:require('../assets/emoji/emoji-presets.json')}));
   const index=read('index.html');
   for(const match of index.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g))await p.addStyleTag({content:match[1]});
   for(const match of index.matchAll(/<link[^>]+href="\.\/([^"?]+\.css)(?:\?[^" ]*)?"/g))await p.addStyleTag({content:read(match[1])});
@@ -39,7 +41,7 @@ const root=path.resolve(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f
   await p.waitForFunction(()=>!document.querySelector('.message-reaction-v36').disabled);
   await p.evaluate(()=>telechatRefreshReactionsV36());
   assert(await p.evaluate(()=>originalMessage===document.querySelector('.msg')&&originalHeart===document.querySelector('.message-reaction-v36')&&originalIcon===originalHeart.querySelector('svg')),'refresh preserves message, pill and icon nodes');
-  await p.waitForTimeout(1300);
+  await p.waitForFunction(()=>telechatEmojiMotionV128.info().active===0,null,{timeout:3000});
   assert.equal(await heart.locator('svg').evaluate(el=>el.getAnimations({subtree:true}).length),0,'no idle animation');
   assert.equal(await p.locator('[data-reaction-v36][aria-pressed=true]').getAttribute('data-reaction-v36'),'❤️');
 

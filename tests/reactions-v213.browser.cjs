@@ -15,6 +15,8 @@ async function fixture(b) {
   await require('./emoji-assets.cjs')(p);
   await p.goto('https://reaction.test/');
   await p.addStyleTag({ path: path.join(root, 'reactions-v126.css') });
+  await p.addStyleTag({ path: path.join(root, 'assets/emoji/emoji-presets.css') });
+  await p.route('**/emoji-presets.json*',r=>r.fulfill({json:require('../assets/emoji/emoji-presets.json')}));
   await p.evaluate(() => {
     window.me = { nick: 'alice' };
     window.active = 'room';
@@ -81,7 +83,8 @@ async function fixture(b) {
       },
       channel() {
         const c = {
-          on() {
+          on(type,filter,fn) {
+            c.emit=fn;
             return c;
           },
           subscribe() {
@@ -110,6 +113,16 @@ async function fixture(b) {
   const b = await chromium.launch({ channel: 'msedge', headless: true });
   try {
     let p = await fixture(b);
+    await p.evaluate(()=>{
+      const reaction={message_id:1,user_nick:'carol',emoji:'🔥',created_at:2};
+      rows.push(reaction);channels.at(-1).emit({eventType:'INSERT',new:reaction});
+    });
+    const incoming=p.locator('[data-emoji-v36="🔥"]');
+    await incoming.locator('.emoji-playing[data-effect="flicker"]').waitFor({timeout:3500});
+    assert.equal(await p.evaluate(()=>writes.length),0);
+    assert(await incoming.locator('.reaction-count-v126').evaluate(n=>n.getAnimations().length>0));
+    await p.close();
+    p=await fixture(b);
     await p.evaluate(() => {
       window.legacyHold = 0;
       const row = document.querySelector('.msg');

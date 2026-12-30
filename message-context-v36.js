@@ -15,6 +15,12 @@
   let forwardMessagesV36 = [];
   let forwardTargetsV36 = [];
   let reactionRowsV36 = new Map();
+  const remoteReactions=new Map();
+  function showReaction(id,emoji,origin){
+    const target=[...(reactionElementV126(id)?.querySelectorAll('.message-reaction-v36')||[])]
+      .find(button=>button.dataset.emojiV36===emoji);
+    if(target)window.telechatReactionArtV126?.animate(target,{reaction:true,origin});
+  }
   let reactionSubscriptionV36 = null;
   let reactionRefreshTimerV36 = 0;
   let reactionRequestV105=0;
@@ -26,7 +32,7 @@
   const reactionTokenV213=value=>value==='❤'?'❤️':String(value||'');
   function validReactionV213(value){return typeof value==='string'&&value.length<=80&&(!!window.telechatEmojiArtV127?.get(value)||/^(?:\p{Extended_Pictographic}(?:[\uFE0E\uFE0F]|\p{Emoji_Modifier})*(?:\u200D\p{Extended_Pictographic}(?:[\uFE0E\uFE0F]|\p{Emoji_Modifier})*)*)$/u.test(value));}
   const sameReactionContextV213=ctx=>ctx.generation===reactionGenerationV213&&ctx.owner===reactionAccountV213()&&ctx.key===conversationKey();
-  function reactionContextV213(force=false){const owner=reactionAccountV213(),key=conversationKey();if(force||owner!==reactionOwnerV213||key!==reactionKeyV213){reactionGenerationV213++;reactionRequestV105++;for(const controller of reactionReadsV213)controller.abort();clearTimeout(reactionRefreshTimerV36);reactionRefreshTimerV36=0;reactionRowsV36.clear();pendingReactionsV126.clear();if(force||owner!==reactionOwnerV213){const old=reactionSubscriptionV36;reactionSubscriptionV36=null;if(old)Promise.resolve().then(()=>sb.removeChannel?.(old)).catch(()=>{});}reactionOwnerV213=owner;reactionKeyV213=key;}return {owner,key,generation:reactionGenerationV213};}
+  function reactionContextV213(force=false){const owner=reactionAccountV213(),key=conversationKey();if(force||owner!==reactionOwnerV213||key!==reactionKeyV213){reactionGenerationV213++;reactionRequestV105++;for(const controller of reactionReadsV213)controller.abort();clearTimeout(reactionRefreshTimerV36);reactionRefreshTimerV36=0;reactionRowsV36.clear();remoteReactions.clear();pendingReactionsV126.clear();if(force||owner!==reactionOwnerV213){const old=reactionSubscriptionV36;reactionSubscriptionV36=null;if(old)Promise.resolve().then(()=>sb.removeChannel?.(old)).catch(()=>{});}reactionOwnerV213=owner;reactionKeyV213=key;}return {owner,key,generation:reactionGenerationV213};}
   async function reactionRequestV213(query,ms=8000,read=true){const controller=new AbortController();if(read)reactionReadsV213.add(controller);if(query.abortSignal)query=query.abortSignal(controller.signal);let timer;try{return await Promise.race([query,new Promise((_,reject)=>{timer=setTimeout(()=>{const error=Error('Нет подтверждения от сервера');error.code='REACTION_TIMEOUT';reject(error);controller.abort();},ms);controller.signal.addEventListener('abort',()=>reject(new DOMException('Cancelled','AbortError')),{once:true});})]);}finally{clearTimeout(timer);reactionReadsV213.delete(controller);}}
   const reactionInfoV126=emoji=>window.telechatReactionArtV126?.info(emoji)||{label:emoji,color:'#c5b4ee',html:''};
   let contextOpenedAtV36 = 0;
@@ -643,12 +649,21 @@
       if (pending.emoji) rows.push({message_id:pending.id, user_nick:pending.owner, emoji:pending.emoji});
       nextRows.set(id, rows);
     }
+    const previous=reactionRowsV36;
     reactionRowsV36 = nextRows;
     const elements=new Map([...document.querySelectorAll('#messages .msg')].map(element=>[element.dataset.contextKeyV36,element]));
     visibleMessagesV36.forEach((message, key) => {
       const element = elements.get(key);
       if (element) renderMessageReactionsV36(message, element);
     });
+    // Only animate a confirmed Realtime change, never the initial fetch or our own echo.
+    for(const [id,events] of remoteReactions){
+      for(const [nick,emoji] of events){
+        const matches=row=>row.user_nick===nick&&row.emoji===emoji;
+        if(nextRows.get(id)?.some(matches)&&!previous.get(id)?.some(matches))showReaction(id,emoji);
+      }
+    }
+    remoteReactions.clear();
     if (typeof ctxMsg !== 'undefined' && ctxMsg?.id) syncReactionPickerV126(ctxMsg.id);
   }
 
@@ -660,7 +675,14 @@
   function ensureReactionSubscriptionV36() {
     reactionContextV213();const owner=reactionAccountV213();if (reactionSubscriptionV36 || !owner) return;
     const channel=sb.channel('message-reactions-v36-' + owner + '-' + Date.now());reactionSubscriptionV36=channel;
-    channel.on('postgres_changes', { event: '*', schema: 'public', table: 'message_reactions' }, payload=>{if(reactionSubscriptionV36!==channel||reactionAccountV213()!==owner)return;const id=payload?.new?.message_id??payload?.old?.message_id;if(id&&!visibleMessagesV36.has('id:'+id))return;scheduleReactionRefreshV36();}).subscribe(status=>{if(status==='SUBSCRIBED'&&reactionSubscriptionV36===channel)scheduleReactionRefreshV36();});
+    channel.on('postgres_changes', { event: '*', schema: 'public', table: 'message_reactions' }, payload=>{if(reactionSubscriptionV36!==channel||reactionAccountV213()!==owner)return;const id=payload?.new?.message_id??payload?.old?.message_id;if(id&&!visibleMessagesV36.has('id:'+id))return;
+      const row=payload?.new;
+      if(id&&row?.user_nick&&row.user_nick!==owner&&validReactionV213(row.emoji)){
+        const key=String(id);
+        if(!remoteReactions.has(key))remoteReactions.set(key,new Map());
+        remoteReactions.get(key).set(row.user_nick,reactionTokenV213(row.emoji));
+      }
+      scheduleReactionRefreshV36();}).subscribe(status=>{if(status==='SUBSCRIBED'&&reactionSubscriptionV36===channel)scheduleReactionRefreshV36();});
   }
 
   function syncReactionPickerV126(messageId) {
@@ -694,12 +716,7 @@
     reactionRowsV36.set(id, optimistic);
     paintReactionV126(id);
     closeContextMenuV36();
-    if (selected) {
-      const button = [...(reactionElementV126(id)?.querySelectorAll('.message-reaction-v36') || [])]
-        .find(el => el.dataset.emojiV36 === selected);
-      window.telechatReactionArtV126?.animate(button);
-      window.exstraMotionEventsV244?.reaction(button,origin);
-    }
+    if(selected)showReaction(id,selected,origin);
     try {
       const query = selected === null
         ? sb.from('message_reactions').delete().eq('message_id', messageId).eq('user_nick', owner)

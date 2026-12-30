@@ -108,6 +108,20 @@
   if(seen.size>=1500)seen.delete(seen.values().next().value);
   seen.add(token);
  }
+ function land(svg,origin,duration,state){
+  const button=svg.closest('.message-reaction-v36'),count=button?.querySelector('.reaction-count-v126');
+  if(!count)return;
+  const r=svg.getBoundingClientRect(),x=origin?origin.x-r.x-r.width/2:0,y=origin?origin.y-r.y-r.height/2:-8;
+  state.animations.push(svg.animate([
+   {opacity:.4,transform:'translate('+x+'px,'+y+'px) scale(.65)'},
+   {opacity:1,transform:'translate('+(x*.2)+'px,'+(y*.2-22)+'px) scale(1.65)',offset:.21},
+   {opacity:1,transform:'translateY(-14px) scale(1.46)',offset:.73},
+   {transform:'translateY(2px) scale(.92)',offset:.94},
+   {transform:'none'}
+  ],{duration,easing:'ease-out'}));
+  state.animations.push(count.animate([{transform:'scale(1)'},{transform:'scale(1.4) translateY(-12%)'},
+   {transform:'scale(.95)'},{transform:'scale(1)'}],{duration:300,easing:'ease-out'}));
+ }
  function drain(){
   if(!ready||paused()||blocked())return;
   for(const [svg,job] of queue){
@@ -127,6 +141,7 @@
    const animation=body?.getAnimations().find(a=>a.animationName==='em-'+entry.preset);
    if(!animation){stop(svg);continue;}
    if(job.enter)state.animations.push(...svg.getAnimations().filter(a=>a.animationName==='em-enter'));
+   if(job.reaction)land(svg,job.origin,entry.duration,state);
    state.animations.push(animation);
    animation.finished.then(finish,finish);
   }
