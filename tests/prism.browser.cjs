@@ -87,6 +87,36 @@ async function capture(browser,width){
     await p.evaluate(()=>releaseRead());
   }
   await p.waitForSelector('#messages .msg');
+  const neutral=async selectors=>assert.deepEqual(await p.evaluate(selectors=>{
+    const failures=[];
+    for(const selector of selectors){
+      const el=document.querySelector(selector);
+      if(!el){failures.push('missing '+selector);continue;}
+      const s=getComputedStyle(el);
+      for(const c of [s.backgroundColor,s.borderTopColor]){
+        if(new Set(c.match(/\d+/g).slice(0,3)).size>1)failures.push(selector+' '+c);
+      }
+      if(s.backgroundImage!=='none')failures.push(selector+' gradient');
+    }
+    return failures;
+  },selectors),[]);
+  await p.evaluate(()=>toggleChatSearch());
+  await p.locator('#chat-search-inp').waitFor();
+  if(!phone)await p.locator('#chat-identity').hover();
+  await snap('search');
+  await neutral(['#chat-identity','#chat-search-bar','#chat-search-inp']);
+  assert.equal(await p.locator('#chat-search-bar > span:first-child').evaluate(el=>getComputedStyle(el).filter),'grayscale(1)');
+  await p.evaluate(()=>{closeChatSearch();return openUserProfile('bob');});
+  await p.locator('#profile-mute-v74').waitFor();
+  await snap('privacy');
+  await neutral(['#profile-mute-v74','#profile-mute-v74 span','#profile-block-v74','#shared-media-profile-v152']);
+  await p.evaluate(()=>{closeUserProfile();telechatActivityV124.open();});
+  await p.locator('#activity-dialog-v124[open]').waitFor();
+  await p.locator('#stats-progress-v124').evaluate(el=>{el.value=40;});
+  await snap('stats');
+  await neutral(['#activity-dialog-v124','.stats-hero-v124','.stats-orbit-v124','.stats-grid-v124 section','.stats-storage-box-v124','.stats-refresh-v124']);
+  assert.equal(await p.locator('#stats-progress-v124').evaluate(el=>getComputedStyle(el).appearance),'none');
+  await p.evaluate(()=>document.querySelector('#activity-dialog-v124').close());
   await p.locator('#msg-input').fill('Привет!');
   await p.waitForSelector('#input-area .send-btn');
   await snap('chat');

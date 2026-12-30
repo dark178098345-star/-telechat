@@ -89,7 +89,7 @@ function ratio(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.0
    assert.equal(await p.evaluate(()=>exstraThemesV175.getState().theme),'custom','New choices survive the one-time switch');
    assert.deepEqual(errors,[]);await p.close();
   }
-  for(const file of ['./theme-presets-v175.css?v=175','./theme-presets-v175.js?v=280','./graphite-v275.css?v=288']){assert(read('index.html').includes(file));assert(read('sw.js').includes(file));}
+  for(const file of ['./theme-presets-v175.css?v=175','./theme-presets-v175.js?v=280','./graphite-v275.css?v=289']){assert(read('index.html').includes(file));assert(read('sw.js').includes(file));}
   console.log('PASS v175 themes: 15 palettes + custom, real colours/contrast, 320–1440 fit, legacy nodes, account persistence, invalid storage, wallpapers/message prefs, no music progress restyle loop.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

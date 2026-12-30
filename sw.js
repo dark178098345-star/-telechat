@@ -1,8 +1,8 @@
-const CACHE_NAME='telechat-shell-v288-connection';
+const CACHE_NAME='telechat-shell-v289-amoled';
 const appBasePath=new URL('./',self.location.href).pathname;
 const APP_SHELL=[
   './prism-v273.css?v=274',
-  './graphite-v275.css?v=288',
+  './graphite-v275.css?v=289',
   './amoled-stars.svg?v=279',
   './amoled-moon.svg?v=280',
   './prism-v273.svg?v=273',

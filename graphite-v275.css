@@ -30,6 +30,69 @@ body[data-theme-v175=amoled] ::selection { background: #515151; color: white }
 body[data-theme-v175=amoled] ::-webkit-scrollbar-thumb { background: #383838 !important }
 body[data-theme-v175=amoled] :focus-visible { outline-color: #aaa }
 
+/* Legacy surfaces with fixed violet fills. Keep semantic warnings and avatar art. */
+html body[data-theme-v175=amoled] #chat-screen #chat-identity {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+html body[data-theme-v175=amoled] #chat-screen #chat-identity:is(:hover,:focus-visible),
+html body[data-theme-v175=amoled] #chat-screen #chat-search-inp,
+html body[data-theme-v175=amoled] #user-profile-modal #shared-media-profile-v152,
+html body[data-theme-v175=amoled] #user-profile-modal .user-profile-actions .modal-btn.secondary:not(.moderation-profile-btn),
+html body[data-theme-v175=amoled] #user-profile-privacy-v74 button,
+html body[data-theme-v175=amoled] :is(#stats-open-v124,#storage-notice-v124),
+html body[data-theme-v175=amoled] #activity-dialog-v124 :is(.stats-hero-v124,.stats-grid-v124 section,.stats-storage-box-v124) {
+  background: var(--pr-field) !important;
+  color: var(--text);
+  border-color: var(--border) !important;
+  box-shadow: none !important;
+}
+html body[data-theme-v175=amoled] #chat-screen #chat-search-bar {
+  background: var(--pr-base) !important;
+  border-color: var(--border) !important;
+  color: var(--text2) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html body[data-theme-v175=amoled] #chat-screen #chat-search-inp:focus { border-color: var(--pr-focus) !important }
+body[data-theme-v175=amoled] #chat-search-inp::placeholder { color: var(--text2) }
+body[data-theme-v175=amoled] #chat-search-bar > span:first-child { filter: grayscale(1) }
+html body[data-theme-v175=amoled] #chat-identity #chat-av:not(.v74-blocked-avatar) { border-color: var(--border) !important }
+html body[data-theme-v175=amoled] #user-profile-privacy-v74 button:is(:hover,.active),
+html body[data-theme-v175=amoled] #user-profile-privacy-v74 #profile-mute-v74 span,
+body[data-theme-v175=amoled] #activity-dialog-v124 :is(.stats-orbit-v124,button),
+body[data-theme-v175=amoled] #storage-notice-v124 button {
+  background: var(--pr-plate) !important;
+  border-color: var(--pr-button) !important;
+  color: var(--text);
+}
+body[data-theme-v175=amoled] #user-profile-privacy-v74 button#profile-block-v74 { color: #f0bec8 }
+html body[data-theme-v175=amoled] #user-profile-privacy-v74 #profile-mute-v74.active span,
+body[data-theme-v175=amoled] #activity-dialog-v124 button:hover {
+  color: var(--pr-base);
+  background: var(--pr-light) !important;
+}
+html body[data-theme-v175=amoled] #activity-dialog-v124 {
+  background: var(--pr-base);
+  color: var(--text);
+  border-color: var(--pr-button);
+}
+body[data-theme-v175=amoled] #activity-dialog-v124::backdrop { background: #000b }
+body[data-theme-v175=amoled] #activity-dialog-v124 :is(header small,p,.stats-grid-v124 span,details),
+body[data-theme-v175=amoled] :is(#stats-open-v124 small,#storage-notice-v124 p) { color: var(--text2) }
+body[data-theme-v175=amoled] #activity-dialog-v124 summary { color: var(--text) }
+body[data-theme-v175=amoled] #activity-dialog-v124 :focus-visible { outline-color: var(--pr-key) }
+body[data-theme-v175=amoled] #stats-progress-v124 {
+  -webkit-appearance: none;
+  appearance: none;
+  accent-color: var(--pr-light);
+  background: var(--pr-button);
+}
+body[data-theme-v175=amoled] #stats-progress-v124::-webkit-progress-bar { background: var(--pr-button) }
+body[data-theme-v175=amoled] #stats-progress-v124::-webkit-progress-value { background: var(--pr-light) }
+body[data-theme-v175=amoled] #stats-progress-v124::-moz-progress-bar { background: var(--pr-light) }
+
 /* AMOLED is a display override: custom wallpapers, colours and bubble styles
    stay saved and are visible again as soon as another theme is selected. */
 html body[data-theme-v175=amoled] #chat-screen.active #empty-state,
