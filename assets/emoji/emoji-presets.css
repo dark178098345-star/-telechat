@@ -1,0 +1,76 @@
+/* Animate the artwork inside the control, leaving hover scale and hit area alone. */
+@media (prefers-reduced-motion:no-preference) {
+  .tele-emoji-art-v127.emoji-playing > [data-emoji-part="body"] {
+    transform-box:fill-box;
+    transform-origin:50% var(--pivot,50%);
+    will-change:transform,opacity,filter;
+    animation:var(--emoji-effect,em-pop) var(--emoji-time,850ms) ease-in-out 1 both !important;
+    animation-play-state:var(--emoji-state,running) !important;
+  }
+  .emoji-playing[data-effect="wave"],.emoji-playing[data-effect="flicker"],.emoji-playing[data-effect="flex"] {--pivot:86%}
+}
+/* The artwork's resting pose supplies the implicit first and last frames. */
+@keyframes em-heartbeat {
+  10%,49% {transform:scale(1.18);filter:brightness(1.13)}
+  18%,57% {transform:scale(.97)}
+  26%,65% {transform:scale(1.08)}
+  38%,82% {transform:scale(1)}
+}
+@keyframes em-flicker {
+  9%,37%,70% {transform:scale(.94,1.12) skewX(-5deg);filter:brightness(1.18)}
+  18%,51%,81% {transform:scale(1.06,.94) skewX(4deg);filter:brightness(.96)}
+  28%,62%,91% {transform:rotate(-3deg) scale(.98,1.05);filter:brightness(1.08)}
+}
+@keyframes em-wave {
+  12%,45%,78% {transform:rotate(-17deg)}
+  28%,62% {transform:rotate(16deg)}
+  90% {transform:rotate(5deg)}
+}
+@keyframes em-clap {
+  10%,38%,66% {transform:rotate(-8deg) scale(1.1,.98)}
+  18%,46%,74% {transform:rotate(5deg) scale(.84,1.06);filter:brightness(1.2)}
+  24%,52%,80% {transform:scale(1.03)}
+}
+@keyframes em-pop {
+  15% {transform:scale(1.07,.91)}
+  42% {transform:translateY(-12%) scale(.97,1.1)}
+  64% {transform:translateY(2%) scale(1.05,.95)}
+  81% {transform:translateY(-3%)}
+}
+@keyframes em-shake {
+  12%,39%,66% {transform:translate(-4%,-6%) rotate(-8deg)}
+  25%,52%,79% {transform:translate(4%,1%) rotate(7deg)}
+  91% {transform:rotate(-3deg)}
+}
+@keyframes em-wobble {
+  18% {transform:rotate(-16deg)}
+  43% {transform:rotate(13deg)}
+  64% {transform:rotate(-8deg)}
+  83% {transform:rotate(4deg)}
+}
+@keyframes em-flex {
+  20% {transform:rotate(8deg) scale(.94)}
+  42%,68% {transform:rotate(-13deg) scale(1.15)}
+  55% {transform:rotate(-8deg) scale(1.04)}
+}
+@keyframes em-twinkle {
+  20%,68% {transform:scale(1.09) rotate(-8deg);filter:brightness(1.32)}
+  44% {transform:rotate(6deg);filter:brightness(.95)}
+}
+@keyframes em-float {
+  36% {transform:translateY(-11%) rotate(-6deg)}
+  74% {transform:translateY(2%) rotate(3deg)}
+}
+@keyframes em-spin {
+  14% {transform:rotate(-12deg) scale(.92)}
+  78% {transform:rotate(372deg) scale(1.07)}
+  100% {transform:rotate(360deg)}
+}
+@keyframes em-tilt {
+  32%,50% {transform:rotate(-13deg) translateY(-4%)}
+  78% {transform:rotate(4deg)}
+}
+@keyframes em-pulse {
+  28%,70% {transform:scale(1.14);filter:brightness(1.12)}
+  48% {transform:scale(.99);opacity:.92}
+}
