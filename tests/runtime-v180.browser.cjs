@@ -6,13 +6,18 @@ const { chromium } = require('playwright');
 const root = path.resolve(__dirname, '..');
 function musicWav(){const b=Buffer.alloc(44+320000);b.write('RIFF');b.writeUInt32LE(b.length-8,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(8000,24);b.writeUInt32LE(16000,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(b.length-44,40);return b;}
 
-function fixtureClient() {
+function fixtureClient(options) {
   const users = [
     { nick: 'alice', name: 'Alice', pass: 'fixture-only', av: 0, status: '', bio: 'Fixture profile', banner: 'preset:cosmos', role: 'user', session_version: 0, last_seen: Date.now() - 120000 },
     { nick: 'bob', name: 'Bob', av: 1, status: '', bio: 'Fixture peer', banner: 'preset:cosmos', role: 'admin', last_seen: Date.now() - 120000 }
   ];
   window.fixtureProfileStatus = (nick, status) => { const user = users.find(user => user.nick === nick); if (user) user.status = status; };
   const messages = Array.from({ length: 100 }, (_, i) => ({ id: i + 1, chat_key: 'alice_bob', from_nick: i % 2 ? 'alice' : 'bob', text: 'Fixture message ' + i, ts: Date.now() - 200000 + i * 1000, deleted: false, read_by: [] }));
+  if(options?.secondChat){
+    users.push({...users[1],nick:'eve',name:'Eve'});
+    messages.push(...messages.map(m=>({...m,id:m.id+200,chat_key:'alice_eve',ts:m.ts-100,
+      from_nick:m.from_nick==='bob'?'eve':'alice',text:'Eve: '+m.text})));
+  }
   const music=[{id:'00000000-0000-4000-8000-000000000001',url:'https://audio.test/runtime.wav',title:'Runtime music',artist:'Fixture',author_nick:'alice',duration:20,source:'upload',created_at:new Date().toISOString()}];
   const match = (row, filters) => filters.every(([op, field, value]) => op === 'eq' ? row[field] === value : op === 'neq' ? row[field] !== value : op === 'in' ? value.includes(row[field]) : op === 'lt' ? row[field] < value : op === 'gte' ? row[field] >= value : true);
   const reply = value => { let q; q = new Proxy({ then(resolve, reject) { return Promise.resolve({ data: value, error: null }).then(resolve, reject); } }, { get(target, key) { return key in target ? target[key] : () => q; } }); return q; };

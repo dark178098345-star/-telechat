@@ -7,7 +7,7 @@ const root=path.resolve(__dirname,'..');
   const p=await b.newPage({viewport:{width:1280,height:820},serviceWorkers:'block'});
   p.setDefaultTimeout(6000);
   const errors=[];p.on('pageerror',e=>errors.push(e.message));
-  await p.addInitScript(fixtureClient);
+  await p.addInitScript(fixtureClient,{secondChat:true});
   await p.route('**/*',r=>{
    const u=new URL(r.request().url());
    if(u.hostname.endsWith('.supabase.co'))return r.fulfill({json:[]});
@@ -88,6 +88,35 @@ const root=path.resolve(__dirname,'..');
   await settle();
   await p.locator('#active-chat .back-btn').click();
   await p.locator('#active-chat').waitFor({state:'hidden'});
+  await p.waitForSelector('#contacts-list .contact[data-nick="eve"]');
+  const switches=await p.evaluate(async()=>{
+    const host=document.getElementById('active-chat'),box=document.getElementById('messages');
+    const pick=nick=>document.querySelector('#contacts-list .contact[data-nick="'+nick+'"] .contact-name').click();
+    const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+    const frames=[];
+    pick('bob');
+    const entry=host.getAnimations().length;
+    for(const delay of [50,500,500,500,500,110,110,110,110]){
+      await sleep(delay);
+      pick(frames.length%2?'bob':'eve');
+      await new Promise(requestAnimationFrame);
+      frames.push([host.getAnimations().length,+getComputedStyle(host).opacity]);
+    }
+    await sleep(500);
+    const last=box.dataset.chatKeyV51;
+    host.querySelector('.back-btn').click();
+    await sleep(50);
+    pick('bob');
+    return {entry,frames,last};
+  });
+  console.log('Chat transitions:',switches);
+  assert(switches.entry>0);
+  assert(switches.frames.every(([animations,opacity])=>animations===0&&opacity===1));
+  assert.equal(switches.last,'alice_eve');
+  await p.waitForFunction(()=>currentChat==='bob'&&document.getElementById('messages').dataset.chatKeyV51==='alice_bob');
+  await p.waitForTimeout(480);
+  assert(await p.locator('#active-chat:not([data-await-chat]) #messages .msg').last().isVisible());
+  assert.equal(await p.locator('.flight-shell').count(),0);
   assert(!await p.evaluate(()=>document.documentElement.hasAttribute('data-flight-locked')));
   assert.deepEqual(errors,[]);
   console.log('PASS: shared profile and return');

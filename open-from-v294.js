@@ -49,6 +49,7 @@
   function finish(run){
     if(run.done)return;
     run.done=true;
+    run.release?.();
     run.jobs.forEach(job=>job.cancel());
     run.cleanup.reverse().forEach(fn=>fn());
     if(active===run)active=null;
@@ -193,7 +194,7 @@
     };
     run.apply=apply;
     monitor(run);
-    const useNative=document.startViewTransition && !options.menu && !options.start && full() &&
+    const useNative=document.startViewTransition && !options.menu && !options.start && !options.alreadyOpen && full() &&
       (back?rect(target)&&(rect(resolve(source))||options.restore):run.start);
     let ready;
     try{
@@ -206,7 +207,17 @@
         flip(run);
       }
     }catch(e){finish(run);throw e;}
-    run.finished=Promise.resolve(ready).then(()=>Promise.allSettled(run.jobs.map(a=>a.finished))).finally(()=>{
+    // A cancelled CSS animation can return a fresh, never-settling finished promise.
+    // The transition already owns its pseudo-elements. Only wait on live WAAPI jobs.
+    const played=Promise.resolve(ready).then(()=>Promise.allSettled(
+      run.jobs.filter(a=>!a.animationName&&a.playState!=='idle').map(a=>a.finished)
+    ));
+    const released=new Promise(resolve=>{
+      const timer=setTimeout(()=>{run.vt?.skipTransition();resolve();},900);
+      run.release=()=>{clearTimeout(timer);resolve();};
+      if(run.done)run.release();
+    });
+    run.finished=Promise.race([played,released]).finally(()=>{
       if(!run.done && back)apply();
       finish(run);
     });
@@ -214,7 +225,7 @@
   }
   function openFrom(source,opener,options={}){
     let target;
-    const run=transaction(source,null,options,false,()=>{
+    const run=options.alreadyOpen?{target:opener(),finished:Promise.resolve()}:transaction(source,null,options,false,()=>{
       target=opener();
       if(!options.target && target instanceof Element)options.target=target;
     });
@@ -298,27 +309,33 @@
       },{once:true});
     });
   }
-  function chatStart(host){
+  function chatStart(host,wasOpen){
     const row=press?.row;
+    // Invalidate any pending Back before cancelling its animation: stop() can run its callback.
     chat=null;
-    if(!row||!press.start)return false;
+    if(active?.target===host)stop();
+    if(!row||(!wasOpen&&!press.start))return false;
     const key=row.dataset.chatKey;
     const source=()=>row.isConnected&&row.dataset.chatKey===key?row:
       key&&document.querySelector('#contacts-list [data-chat-key="'+CSS.escape(key)+'"]');
-    const handle=openFrom(source,()=>host,{start:press.start,blocks:'.chat-header,#messages,.composer-shell'});
+    // Switching conversations reuses a visible pane. Only animate entry from the list.
+    const handle=openFrom(source,()=>host,{alreadyOpen:wasOpen,start:press.start,blocks:'.chat-header,#messages,.composer-shell'});
     chat={source,handle};
     return true;
   }
   function back(){
-    const s=chat;if(!s)return;
-    chat=null;
-    s.handle.close(()=>{window.goBack();refocus(s.source());});
+    const s=chat;if(!s||s.closing)return;
+    s.closing=true;
+    s.handle.close(()=>{
+      if(chat!==s)return;
+      chat=null;window.goBack();refocus(s.source());
+    });
   }
   window.addEventListener('click',event=>{
     const el=event.target;
     if(!el.closest)return;
     const row=el.closest('#contacts-list .contact');
-    press={row,start:row?rect(row):null,button:el.closest('button,[role=button]')};
+    press={row,start:row&&byId('active-chat')?.style.display!=='flex'?rect(row):null,button:el.closest('button,[role=button]')};
     const token=press;
     setTimeout(()=>{if(press===token)press=null},0);
     if(current?.host?.contains(el)){

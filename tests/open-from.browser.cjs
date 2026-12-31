@@ -23,6 +23,13 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    await p.evaluate(()=>end());
    assert(await p.evaluate(()=>panel.hidden&&!document.querySelector('.flight-shell')));
   }
+  await p.evaluate(()=>{
+    start();
+    panel.getAnimations().forEach(job=>job.pause());
+    return handle.finished;
+  });
+  assert(await p.evaluate(()=>!panel.style.willChange&&!document.querySelector('.flight-shell')));
+  await p.evaluate(()=>end());
   for(const mode of ['lite','off','full']){
    await p.emulateMedia({reducedMotion:mode==='full'?'reduce':'no-preference'});
    assert.equal(await p.evaluate(m=>{
