@@ -1,10 +1,10 @@
-const CACHE_NAME='telechat-shell-v291-readers';
+const CACHE_NAME='telechat-shell-v292-constellation';
 const appBasePath=new URL('./',self.location.href).pathname;
 const APP_SHELL=[
   './prism-v273.css?v=274',
-  './graphite-v275.css?v=289',
+  './graphite-v275.css?v=292',
   './amoled-stars.svg?v=279',
-  './amoled-moon.svg?v=280',
+  './amoled-moon.svg?v=292',
   './prism-v273.svg?v=273',
   './acrylic-surfaces-v231.css?v=231',
   './mesh-art-v229.js?v=229',

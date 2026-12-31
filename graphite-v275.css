@@ -97,7 +97,7 @@ body[data-theme-v175=amoled] #stats-progress-v124::-moz-progress-bar { backgroun
    stay saved and are visible again as soon as another theme is selected. */
 html body[data-theme-v175=amoled] #chat-screen.active #empty-state,
 html body[data-theme-v175=amoled] #chat-screen.active #active-chat #messages.messages {
-  background: url("./amoled-moon.svg?v=280") 64% 9% / clamp(154px,26vmin,292px) auto no-repeat,
+  background: url("./amoled-moon.svg?v=292") 64% 9% / clamp(154px,26vmin,292px) auto no-repeat,
               #000 url("./amoled-stars.svg?v=279") repeat !important;
 }
 html body[data-theme-v175=amoled] #chat-screen.active #active-chat #messages {
