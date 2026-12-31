@@ -1,8 +1,8 @@
-const CACHE_NAME='telechat-shell-v295-flight';
+const CACHE_NAME='telechat-shell-v296-flight';
 const appBasePath=new URL('./',self.location.href).pathname;
 const APP_SHELL=[
   './open-from-v294.css?v=295',
-  './open-from-v294.js?v=295',
+  './open-from-v294.js?v=296',
   './prism-v273.css?v=274',
   './graphite-v275.css?v=292',
   './amoled-stars.svg?v=279',

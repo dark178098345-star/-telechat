@@ -7,7 +7,13 @@
   const rect=el=>{
     if(!el?.isConnected)return;
     const r=el.getBoundingClientRect();
-    if(r.width && r.height && r.bottom>0 && r.right>0 && r.left<innerWidth && r.top<innerHeight)return r;
+    if(!r.width||!r.height||r.bottom<=0||r.right<=0||r.left>=innerWidth||r.top>=innerHeight)return;
+    const list=el.closest('#contacts-list,#messages,.stories-list-v115');
+    if(list){
+      const b=list.getBoundingClientRect();
+      if(r.bottom<=b.top||r.top>=b.bottom||r.right<=b.left||r.left>=b.right)return;
+    }
+    return r;
   };
   const delta=(a,b)=>`translate(${a.x-b.x}px,${a.y-b.y}px) scale(${a.width/b.width},${a.height/b.height})`;
   const resolve=x=>typeof x==='function'?x():x;
@@ -89,7 +95,7 @@
     const count=run.cleanup.length;
     for(const [name,node] of Object.entries(first)){
       sizes[name]=rect(node);
-      if(sizes[name])mark(run,name,node);
+      if(sizes[name] && !(name==='box'&&node===first.face))mark(run,name,node);
     }
     const change=()=>{
       if(run.done)return;
@@ -100,10 +106,13 @@
       for(const [name,node] of Object.entries(last)){
         const a=sizes[name],b=rect(node);
         if(!a||!b)continue;
-        mark(run,name,node);
+        const faceOnly=name==='box'&&node===last.face;
+        if(!faceOnly)mark(run,name,node);
         const prop='--flight-'+name;
-        root.style.setProperty(prop+'-a',`translate(${a.x}px,${a.y}px) scale(${a.width/b.width},${a.height/b.height})`);
-        root.style.setProperty(prop+'-b',`translate(${b.x}px,${b.y}px)`);
+        const base=faceOnly?a:b;
+        for(const [suffix,r] of [['-a',a],['-b',b]]){
+          root.style.setProperty(prop+suffix,`translate(${r.x}px,${r.y}px) scale(${r.width/base.width},${r.height/base.height})`);
+        }
         run.cleanup.push(()=>{root.style.removeProperty(prop+'-a');root.style.removeProperty(prop+'-b');});
       }
       if(!run.back)cascade(run);
@@ -202,6 +211,18 @@
     });
   }
   if(modal){
+    document.addEventListener('click',event=>{
+      const avatar=event.target.closest?.('#contacts-list .contact .av,#chat-av,.message-avatar-v189');
+      if(!avatar||event.defaultPrevented||modal.classList.contains('show'))return;
+      const row=avatar.closest('.contact');
+      if(row && row.dataset.chatKind!=='private')return;
+      const header=avatar.id==='chat-av';
+      if(header && typeof currentRoom!=='undefined' && currentRoom)return;
+      const nick=header?currentChat:row?.dataset.nick||avatar.dataset.sender;
+      if(!nick||!window.openUserProfile)return;
+      event.preventDefault();event.stopImmediatePropagation();
+      profile(avatar,()=>window.openUserProfile(nick),{focus:header?avatar.closest('#chat-identity'):avatar});
+    },true);
     new MutationObserver(()=>{
       if(!modal.classList.contains('show')){
         delete modal.dataset.flightProfile;

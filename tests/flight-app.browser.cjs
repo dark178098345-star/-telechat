@@ -34,6 +34,20 @@ const root=path.resolve(__dirname,'..');
   await p.waitForFunction(()=>!document.documentElement.hasAttribute('data-flight'));
   assert(await view.evaluate(e=>e===document.activeElement));
   await p.locator('.pq-close').click();
+  const row=p.locator('#contacts-list .contact[data-chat-kind="private"]').first();
+  const checkProfile=async(source,close)=>{
+    await source.click();
+    await p.waitForSelector('#user-profile-modal.show[data-flight-profile]');
+    await p.waitForFunction(()=>!document.documentElement.hasAttribute('data-flight'));
+    await close();
+    await p.locator('#user-profile-modal.show').waitFor({state:'hidden'});
+    await p.waitForFunction(()=>!document.documentElement.hasAttribute('data-flight'));
+  };
+  await checkProfile(row.locator('.av').first(),()=>p.locator('.user-profile-close').click());
+  await row.locator('.contact-name').click();
+  await p.waitForSelector('.message-avatar-v189');
+  await checkProfile(p.locator('#chat-av'),()=>p.mouse.click(8,8));
+  await checkProfile(p.locator('.message-avatar-v189').last(),()=>p.keyboard.press('Escape'));
   assert.deepEqual(errors,[]);
   console.log('PASS: shared profile and return');
  }finally{await b.close()}
