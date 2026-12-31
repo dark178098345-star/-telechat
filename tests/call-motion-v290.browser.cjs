@@ -65,6 +65,30 @@ const root=path.resolve(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f
     await p.evaluate(()=>{signal.gain.value=0;});
     await p.waitForFunction(()=>!document.querySelector('#call-member-bob.speaking')&&!document.querySelector('#call-member-bob .voice-call-avatar').style.transform);
     await p.evaluate(()=>telechatCallsV32.closePreview());
+    await p.evaluate(async()=>{
+      await telechatCallsV32.preview('active','bob',true);
+      const ctx=signal.context;
+      window.voices=['alice','bob','tele'].map(nick=>{
+        const out=ctx.createMediaStreamDestination(),gain=ctx.createGain(),tone=ctx.createOscillator();
+        gain.gain.value=nick==='tele'?0:.35;
+        tone.connect(gain).connect(out);tone.start();testVoice(out.stream,nick);
+        return gain;
+      });
+    });
+    await p.waitForFunction(()=>document.querySelectorAll('.group-call .speaking').length===2);
+    const poses=()=>p.evaluate(()=>['alice','bob','tele'].map(nick=>
+      getComputedStyle(document.querySelector('#call-member-'+nick+' .voice-call-avatar')).transform));
+    const before=await poses();
+    await p.waitForTimeout(85);
+    const after=await poses();
+    assert.notEqual(before[0],after[0]);
+    assert.notEqual(before[1],after[1]);
+    assert.equal(after[2],'none');
+    await p.evaluate(()=>{voices[0].gain.value=voices[1].gain.value=0;voices[2].gain.value=.35;});
+    await p.waitForFunction(()=>document.querySelector('#call-member-tele.speaking') &&
+      [...document.querySelectorAll('.group-call .voice-call-avatar')].filter(e=>e.style.transform).length===1);
+    assert.deepEqual((await poses()).slice(0,2),['none','none']);
+    await p.evaluate(()=>telechatCallsV32.closePreview());
     assert.deepEqual(errors,[]);
     console.log('PASS call: voice, silence, reduced motion, minimize, restore, dots and sakura');
   }finally{await browser.close();}

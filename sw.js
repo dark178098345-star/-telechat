@@ -1,4 +1,4 @@
-const CACHE_NAME='telechat-shell-v292-constellation';
+const CACHE_NAME='telechat-shell-v293-group-voice';
 const appBasePath=new URL('./',self.location.href).pathname;
 const APP_SHELL=[
   './prism-v273.css?v=274',
@@ -245,7 +245,7 @@ const APP_SHELL=[
   './message-send-animation-v35.css?v=244',
   './message-send-animation-v35.js?v=244',
   './voice-calls-v32.css?v=72',
-  './voice-calls-v32.js?v=290',
+  './voice-calls-v32.js?v=293',
   './glass-context-v36.css?v=36',
   './desktop-notifications-v37.js?v=214',
   './voice-send-v38.js?v=125',

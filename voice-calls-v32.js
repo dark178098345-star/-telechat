@@ -878,6 +878,7 @@
 
   function measureSpeakingV32(now){
     const animate=!reduceCallMotion?.matches&&!['off','lite'].includes(document.body.dataset.uiMotionV184);
+    const group=byId('voice-call-overlay')?.dataset.group==='true';
     for(const meter of meterSources){
       const person=byId(meter.targetId);
       if(!person)continue;
@@ -907,6 +908,15 @@
         meter.level=meter.phase=0;avatar.style.removeProperty('transform');continue;
       }
       meter.phase+=dt*(.0062+.002*meter.energy);
+      if(group){
+        // Keep small group portraits at full size; only shake the active speaker.
+        const phase=meter.phase*4;
+        const sway=Math.sin(phase)*meter.level;
+        const bob=Math.sin(phase*1.6)*meter.level;
+        avatar.style.transform='translate3d('+(sway*3.6).toFixed(2)+'%,'+(bob*2.4).toFixed(2)+
+          '%,0) rotate('+(sway*5).toFixed(2)+'deg)';
+        continue;
+      }
       const a=meter.level,wave=Math.sin(meter.phase),beat=Math.sin(2*meter.phase-.9);
       const lean=person.classList.contains('local')?1:-1;
       const scale=1-a*(.075-.065*beat);
