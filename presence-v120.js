@@ -79,7 +79,7 @@
       await request('PATCH',endpoint(s,stamp),{ts:stamp},terminal);
       await persistMusic(s,snapshot,terminal);
       if(session!==s)return;s.persistedAt=now();retryDelay=1000;
-      if(snapshot.state==='online'&&now()-lastLegacyWrite>25000){lastLegacyWrite=now();sb.from('users').update({last_seen:snapshot.at}).eq('nick',s.nick).lt('last_seen',snapshot.at).then(result=>{if(result.error)lastLegacyWrite=0;}).catch(()=>{lastLegacyWrite=0;});}
+      if(snapshot.leftActive||(snapshot.state==='online'&&now()-lastLegacyWrite>25000)){lastLegacyWrite=now();sb.from('users').update({last_seen:snapshot.at}).eq('nick',s.nick).lt('last_seen',snapshot.at).then(result=>{if(result.error)lastLegacyWrite=0;}).catch(()=>{lastLegacyWrite=0;});}
     }catch(_){if(session!==s||shutdown||navigator.onLine===false)return;clearTimeout(retryTimer);retryTimer=setTimeout(()=>publish(true),retryDelay);retryDelay=Math.min(15000,retryDelay*2);}
   }
   async function trackLatest(){if(tracking||!connected||!channel)return;tracking=true;const ownChannel=channel;
@@ -87,15 +87,27 @@
   }
   function publish(force=false){ensureAccount();const s=session;if(!s)return Promise.resolve();const kind=stateKind(),listening=kind!=='offline'&&listeningHere(),changed=s.state!==kind||s.listening!==listening;if(!force&&!changed&&now()-s.sentAt<(kind==='background'?45000:25000))return Promise.resolve();
     if(force&&!changed&&now()-s.sentAt<250)return Promise.resolve();
+    const leftActive=s.state==='online'&&kind!=='online';
     s.at=Math.max(Math.floor(now()),s.at+1);s.state=kind;s.listening=listening;s.musicUsed=s.musicUsed||listening;s.sentAt=now();const snapshot={key:s.key,nick:s.nick,device:s.device,state:kind,at:s.at,listening};
     syncOwn({chat_key:s.key,nick:s.nick,ts:model.encode(s.at,kind)});pendingTrack=snapshot;trackLatest();
     if(s.musicUsed)syncOwn({chat_key:musicKey(s.key),nick:s.nick,ts:musicStamp(s.at,listening?kind:'offline')});
-    return persist(s,snapshot,document.hidden||shutdown);
+    return persist(s,{...snapshot,leftActive},document.hidden||shutdown);
   }
   function syncLive(ownChannel){if(channel!==ownChannel||!connected)return;const next=new Map();
     for(const entries of Object.values(ownChannel.presenceState()))for(const item of entries||[]){const at=Number(item.at);if(typeof item.key!=='string'||!item.key.startsWith(model.PREFIX)||!normalize(item.nick)||!['online','background','offline'].includes(item.state)||!Number.isSafeInteger(at)||at<=0||at>now()+15000)continue;const old=next.get(item.key);if(!old||at>old.at)next.set(item.key,{key:item.key,nick:normalize(item.nick),device:item.device==='phone'?'phone':'pc',state:item.state,at,listening:typeof item.listening==='boolean'?item.listening:undefined});}
-    for(const [key,old] of live){const nextItem=next.get(key);if(!nextItem){departed.set(key,{at:now(),state:old.state});if(old.state==='online')seen.set(old.nick,Math.max(seen.get(old.nick)||0,now()));}else if(old.state==='online'&&nextItem.state!=='online')seen.set(old.nick,Math.max(seen.get(old.nick)||0,nextItem.at));}
-    live.clear();for(const [key,item] of next){live.set(key,item);departed.delete(key);}
+    for(const [key,old] of live){
+      const item=next.get(key);
+      // The time we noticed a dropped socket is not proof of activity.
+      if(!item)departed.set(key,{at:now(),confirmed:old.at,state:old.state});
+      else if(item.at<old.at)next.set(key,old);
+      else if(old.state==='online'&&item.state!=='online')seen.set(old.nick,Math.max(seen.get(old.nick)||0,item.at));
+    }
+    live.clear();
+    for(const [key,item] of next){
+      if(item.at<=(departed.get(key)?.confirmed||0))continue;
+      live.set(key,item);departed.delete(key);
+      if(item.state==='online')seen.set(item.nick,Math.max(seen.get(item.nick)||0,item.at));
+    }
     schedulePaint();
   }
   function connect(){if(!session||channel||shutdown||closingChannel)return;const version=generation;connectionFailed=false;
@@ -146,9 +158,24 @@
   function schedulePaint(){if(paintTimer||document.hidden)return;paintTimer=setTimeout(()=>{paintTimer=0;paint();},40);}
   function avatar(node,v){if(!node)return;node.classList.toggle('av-online',v.state==='online');node.classList.toggle('av-background-v101',v.state==='background');}
   function badge(node,v){let moon=node?.querySelector('.presence-moon-v101');if(v.state!=='background'){moon?.remove();return;}if(node&&!moon){moon=document.createElement('span');moon.className='presence-moon-v101';moon.textContent='☾';moon.title='Приложение в фоне';moon.setAttribute('aria-label',moon.title);node.append(moon);}}
+  const labelTimers=new WeakMap();
   function status(node,v,isProfile=false,nick=''){
     if(!node)return;
-    const hint=v.state==='unknown'?(v.lastSeen?'Последняя подтверждённая активность. ':'')+(v.reason==='offline'?'Нет соединения с интернетом.':v.reason==='loading'?'Обновляем текущий статус.':'Текущий статус пока не получен.') : '';
+    clearTimeout(labelTimers.get(node));
+    // Only the two visible time labels need a second tick. No list repaint or network request.
+    if(v.lastSeen&&['unknown','offline'].includes(v.state)&&now()-v.lastSeen<60000){
+      const tick=()=>{
+        if(document.hidden||!node.isConnected||!node.getClientRects().length||node.classList.contains('typing')||
+          (isProfile?profile():chat())!==nick||blocked(nick)||node.childNodes.length!==1||node.firstChild.nodeType!==3)return;
+        const at=now(),label=model.label(v,at);
+        if(node.firstChild.data!==label)node.firstChild.data=label;
+        if(at-v.lastSeen<60000)labelTimers.set(node,setTimeout(tick,1000));
+      };
+      labelTimers.set(node,setTimeout(tick,1000));
+    }
+    const stamp=v.lastSeen&&['unknown','offline'].includes(v.state)?'Последняя подтверждённая активность: '+model.exact(v.lastSeen):'';
+    const reason=v.state==='unknown'?(v.reason==='offline'?'Нет соединения с интернетом.':v.reason==='loading'?'Обновляем текущий статус.':'Текущий статус пока не получен.'):'';
+    const hint=[stamp,reason].filter(Boolean).join('\n');
     if(node.title!==hint)node.title=hint;
     const activity=isProfile&&!blocked(nick)&&['online','background'].includes(v.state)?window.telechatGameStatusV151?.get(nick):null;
     const text=blocked(nick)?'был давно':activity?window.telechatGameStatusV151.label(activity):isProfile&&v.listening?'Слушает музыку':(isProfile&&v.state==='online'?'● сейчас в сети':model.label(v,now()));const signature=[nick,v.state,v.device,text,activity?.kind||''].join('|');
@@ -163,7 +190,19 @@
     badge(node,v);
     if(v.state==='online'&&v.device&&!isProfile){const icon=document.createElement('span');icon.className='device-presence-v72 '+v.device;icon.title=v.device==='phone'?'С телефона':'С компьютера';icon.setAttribute('aria-label',icon.title);icon.innerHTML=v.device==='phone'?'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.4"></rect><path d="M10 18.2h4"></path></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3.5" width="18" height="12.5" rx="2.2"></rect><path d="M8 20h8M12 16v4"></path></svg>';node.append(icon);}
   }
-  function paintHeader(nick=chat(),lastSeen=0){if(!nick||chat()!==normalize(nick))return;const node=$('chat-status-text');if(node?.classList.contains('typing')&&!blocked(nick))return;if(blocked(nick))node?.classList.remove('typing');node?.classList.toggle('v74-blocked-status',blocked(nick));const v=value(nick,lastSeen);status(node,v,false,nick);avatar($('chat-av'),v);}
+  function paintHeader(nick=chat(),lastSeen=0){
+    if(!nick||chat()!==normalize(nick))return;
+    const node=$('chat-status-text'),hidden=blocked(nick),v=value(nick,lastSeen);
+    avatar($('chat-av'),v);
+    node?.classList.toggle('v74-blocked-status',hidden);
+    if(node?.classList.contains('typing')){
+      const key=node.dataset.activityKey;
+      if(!hidden&&navigator.onLine!==false&&(!key||key===window.conversationKey?.()))return;
+      node.classList.remove('typing','activity-v65','activity-typing-v65','activity-voice-v65');
+      delete node.dataset.activityKey;
+    }
+    status(node,v,false,nick);
+  }
   function paintProfile(nick=profile(),lastSeen=0){if(!nick||profile()!==normalize(nick))return;if(!blocked(nick))window.telechatGameStatusV151?.refresh(nick);const v=value(nick,lastSeen);status($('view-profile-seen'),v,true,nick);avatar($('view-profile-avatar'),v);}
   function paintContacts(){contactRows().forEach(row=>{const nick=contactNick(row),v=value(nick);avatar(row.querySelector('.av'),v);badge(row.querySelector('.contact-name'),v);});}
   function paint(){paintHeader();paintProfile();paintContacts();

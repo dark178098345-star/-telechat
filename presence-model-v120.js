@@ -11,10 +11,21 @@
     const sessions=new Map(),newest={phone:0,pc:0};let seen=Number(lastSeen)||0;
     if(!Number.isFinite(seen)||seen<0||seen>now+15000)seen=0;
     for(const row of rows){const s=decode(row);if(!s||s.at>now+15000)continue;newest[s.device]=Math.max(newest[s.device],s.at);if(s.state==='online')seen=Math.max(seen,s.at);sessions.set(s.key,s);}
-    for(const item of live){if(!item||!['online','background','offline'].includes(item.state))continue;const old=sessions.get(item.key);if(!old||item.at>=old.at)sessions.set(item.key,{...item});}
+    for(const item of live){
+      if(!item||!['online','background','offline'].includes(item.state)||!Number.isSafeInteger(item.at)||item.at<=0||item.at>now+15000)continue;
+      newest[item.device]=Math.max(newest[item.device]||0,item.at);
+      if(item.state==='online')seen=Math.max(seen,item.at);
+      const old=sessions.get(item.key);if(!old||item.at>=old.at)sessions.set(item.key,item);
+    }
     const active=[],background=[];
     for(const s of sessions.values()){
-      const left=departed.get(s.key);if(left&&left.at>=s.at){if(left.state==='online')seen=Math.max(seen,left.at);if(s.state!=='offline'&&left.state==='background'&&fresh(left.at,now,BACKGROUND_MS))background.push({...s,at:left.at});continue;}
+      const left=departed.get(s.key);
+      if(left&&left.at>=s.at){
+        const confirmed=left.confirmed??left.at;
+        if(left.state==='online')seen=Math.max(seen,confirmed);
+        if(s.state!=='offline'&&left.state==='background'&&fresh(confirmed,now,BACKGROUND_MS))background.push({...s,at:confirmed});
+        continue;
+      }
       if(fresh(s.at,now,s.state==='background'?BACKGROUND_MS:ACTIVE_MS)){if(s.state==='online')active.push(s);if(s.state==='background')background.push(s);}
     }
     // Compatibility with older apps; an older device marker cannot override its new session.
@@ -29,11 +40,29 @@
     // A recent timestamp is evidence of past activity, not proof of a live session.
     return {state:available?'offline':'unknown',device:'',lastSeen:Math.min(seen,now)};
   }
+  const pad=n=>String(n).padStart(2,'0');
+  const clock=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+  function exact(ts){
+    const d=new Date(ts);
+    return pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear()+' '+clock(d)+':'+pad(d.getSeconds());
+  }
   function label(value,now=Date.now()){
     if(value.state==='online')return 'в сети';if(value.state==='background')return 'в фоне';
     const ts=Number(value.lastSeen);if(!Number.isFinite(ts)||ts<=0||ts>now+15000)return value.state==='unknown'?(value.reason==='offline'?'нет соединения':value.reason==='loading'?'обновляем статус…':'нет данных об активности'):'не в сети';
-    const elapsed=Math.max(0,now-ts);if(elapsed<60000)return 'был(а) только что';if(elapsed<3600000)return `был(а) ${Math.floor(elapsed/60000)} мин. назад`;if(elapsed<86400000)return `был(а) ${Math.floor(elapsed/3600000)} ч. назад`;return `был(а) ${new Date(ts).toLocaleDateString('ru',{day:'numeric',month:'short'})}`;
+    const elapsed=now-ts;
+    if(elapsed<10000)return 'был(а) только что';
+    if(elapsed<60000)return `был(а) ${Math.floor(elapsed/1000)} сек. назад`;
+    if(elapsed<3600000)return `был(а) ${Math.floor(elapsed/60000)} мин. назад`;
+    const date=new Date(ts),today=new Date(now);
+    today.setHours(0,0,0,0);
+    let day='сегодня';
+    if(ts<today){
+      const sameYear=date.getFullYear()===today.getFullYear();
+      today.setDate(today.getDate()-1);
+      day=ts>=today?'вчера':date.toLocaleDateString('ru',{day:'numeric',month:'short',year:sameYear?undefined:'numeric'});
+    }
+    return `был(а) ${day} в ${clock(date)}`;
   }
-  const api=Object.freeze({PREFIX,LEGACY,ACTIVE_MS,BACKGROUND_MS,normalize,encode,decode,reduce,label});
+  const api=Object.freeze({PREFIX,LEGACY,ACTIVE_MS,BACKGROUND_MS,normalize,encode,decode,reduce,label,exact});
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.telechatPresenceModelV120=api;
 })(typeof window==='undefined'?globalThis:window);

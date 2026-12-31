@@ -118,6 +118,36 @@ const root=path.resolve(__dirname,'..');
   assert(await p.locator('#active-chat:not([data-await-chat]) #messages .msg').last().isVisible());
   assert.equal(await p.locator('.flight-shell').count(),0);
   assert(!await p.evaluate(()=>document.documentElement.hasAttribute('data-flight-locked')));
+  await p.evaluate(()=>{
+    const original=sb.channel;
+    sb.channel=function(...args){
+      const channel=original.apply(this,args),on=channel.on;
+      channel.on=function(event,filter,callback){
+        if(filter.event==='composer-activity-v65')window.fixtureActivity=callback;
+        return on.apply(this,arguments);
+      };
+      return channel;
+    };
+    subscribeTyping();
+    sb.channel=original;
+  });
+  for(const width of [1280,390]){
+    await p.setViewportSize({width,height:820});
+    const style=await p.evaluate(()=>{
+      fixtureActivity({payload:{chat_key:conversationKey(),nick:'bob',mode:'typing',ts:Date.now()}});
+      telechatPresenceV120.paintHeader();
+      const n=document.querySelector('#chat-status-text'),s=getComputedStyle(n),dot=getComputedStyle(n.querySelector('.typing-dots span'));
+      return [n.textContent,s.color,dot.backgroundColor,s.backgroundColor,n.offsetHeight,n.offsetWidth];
+    });
+    console.log('Typing:',width,style);
+    const [label,color,dot,background,height,w]=style;
+    assert.equal(label,'печатает');
+    assert.equal(color,dot);
+    const [r,g,b]=color.match(/\d+/g).map(Number);
+    assert(g>r&&g>b);
+    assert.equal(background,'rgba(0, 0, 0, 0)');
+    assert(height>0&&height<=16&&w>0&&w<90);
+  }
   assert.deepEqual(errors,[]);
   console.log('PASS: shared profile and return');
  }finally{await b.close()}

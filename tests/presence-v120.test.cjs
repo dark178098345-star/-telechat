@@ -12,6 +12,15 @@ assert.equal(m.label(reduce([row('a','offline')]),now),'был(а) только 
 assert.equal(reduce([]).state,'offline','A last-seen timestamp alone cannot prove online');
 assert.equal(reduce([row('a','online',-90000)],{lastSeen:now+90000}).state,'offline','Future clock cannot mean online indefinitely');
 const live={key:m.PREFIX+'a:pc',nick:'alice',state:'online',device:'pc',at:now-86400000};
+assert.equal(reduce([],{lastSeen:0,live:[{...live,at:now-3000}]}).lastSeen,now-3000);
+assert.equal(reduce([],{lastSeen:0,live:[{...live,at:now+90000}]}).lastSeen,0);
+assert.equal(reduce([row('a','online',90000)],{lastSeen:0,departed:new Map([[live.key,{state:'online',at:now,confirmed:now-80000}]])}).lastSeen,now-80000);
+const at=new Date(2027,0,1,14,5,9).getTime(),label=ts=>m.label({state:'offline',lastSeen:ts},at);
+assert.equal(label(at-23000),'был(а) 23 сек. назад');
+assert.equal(label(at-3600000),'был(а) сегодня в 13:05');
+assert.equal(label(new Date(2026,11,31,21,2).getTime()),'был(а) вчера в 21:02');
+assert.match(label(new Date(2026,11,25,9,4).getTime()),/2026.*в 09:04/);
+assert.equal(m.exact(at),'01.01.2027 14:05:09');
 assert.equal(reduce([row('a','online',90000)],{live:[live]}).state,'offline','A connected but frozen presence payload must expire');
 assert.equal(reduce([row('a','background')],{live:[live]}).state,'background','Newer database state supersedes a delayed live state');
 assert.equal(reduce([row('a','online',1000)],{departed:new Map([[live.key,{at:now,state:'online'}]])}).state,'offline','Confirmed disconnect overrides stale row');

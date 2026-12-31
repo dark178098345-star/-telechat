@@ -32,7 +32,7 @@
     const privateChat = !currentRoom;
     const name = userCache?.[entry.nick]?.name || entry.nick;
     if (entry.mode === 'voice') return privateChat ? 'записывает голосовое…' : `${name} записывает голосовое…`;
-    return privateChat ? 'печатает…' : `${name} печатает…`;
+    return privateChat ? 'печатает' : `${name} печатает`;
   }
 
   function restoreStatusV65() {
@@ -61,6 +61,8 @@
       ? '<span class="activity-mic-v65" aria-hidden="true">🎙</span>'
       : '<span class="typing-dots"><span></span><span></span><span></span></span>';
     const extra = entries.length > 1 ? ` и ещё ${entries.length - 1}` : '';
+    element.title = '';
+    element.dataset.activityKey = key;
     element.className = `chat-status-text typing activity-v65 activity-${entry.mode}-v65`;
     element.innerHTML = `${icon}<span class="typing-label">${escHtml(currentActivityLabelV65(entry) + extra)}</span>`;
     const nextExpiry = Math.max(180, Math.min(...entries.map(item => item.expiresAt - now)) + 30);
