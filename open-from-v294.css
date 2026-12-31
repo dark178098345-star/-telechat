@@ -28,6 +28,16 @@ html[data-flight]::view-transition-new(flight-face) {
 @keyframes flight-in {from{opacity:0}to{opacity:1}}
 .flight-shell {position:fixed;pointer-events:none;transform-origin:0 0;z-index:2147483600}
 [data-flight-target] {animation:none!important;transition:none!important}
+#flight-video {
+  padding:0;border:0;max-width:none;max-height:none;width:100vw;height:100dvh;
+  background:#030303;color:white;overflow:hidden;
+}
+#flight-video video {display:block;width:100%;height:100%;object-fit:contain}
+#flight-video button {
+  position:absolute;z-index:1;right:16px;top:calc(16px + env(safe-area-inset-top));
+  width:44px;height:44px;background:#222c;color:white;border-radius:50%;border:1px solid #fff3;font-size:24px;
+}
+#flight-video,#media-viewer,.album-viewer-stage-v183 {touch-action:pan-x pinch-zoom}
 #user-profile-modal.show[data-flight-profile] {
   background:rgba(0,0,0,.53)!important;
   backdrop-filter:blur(7px)!important;

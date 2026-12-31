@@ -87,6 +87,7 @@
  function closeVideo(){
   if(!activeVideo)return;
   const {node,video,url}=activeVideo;activeVideo=null;
+  video.closest('#flight-video')?.close();
   video.onerror=null;video.pause();video.removeAttribute('src');video.load();video.remove();URL.revokeObjectURL(url);
   node.querySelector('.video-play-v241').hidden=false;
  }
@@ -99,6 +100,7 @@
   activeVideo={node,video,url,chat};button.hidden=true;button.after(video);video.src=url;
   note.textContent=bytes(file.size)+' · Смотреть';
   video.play()?.catch(()=>{/* Safari may require a second tap on the native controls. */});
+  window.exstraFlight?.video(node,video);
  }
  const before=window.renderMessageContent;if(typeof before==='function')window.renderMessageContent=function(text){
   const media=window.unpackMedia?.(text),file=media?.kind==='file'?files()?.descriptor?.(media.data):null;
@@ -128,7 +130,15 @@
     image.hidden=false;button.hidden=true;node.dataset.mediaReadyV179='1';loadedPhotos.add(node);parkPhoto(node);
     if(!restoring)window.exstraMotionV184?.reveal(image,'photo');
     if(manual)photoBurst(node);
-    image.onclick=()=>{const album=node.closest('.photo-album-v183');if(album){try{window.exstraAlbumViewerV183?.open(JSON.parse(album.dataset.albumV183),[...album.children].indexOf(node));}catch(_){}return;}if(node._openPhotoV179)node._openPhotoV179(image.src);else window.openMediaViewer?.(image.src);};
+    image.onclick=()=>{
+      if(node._openPhotoV179)return node._openPhotoV179(image.src);
+      const album=node.closest('.photo-album-v183');
+      const show=()=>{
+        if(!album)return window.openMediaViewer?.(image.src);
+        try{window.exstraAlbumViewerV183?.open(JSON.parse(album.dataset.albumV183),[...album.children].indexOf(node));}catch(_){}
+      };
+      if(window.exstraFlight)window.exstraFlight.surface(album?'album':'photo',image,show);else show();
+    };
    }
    else if(video){
     button.querySelector('small').textContent=bytes(data.size)+' · Смотреть';

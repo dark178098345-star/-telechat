@@ -36,7 +36,7 @@
     host.style.display = 'flex';
     document.getElementById('empty-state').style.display = 'none';
     if (phone) document.getElementById('sidebar')?.classList.add('hidden');
-    else if (!wasOpen) window.exstraMotionV184?.reveal(host,'screen');
+    if (!window.exstraFlight?.chatStart(host) && !phone && !wasOpen) window.exstraMotionV184?.reveal(host,'screen');
     return ticket;
   }
 

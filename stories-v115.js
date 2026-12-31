@@ -137,7 +137,11 @@
       }
       const name = own ? 'Моя история' : user.name || nick;
       const label = button.querySelector('.story-chip-name-v115');if (label.textContent !== name) label.textContent = name;
-      button.onclick = own && !items.length ? openComposer : () => showStoryByAuthor(nick);
+      button.onclick = own && !items.length ? openComposer : () => {
+        const show=()=>showStoryByAuthor(nick);
+        if(window.exstraFlight)window.exstraFlight.surface('story',button.querySelector('.story-chip-ring-v115'),show);
+        else show();
+      };
       if (list.children[index] !== button) list.insertBefore(button, list.children[index] || null);
     });
     existing.forEach(button => button.remove());

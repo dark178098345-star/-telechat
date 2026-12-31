@@ -80,8 +80,10 @@
   const entry={row,el,visual};
   if(!coin){
    const actions=node('div','wallet-event-actions-v257'),open=node('button','','Открыть');
-   open.type='button';open.onclick=()=>{entry.mount?.burst();window.exstraGiftCardV207?.open({id:row.gift_record,gift_id:artId,gift_name:giftName,
-    sender_nick:row.actor,owner_nick:row.target,message:row.note,theme:row.theme,created_at:Number(row.at),price:row.amount,rarity:row.rarity,limited:row.limited},{owned:true,trigger:open});};
+   open.type='button';open.onclick=()=>{entry.mount?.burst();const show=()=>window.exstraGiftCardV207?.open({id:row.gift_record,gift_id:artId,gift_name:giftName,
+    sender_nick:row.actor,owner_nick:row.target,message:row.note,theme:row.theme,created_at:Number(row.at),price:row.amount,rarity:row.rarity,limited:row.limited},{owned:true,trigger:open});
+    if(window.exstraFlight)window.exstraFlight.surface('gift',el,show);else show();
+   };
    actions.append(open);
    if(row.target===owner){
     const pin=entry.pin=node('button','','Поставить в профиль');pin.type='button';

@@ -48,6 +48,44 @@ const root=path.resolve(__dirname,'..');
   await p.waitForSelector('.message-avatar-v189');
   await checkProfile(p.locator('#chat-av'),()=>p.mouse.click(8,8));
   await checkProfile(p.locator('.message-avatar-v189').last(),()=>p.keyboard.press('Escape'));
+  const settle=()=>p.waitForFunction(()=>!document.documentElement.hasAttribute('data-flight'));
+  const emoji=p.locator('[onclick*="toggleEmojiPicker"]').first();
+  await emoji.click();
+  await p.waitForSelector('#emoji-picker.open');
+  await p.keyboard.press('Escape');
+  await p.evaluate(()=>{
+    const img=document.createElement('img');
+    img.src='./branding/logo-v178-128.webp';img.id='fixture-photo';
+    img.style='position:fixed;left:20px;top:40px;width:60px;height:60px';
+    document.body.append(img);
+    exstraFlight.surface('photo',img,()=>openMediaViewer(img.src));
+  });
+  await p.waitForSelector('#media-viewer.show');
+  await settle();
+  const swipe=(x,y)=>p.evaluate(([x,y])=>{
+    const el=document.querySelector('#media-viewer-image');
+    for(const [name,a,b] of [['touchstart',0,0],['touchend',x,y]]){
+      const event=new Event(name,{bubbles:true});
+      event.touches=event.changedTouches=[{clientX:a,clientY:b}];el.dispatchEvent(event);
+    }
+  },[x,y]);
+  await swipe(110,8);
+  assert(await p.locator('#media-viewer').isVisible());
+  await swipe(5,120);
+  await p.locator('#media-viewer').waitFor({state:'hidden'});
+  await settle();
+  await p.evaluate(()=>{
+    const player=document.createElement('video');player.src='data:video/mp4;base64,AAAA';
+    document.body.append(player);
+    exstraFlight.video(document.getElementById('fixture-photo'),player);
+  });
+  await p.waitForSelector('#flight-video[open] video');
+  await settle();
+  await p.keyboard.press('Escape');
+  await p.locator('#flight-video').waitFor({state:'hidden'});
+  await settle();
+  await p.locator('#active-chat .back-btn').click();
+  await p.locator('#active-chat').waitFor({state:'hidden'});
   assert.deepEqual(errors,[]);
   console.log('PASS: shared profile and return');
  }finally{await b.close()}
