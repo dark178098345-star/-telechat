@@ -59,20 +59,92 @@
  window.addEventListener('telechat-native-visibility',event=>{nativeHidden=event.detail?.background===true;if(nativeHidden&&session?.state==='recording')stop();});
  window.addEventListener('pagehide',()=>abort());
  $('chat-photo-input')?.addEventListener('change',event=>{if(event.target.files?.length)abort();},true);
+ const bars=40;
+ function waveform(levels){
+  let path='';
+  for(let i=0;i<bars;i++){
+   const h=1+Math.round(9*levels[i]);
+   path+='M'+(i*4+2)+' '+(12-h)+'v'+(2*h);
+  }
+  return path;
+ }
+ // Fixed-size placeholder: no decoding or extra media requests while scrolling.
+ const idleWave=waveform(Array.from({length:bars},(_,i)=>
+   (.32+.68*Math.abs(Math.sin(i*.32)))*(.28+.72*Math.abs(Math.cos(i*1.28)))));
+ const waveMarkup='<svg class="voice-bars" viewBox="0 0 160 24" preserveAspectRatio="none" aria-hidden="true">'+
+   '<path d="'+idleWave+'"/><path d="'+idleWave+'"/></svg>';
+ let decoder,decoding=false;
+ async function measureWave(audio,wrap){
+  if(decoding||wrap.dataset.measured||!window.OfflineAudioContext||Number(wrap.dataset.duration)>180)return;
+  decoding=true;
+  try{
+   const data=atob(audio.getAttribute('src').split(',')[1]);
+   const bytes=new Uint8Array(data.length);
+   for(let i=0;i<data.length;i++)bytes[i]=data.charCodeAt(i);
+   decoder ||= new OfflineAudioContext(1,1,8000);
+   const buffer=await decoder.decodeAudioData(bytes.buffer);
+   if(!audio.isConnected)return;
+   const samples=buffer.getChannelData(0),step=samples.length/bars;
+   const levels=Array.from({length:bars},(_,i)=>{
+    let peak=0;
+    for(let j=Math.floor(step*i);j<Math.floor(step*(i+1));j++)peak=Math.max(peak,Math.abs(samples[j]));
+    return Math.sqrt(peak);
+   });
+   const max=Math.max(.001,...levels);
+   const path=waveform(levels.map(value=>value/max));
+   wrap.querySelectorAll('.voice-bars path').forEach(node=>node.setAttribute('d',path));
+   wrap.dataset.measured='true';
+  }catch(_){/* Some playable recorder codecs do not support offline decoding. */}
+  finally{decoding=false;}
+ }
  renderMessageContent=function(text,...args){
   const media=unpackMedia(text);if(media?.kind!=='voice')return renderBefore.call(this,text,...args);
   const source=String(media.data||'').replace(/[\r\n]/g,'');
   if(source.length>1200200||!/^data:(?:audio\/[a-z0-9.+-]+|video\/webm|application\/octet-stream)(?:;\s*[a-z0-9._+-]+=[a-z0-9._+ -]+)*;base64,[a-z0-9+/=]+$/i.test(source))return '<span class="voice-unavailable-v125">Голосовое повреждено или недоступно</span>';
   const duration=Number.isFinite(Number(media.duration))?Math.max(0,Math.min(86400,Number(media.duration))):0;
-  return '<div class="voice-message" data-duration="'+duration+'"><button type="button" class="voice-play" onclick="toggleVoicePlayback(this)" aria-label="Воспроизвести голосовое">'+icon('play')+'</button><div class="voice-line-v125"><input class="voice-seek-v125" type="range" min="0" max="100" value="0" step="0.1" aria-label="Позиция голосового сообщения"><span class="voice-duration">'+formatDuration(duration)+'</span></div><audio preload="none" src="'+source+'"></audio></div>';
+  return '<div class="voice-message" data-duration="'+duration+'"><button type="button" class="voice-play" onclick="toggleVoicePlayback(this)" aria-label="Воспроизвести голосовое">'+icon('play')+'</button><div class="voice-line-v125"><span class="voice-waveform">'+waveMarkup+'<input class="voice-seek-v125" type="range" min="0" max="100" value="0" step="0.1" aria-label="Позиция голосового сообщения"></span><span class="voice-duration">'+formatDuration(duration)+'</span></div><audio preload="none" src="'+source+'"></audio></div>';
  };
  function wire(audio){if(wired.has(audio))return;wired.add(audio);const wrap=audio.closest('.voice-message'),button=wrap?.querySelector('.voice-play'),seek=wrap?.querySelector('.voice-seek-v125'),time=wrap?.querySelector('.voice-duration');if(!button)return;
   const duration=()=>Number.isFinite(audio.duration)&&audio.duration>0?audio.duration:Number(wrap.dataset.duration)||0;
-  function paint(){const paused=audio.paused||audio.ended;button.innerHTML=icon(paused?'play':'pause');button.setAttribute('aria-label',paused?'Воспроизвести голосовое':'Приостановить голосовое');if(seek)seek.value=duration()?Math.min(100,audio.currentTime/duration()*100):0;if(time)time.textContent=formatDuration(audio.currentTime>0&&!audio.ended?audio.currentTime:duration());}
-  audio.addEventListener('play',()=>{if(playing&&playing!==audio)playing.pause();playing=audio;paint();});audio.addEventListener('pause',()=>{if(playing===audio)playing=null;paint();});audio.addEventListener('ended',paint);
-  audio.addEventListener('timeupdate',()=>{if(seek)seek.value=duration()?Math.min(100,audio.currentTime/duration()*100):0;if(time)time.textContent=formatDuration(audio.currentTime||duration());});audio.addEventListener('loadedmetadata',paint);audio.addEventListener('error',()=>{button.disabled=false;paint();showToast('Не удалось воспроизвести голосовое. Попробуй открыть чат заново.');});
-  seek?.addEventListener('input',()=>{const total=duration();if(total)try{audio.currentTime=total*Number(seek.value)/100;}catch(_){}});
+  const progress=()=>{
+   const total=duration(),pct=total?Math.min(100,audio.currentTime/total*100):0;
+   if(seek){
+    seek.value=pct;
+    seek.parentNode.style.setProperty('--remaining',(100-pct)+'%');
+    seek.setAttribute('aria-valuetext',formatDuration(audio.currentTime||0)+' из '+formatDuration(total));
+   }
+   const value=formatDuration(audio.currentTime>0&&!audio.ended?audio.currentTime:total);
+   if(time&&time.textContent!==value)time.textContent=value;
+  };
+  function paint(){
+   const paused=audio.paused||audio.ended;
+   wrap.classList.toggle('is-playing',!paused);
+   button.innerHTML=icon(paused?'play':'pause');
+   button.setAttribute('aria-label',paused?'Воспроизвести голосовое':'Приостановить голосовое');
+   progress();
+  }
+  audio.addEventListener('play',()=>{if(playing&&playing!==audio)playing.pause();playing=audio;paint();});
+  audio.addEventListener('playing',()=>measureWave(audio,wrap));
+  audio.addEventListener('pause',()=>{if(playing===audio)playing=null;paint();});
+  audio.addEventListener('ended',paint);
+  audio.addEventListener('timeupdate',progress);
+  audio.addEventListener('loadedmetadata',paint);
+  audio.addEventListener('error',()=>{button.disabled=false;paint();showToast('Не удалось воспроизвести голосовое. Попробуй ещё раз.');});
  }
+ // Seeking must also work before the first Play.
+ document.addEventListener('input',event=>{
+  const seek=event.target;
+  if(!seek.matches?.('.voice-seek-v125'))return;
+  const wrap=seek.closest('.voice-message'),audio=wrap?.querySelector('audio');
+  if(!audio)return;
+  wire(audio);
+  const total=Number.isFinite(audio.duration)?audio.duration:Number(wrap.dataset.duration);
+  if(!total)return;
+  const pct=Number(seek.value);
+  if(!audio.readyState&&audio.networkState===0)audio.preload='metadata';
+  audio.currentTime=total*pct/100;
+  seek.parentNode.style.setProperty('--remaining',(100-pct)+'%');
+ });
  toggleVoicePlayback=async function(button){const audio=button.closest('.voice-message')?.querySelector('audio');if(!audio||button.disabled)return;wire(audio);if(!audio.paused){audio.pause();return;}button.disabled=true;try{if(playing&&playing!==audio)playing.pause();await audio.play();}catch(_){showToast('Не удалось включить голосовое. Попробуй ещё раз.');}finally{button.disabled=false;}};
  const messages=$('messages');if(messages)new MutationObserver(records=>{for(const r of records)for(const node of r.removedNodes){if(node.nodeType!==1)continue;const audios=node.matches?.('audio')?[node]:node.querySelectorAll('audio');for(const audio of audios)if(!audio.isConnected)audio.pause();}}).observe(messages,{childList:true,subtree:true});
  window.telechatVoiceV125={cancel:abort,getState:()=>session?.state||'idle'};ui();

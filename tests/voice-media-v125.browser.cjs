@@ -8,6 +8,15 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  await p.evaluate(()=>document.querySelector('#messages').innerHTML=renderMessageContent(pendingMedia)+renderMessageContent(pendingMedia));await p.locator('.voice-play').first().click();await p.waitForFunction(()=>!document.querySelector('audio').paused);await p.locator('.voice-play').last().click();await p.waitForFunction(()=>document.querySelector('audio').paused&&!document.querySelectorAll('audio')[1].paused);
  assert.equal(await p.locator('.voice-play').last().getAttribute('aria-label'),'Приостановить голосовое');await p.locator('.voice-play').last().click();assert.equal(await p.locator('audio').last().evaluate(e=>e.paused),true);
  await p.locator('.voice-seek-v125').last().fill('25');assert(await p.locator('audio').last().evaluate(e=>e.currentTime>0));
+ const wave=p.locator('.voice-waveform').last();
+ assert.equal(await wave.locator('path').count(),2);
+ assert.equal((await wave.locator('path').first().getAttribute('d')).split('M').length-1,40);
+ assert.equal(await wave.evaluate(el=>el.style.getPropertyValue('--remaining')),'75%');
+ await p.setViewportSize({width:320,height:640});
+ await p.addStyleTag({content:'body{background:#000;color:#eee;font:14px Arial}#messages{width:214px;background:#151515;padding:10px;border-radius:17px}.voice-message+.voice-message{display:none}'});
+ await p.locator('#messages').screenshot({path:path.join(root,'outputs','voice-299.png')});
+ assert(await p.locator('.voice-message').first().evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+ await p.locator('.voice-message').last().evaluate(el=>el.style.display='flex');
  await p.locator('.voice-play').last().click();await p.evaluate(()=>{window.detachedAudio=document.querySelectorAll('audio')[1];document.querySelector('#messages').innerHTML='';});await p.waitForTimeout(30);assert.equal(await p.evaluate(()=>detachedAudio.paused),true);
  console.log('PASS real MediaRecorder with synthetic microphone: encoded recording, decode/play, single playback, pause, seek, removed audio stops');
  }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
