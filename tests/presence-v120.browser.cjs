@@ -35,7 +35,7 @@ function init({nick,device}){
  await observer.waitForFunction(()=>document.querySelector('#view-profile-seen').textContent==='Слушает музыку');
  assert.equal(await observer.locator('#chat-status-text').textContent(),'в сети','Music only changes profile label');
  const musicPayload=clients.get(phone).payload;assert.equal(musicPayload.listening,true);
- assert.deepEqual(Object.keys(musicPayload).sort(),['at','device','key','listening','nick','state'],'No track identity in presence');
+ assert.deepEqual(Object.keys(musicPayload).sort(),['at','device','fast','key','listening','nick','state'],'No track identity in presence');
  await phone.waitForTimeout(200);await observer.evaluate(()=>telechatPresenceV120.refresh(true,'alice'));
  assert.equal(await observer.locator('#view-profile-seen .listening-icon-v145').count(),1,'Listening has a custom headphones icon');
  // Manual activity wins over music but not privacy/offline. No DOM churn on a no-op repaint.
@@ -66,9 +66,16 @@ function init({nick,device}){
  await phone.evaluate(()=>telechatPresenceV120.leave());await observer.waitForFunction(()=>!telechatPresenceV120.state('alice').listening);
  await phone.evaluate(()=>{telechatPresenceV120.wake();setVisible(true);});await music(phone,false);await pc.evaluate(()=>setVisible(true));
  await observer.waitForFunction(()=>document.querySelector('#view-profile-seen').textContent==='● сейчас в сети');
- const noMusicTracks=requests.filter(x=>x.a==='track').length;
- await music(phone,false);await music(phone,false);await phone.waitForTimeout(100);
- assert.equal(requests.filter(x=>x.a==='track').length,noMusicTracks,'Repeated playback event does not force new requests');
+ // Observe only calls caused by these events, not unrelated scheduled socket pulses.
+ assert.equal(await phone.evaluate(()=>{
+   const track=fixtureChannel.track;
+   let calls=0;
+   fixtureChannel.track=payload=>{calls++;return track(payload);};
+   try{
+     for(let i=0;i<2;i++)window.dispatchEvent(new CustomEvent('telechat-music-state-v97',{detail:{playing:false}}));
+     return calls;
+   }finally{fixtureChannel.track=track;}
+ }),0,'Repeated playback event does not force new requests');
  await phone.evaluate(()=>viewedProfileNickV5='observer');
  await observer.evaluate(()=>{window.oldPresenceChannel=fixtureChannel;fixtureChannel.status('CHANNEL_ERROR');});await observer.waitForFunction(()=>fixtureChannel!==oldPresenceChannel);await state('online');
  await observer.evaluate(()=>{window.recoveredPresenceChannel=fixtureChannel;oldPresenceChannel.status('CLOSED');oldPresenceChannel.apply({});});await observer.waitForTimeout(150);assert.equal(await observer.evaluate(()=>fixtureChannel===recoveredPresenceChannel),true,'Late events from replaced channel cannot restart or erase new connection');
@@ -121,5 +128,37 @@ function init({nick,device}){
  assert.equal(await observer.evaluate(()=>telechatPresenceV120.state('expired_listener').listening),false,'Stored listening lease expires');
  delayMusicInit=true;const race=await pageFor('race');await music(race,true);await music(race,false);await race.waitForTimeout(350);delayMusicInit=false;
  const raceMarkers=[...db.values()].filter(r=>r.nick==='race'&&r.chat_key.includes(':music:'));assert.equal(raceMarkers.length,1);assert.equal(raceMarkers[0].ts%10,0,'Rapid first play/pause cannot leave delayed active lease');
+ // A silent peer leaves both the socket's last payload and the stored row online.
+ const sender=await pageFor('silent');
+ await observer.evaluate(()=>{currentChat=viewedProfileNickV5='silent';updateStatusBar();});
+ const visible=online=>observer.waitForFunction(wanted=>['chat-av','view-profile-avatar'].every(id=>document.getElementById(id).classList.contains('av-online')===wanted),online,{timeout:15000});
+ await visible(true);
+ const start=Date.now();
+ await sender.evaluate(()=>setVisible(false));
+ await visible(false);
+ const backgroundMs=Date.now()-start;
+ assert(backgroundMs<2000);
+ await sender.evaluate(()=>setVisible(true));
+ await visible(true);
+ const durable=db.get('silent|'+clients.get(sender).payload.key);
+ assert.equal(clients.get(sender).payload.fast,true);
+ await sender.evaluate(()=>{
+   const track=fixtureChannel.track;
+   fixtureChannel.track=payload=>{
+     fixtureChannel.track=async()=>'ok';
+     window.lastPulse=payload.at;
+     return track(payload);
+   };
+ });
+ await sender.waitForFunction(()=>window.lastPulse,null,{timeout:6500});
+ const dropped=Date.now();
+ await observer.evaluate(()=>telechatPresenceV120.refresh(true,'silent'));
+ assert.equal(model.decode(durable).state,'online');
+ assert(model.decode(durable).at<clients.get(sender).payload.at,'Socket pulses do not write to the database');
+ await visible(false);
+ const timeoutMs=Date.now()-dropped;
+ assert(timeoutMs>=10000&&timeoutMs<15000);
+ assert.equal(await observer.evaluate(()=>telechatPresenceV120.state('silent').state),'offline');
+ console.log({backgroundMs,timeoutMs});
  assert.deepEqual(errors,[]);console.log('PASS presence browser: headphones, cross-account REST fallback, lease expiry, first-play race, music lifecycle/multidevice/privacy, source failures, recovery and bounded requests.');
  }finally{await browser.close();}})().catch(e=>{console.error(e);process.exit(1)});

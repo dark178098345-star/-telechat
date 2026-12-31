@@ -38,7 +38,7 @@
     for(const item of peerLive){const old=playback.get(item.key);if(typeof item.listening==='boolean'&&(!old||item.at>=old.at))playback.set(item.key,item);}
     result.listening=reachable&&([...playback].some(([key,item])=>{
       if(key===session?.key||!item.listening||item.state==='offline'||item.at>now()+15000)return false;
-      if(now()-item.at>=(item.state==='background'?model.BACKGROUND_MS:model.ACTIVE_MS))return false;
+      if(now()-item.at>=model.lease(item))return false;
       if((departed.get(key)?.at||0)>=item.at)return false;
       const newer=presenceRows.find(row=>row.chat_key===key),decoded=newer&&model.decode(newer);
       return !decoded||decoded.state!=='offline'||decoded.at<item.at;
@@ -82,8 +82,23 @@
       if(snapshot.leftActive||(snapshot.state==='online'&&now()-lastLegacyWrite>25000)){lastLegacyWrite=now();sb.from('users').update({last_seen:snapshot.at}).eq('nick',s.nick).lt('last_seen',snapshot.at).then(result=>{if(result.error)lastLegacyWrite=0;}).catch(()=>{lastLegacyWrite=0;});}
     }catch(_){if(session!==s||shutdown||navigator.onLine===false)return;clearTimeout(retryTimer);retryTimer=setTimeout(()=>publish(true),retryDelay);retryDelay=Math.min(15000,retryDelay*2);}
   }
+  function pulse(){
+    const s=session;
+    if(!s||!connected||shutdown||s.state!=='online'||stateKind()!=='online')return;
+    // Do not advance sentAt: durable heartbeats and retries have their own cadence.
+    s.at=Math.max(Math.floor(now()),s.at+1);
+    pendingTrack={key:s.key,nick:s.nick,device:s.device,state:s.state,at:s.at,listening:s.listening};
+    trackLatest();
+  }
   async function trackLatest(){if(tracking||!connected||!channel)return;tracking=true;const ownChannel=channel;
-    try{while(pendingTrack&&connected&&ownChannel===channel){const item=pendingTrack;pendingTrack=null;const result=await ownChannel.track(item);if(result!=='ok'&&ownChannel===channel){pendingTrack=pendingTrack||item;break;}}}catch(_){/* The next heartbeat or reconnect retries the latest state. */}finally{tracking=false;}
+    try{while(pendingTrack&&connected&&ownChannel===channel){
+      const item=pendingTrack;pendingTrack=null;
+      const result=await ownChannel.track({...item,fast:true});
+      if(result!=='ok'&&ownChannel===channel){pendingTrack=pendingTrack||item;break;}
+    }}catch(_){/* The next heartbeat or reconnect retries the latest state. */}finally{
+      tracking=false;
+      if(channel!==ownChannel&&pendingTrack)trackLatest();
+    }
   }
   function publish(force=false){ensureAccount();const s=session;if(!s)return Promise.resolve();const kind=stateKind(),listening=kind!=='offline'&&listeningHere(),changed=s.state!==kind||s.listening!==listening;if(!force&&!changed&&now()-s.sentAt<(kind==='background'?45000:25000))return Promise.resolve();
     if(force&&!changed&&now()-s.sentAt<250)return Promise.resolve();
@@ -93,22 +108,46 @@
     if(s.musicUsed)syncOwn({chat_key:musicKey(s.key),nick:s.nick,ts:musicStamp(s.at,listening?kind:'offline')});
     return persist(s,{...snapshot,leftActive},document.hidden||shutdown);
   }
+  let expiryTimer=0;
+  function armExpiry(){
+    clearTimeout(expiryTimer);
+    if(!connected||document.hidden)return;
+    const at=now();
+    let due=Infinity;
+    for(const item of live.values()){
+      if(!item.fast||item.state!=='online'||item.key===session?.key)continue;
+      const expires=item.at+model.lease(item);
+      if(expires>at)due=Math.min(due,expires);
+    }
+    if(Number.isFinite(due))expiryTimer=setTimeout(()=>{schedulePaint();armExpiry();},Math.ceil(due-at));
+  }
   function syncLive(ownChannel){if(channel!==ownChannel||!connected)return;const next=new Map();
-    for(const entries of Object.values(ownChannel.presenceState()))for(const item of entries||[]){const at=Number(item.at);if(typeof item.key!=='string'||!item.key.startsWith(model.PREFIX)||!normalize(item.nick)||!['online','background','offline'].includes(item.state)||!Number.isSafeInteger(at)||at<=0||at>now()+15000)continue;const old=next.get(item.key);if(!old||at>old.at)next.set(item.key,{key:item.key,nick:normalize(item.nick),device:item.device==='phone'?'phone':'pc',state:item.state,at,listening:typeof item.listening==='boolean'?item.listening:undefined});}
+    const stamp=now();
+    for(const entries of Object.values(ownChannel.presenceState()))for(const item of entries||[]){
+      const at=Number(item.at);
+      if(typeof item.key!=='string'||!item.key.startsWith(model.PREFIX)||!normalize(item.nick)||!['online','background','offline'].includes(item.state)||!Number.isSafeInteger(at)||at<=0||at>stamp+15000)continue;
+      const old=next.get(item.key);
+      if(!old||at>old.at)next.set(item.key,{key:item.key,nick:normalize(item.nick),device:item.device==='phone'?'phone':'pc',state:item.state,at,fast:item.fast===true,listening:typeof item.listening==='boolean'?item.listening:undefined});
+    }
+    let changed=false;
     for(const [key,old] of live){
       const item=next.get(key);
       // The time we noticed a dropped socket is not proof of activity.
-      if(!item)departed.set(key,{at:now(),confirmed:old.at,state:old.state});
+      if(!item){departed.set(key,{at:stamp,confirmed:old.at,state:old.state});changed=true;}
       else if(item.at<old.at)next.set(key,old);
       else if(old.state==='online'&&item.state!=='online')seen.set(old.nick,Math.max(seen.get(old.nick)||0,item.at));
     }
-    live.clear();
     for(const [key,item] of next){
       if(item.at<=(departed.get(key)?.confirmed||0))continue;
+      const old=live.get(key);
+      if(!old||old.state!==item.state||old.listening!==item.listening||old.device!==item.device||
+        (item.at!==old.at&&stamp-old.at>=model.lease(old)))changed=true;
       live.set(key,item);departed.delete(key);
       if(item.state==='online')seen.set(item.nick,Math.max(seen.get(item.nick)||0,item.at));
     }
-    schedulePaint();
+    for(const key of live.keys())if(!next.has(key))live.delete(key);
+    armExpiry();
+    if(changed)schedulePaint();
   }
   function connect(){if(!session||channel||shutdown||closingChannel)return;const version=generation;connectionFailed=false;
     const ownChannel=sb.channel('telechat-presence-v120',{config:{presence:{key:session.key}}});channel=ownChannel;
@@ -132,7 +171,14 @@
   function watched(){const result=new Set([chat(),profile()]);contactRows().forEach(row=>result.add(contactNick(row)));result.delete('');return [...result];}
   async function refresh(force=false,extra=''){
     ensureAccount();if(!session||document.hidden||navigator.onLine===false)return;if(fetchJob)return fetchJob.then(()=>refresh(false,extra));
-    const nicks=[...new Set([...watched(),normalize(extra)])].filter(n=>n&&(force||(now()-(checked.get(n)||0)>20000&&now()-(attempted.get(n)||0)>10000)));if(!nicks.length){schedulePaint();return;}
+    const focus=normalize(extra),stamp=now();
+    const nicks=[...new Set([...watched(),focus])].filter(n=>{
+      if(!n||force)return !!n;
+      // Refresh the open conversation sooner on entry or during a socket outage.
+      const delay=n===focus?4000:!connected&&(n===chat()||n===profile())?8000:20000;
+      return stamp-(checked.get(n)||0)>delay&&stamp-(attempted.get(n)||0)>Math.min(delay,10000);
+    });
+    if(!nicks.length){schedulePaint();return;}
     const version=generation;
     fetchJob=(async()=>{for(let i=0;i<nicks.length;i+=80){const group=nicks.slice(i,i+80);
       const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000);
@@ -208,7 +254,7 @@
   function paint(){paintHeader();paintProfile();paintContacts();
     const quick=$('profile-quick-v91');if(quick&&!quick.hidden){const own=value(account()),activity=navigator.onLine!==false&&['online','background'].includes(own.state)?window.telechatGameStatusV151?.get(account()):null,label=navigator.onLine===false?'Нет соединения':activity?window.telechatGameStatusV151.label(activity):own.state==='online'?'В сети':own.state==='background'?'В фоне':'Подключение…',node=quick.querySelector('.pq-online');if(node&&node.dataset.presenceLabel!==label){node.dataset.presenceLabel=label;node.textContent=label;node.classList.toggle('gaming-v151',!!activity);const dot=document.createElement('i');dot.setAttribute('aria-hidden','true');dot.style.background=own.state==='online'?'var(--green)':own.state==='background'?'#e6c981':'var(--text3)';node.prepend(activity?window.telechatGameStatusV151.icon(activity.kind):dot);quick.querySelector('.pq-dot')?.style.setProperty('background',dot.style.background);}}
   }
-  function wake(){shutdown=false;ensureAccount();if(connectionFailed)disconnect();if(session&&!channel)connect();publish(true);refresh(true);}
+  function wake(){shutdown=false;ensureAccount();if(connectionFailed)disconnect();if(session&&!channel)connect();publish(true);refresh(true);armExpiry();}
   function leave(){if(!session)return Promise.resolve();shutdown=true;clearTimeout(retryTimer);clearTimeout(reconnectTimer);const job=publish(true);disconnect();return job;}
   const oldStatus=window.updateStatusBar;
   window.updateStatusBar=function(){if(!chat()){avatar($('chat-av'),{state:'offline'});return oldStatus?.apply(this,arguments);}paintHeader();return refresh(false,chat()).then(()=>paintHeader());};
@@ -233,6 +279,7 @@
   window.addEventListener('telechat-native-visibility',event=>{nativeHidden=event.detail?.background===true;publish(true);if(!nativeHidden)wake();});
   document.addEventListener('freeze',()=>{nativeHidden=true;publish(true);});document.addEventListener('resume',()=>{nativeHidden=false;wake();});
   document.addEventListener('click',event=>{if(event.target.closest?.('[data-nav="profile"]'))schedulePaint();},{passive:true});
+  setInterval(pulse,model.PULSE_MS);
   setInterval(()=>{ensureAccount();if(!session||shutdown)return;publish();if(!document.hidden){refresh();paint();}for(const [key,item] of departed)if(now()-item.at>86400000)departed.delete(key);},10000);
   // Guard against an older cached profile renderer painting last_seen over an exact state.
   const observer=new MutationObserver(()=>{schedulePaint();clearTimeout(refreshTimer);refreshTimer=setTimeout(()=>refresh(),100);});

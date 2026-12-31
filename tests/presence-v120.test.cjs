@@ -12,6 +12,11 @@ assert.equal(m.label(reduce([row('a','offline')]),now),'был(а) только 
 assert.equal(reduce([]).state,'offline','A last-seen timestamp alone cannot prove online');
 assert.equal(reduce([row('a','online',-90000)],{lastSeen:now+90000}).state,'offline','Future clock cannot mean online indefinitely');
 const live={key:m.PREFIX+'a:pc',nick:'alice',state:'online',device:'pc',at:now-86400000};
+const silent={...live,fast:true,at:now-12001};
+assert.equal(reduce([row('a','online',15000)],{live:[silent]}).state,'offline','Stale database row cannot extend a silent fast session');
+assert.equal(reduce([],{live:[{...silent,at:now-8500}]}).state,'online','Two lost pulses are tolerated');
+assert.equal(reduce([],{live:[{...silent,fast:false}]}).state,'online','Legacy clients retain their longer interval');
+assert.equal(reduce([row('b','online',1000,'phone')],{live:[silent]}).device,'phone');
 assert.equal(reduce([],{lastSeen:0,live:[{...live,at:now-3000}]}).lastSeen,now-3000);
 assert.equal(reduce([],{lastSeen:0,live:[{...live,at:now+90000}]}).lastSeen,0);
 assert.equal(reduce([row('a','online',90000)],{lastSeen:0,departed:new Map([[live.key,{state:'online',at:now,confirmed:now-80000}]])}).lastSeen,now-80000);

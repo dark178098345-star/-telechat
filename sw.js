@@ -1,4 +1,4 @@
-const CACHE_NAME='telechat-shell-v301-flight';
+const CACHE_NAME='telechat-shell-v302-flight';
 const appBasePath=new URL('./',self.location.href).pathname;
 const APP_SHELL=[
   './open-from-v294.css?v=298',
@@ -181,8 +181,8 @@ const APP_SHELL=[
   './activity-model-v124.js?v=124',
   './activity-stats-v124.js?v=187',
   './activity-stats-v124.css?v=124',
-  './presence-model-v120.js?v=301',
-  './presence-v120.js?v=301',
+  './presence-model-v120.js?v=302',
+  './presence-v120.js?v=302',
   './chat-wallpaper-v119.js?v=124',
   './chat-wallpaper-v119.css?v=119',
   './music-intro-v118.js?v=161',

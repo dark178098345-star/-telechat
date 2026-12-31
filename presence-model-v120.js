@@ -2,6 +2,10 @@
 (function(root){
   'use strict';
   const PREFIX='telechat-presence-v120:',ACTIVE_MS=65000,BACKGROUND_MS=120000;
+  // Only new foreground clients advertise frequent socket updates. Older clients
+  // and database-only snapshots still need to survive their 30 s write interval.
+  const PULSE_MS=4000,LIVE_MS=3*PULSE_MS;
+  const lease=s=>s.state==='background'?BACKGROUND_MS:s.fast?LIVE_MS:ACTIVE_MS;
   const LEGACY=['__telechat_device_phone_v72__','__telechat_device_pc_v72__','__telechat_background_phone_v101__','__telechat_background_pc_v101__'];
   const normalize=value=>String(value||'').trim().toLowerCase();
   const encode=(at,state)=>Math.floor(at)*10+({offline:0,online:1,background:2}[state]||0);
@@ -26,7 +30,7 @@
         if(s.state!=='offline'&&left.state==='background'&&fresh(confirmed,now,BACKGROUND_MS))background.push({...s,at:confirmed});
         continue;
       }
-      if(fresh(s.at,now,s.state==='background'?BACKGROUND_MS:ACTIVE_MS)){if(s.state==='online')active.push(s);if(s.state==='background')background.push(s);}
+      if(fresh(s.at,now,lease(s))){if(s.state==='online')active.push(s);if(s.state==='background')background.push(s);}
     }
     // Compatibility with older apps; an older device marker cannot override its new session.
     for(const device of ['phone','pc']){const a=rows.find(r=>r.chat_key===`__telechat_device_${device}_v72__`),b=rows.find(r=>r.chat_key===`__telechat_background_${device}_v101__`);const at=Number(a?.ts)||0,bt=Number(b?.ts)||0;
@@ -63,6 +67,6 @@
     }
     return `был(а) ${day} в ${clock(date)}`;
   }
-  const api=Object.freeze({PREFIX,LEGACY,ACTIVE_MS,BACKGROUND_MS,normalize,encode,decode,reduce,label,exact});
+  const api=Object.freeze({PREFIX,LEGACY,ACTIVE_MS,BACKGROUND_MS,PULSE_MS,lease,normalize,encode,decode,reduce,label,exact});
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.telechatPresenceModelV120=api;
 })(typeof window==='undefined'?globalThis:window);
