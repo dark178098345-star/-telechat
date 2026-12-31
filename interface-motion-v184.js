@@ -114,6 +114,7 @@
       if(now===before[i])return;before[i]=now;stats.surfaceChanges++;
       const item=rule[3]?.(node)||node;
       if(now){
+        if(item.hasAttribute('data-flight-target'))return;
         // Opening a whole dialog and its initial tab are one visual entrance.
         if(!item.closest('[inert]')&&![...active.keys()].some(parent=>parent!==item&&parent.contains(item))){
           if(item.matches('.user-profile-card')){

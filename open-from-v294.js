@@ -21,8 +21,10 @@
   }
   function stop(){
     if(!active)return;
-    active.vt?.skipTransition();
-    finish(active);
+    const old=active;
+    old.vt?.skipTransition();
+    finish(old);
+    old.apply();
   }
   function style(run,node,prop,value){
     const prev=node.style[prop];
@@ -127,11 +129,12 @@
       changed=true;
       update();
       run.target=target=resolve(options.target)||run.target;
-      if(!back&&target){
+      if(!back&&target&&!run.done){
         target.dataset.flightTarget='';
         run.cleanup.push(()=>delete target.dataset.flightTarget);
       }
     };
+    run.apply=apply;
     const useNative=document.startViewTransition && !options.menu && !options.start && full() &&
       (back?rect(target)&&(rect(resolve(source))||options.restore):run.start);
     let ready;
@@ -168,5 +171,51 @@
     };
   }
   window.openFrom=openFrom;
-  window.exstraFlight={rect,full,stop};
+  const modal=document.getElementById('user-profile-modal');
+  let profileSession;
+  function profile(source,show,{restore,focus=source}={}){
+    if(!modal || modal.classList.contains('show'))return show();
+    const card=modal.querySelector('.user-profile-card');
+    const parts={face:[()=>source.querySelector('.pq-avatar')||source,()=>document.getElementById('view-profile-avatar')]};
+    if(restore)parts.cover=[()=>source.querySelector('.pq-cover'),()=>document.getElementById('view-profile-cover')];
+    const session={focus,restore};
+    profileSession=session;
+    session.handle=openFrom(source,()=>{
+      show();
+      if(modal.classList.contains('show')){
+        modal.dataset.flightProfile='';
+        modal.querySelector('.user-profile-close')?.focus({preventScroll:true});
+      }
+      return card;
+    },{target:card,parts,restore,blocks:'.user-profile-body > :not(#view-profile-avatar,[hidden],.profile-layout-kicker-v196)'});
+  }
+  function dismissProfile(){
+    const s=profileSession;
+    if(!s||s.closing)return;
+    s.closing=true;
+    s.handle.close(()=>{
+      if(profileSession!==s)return;
+      profileSession=null;
+      window.closeUserProfile();
+      if(s.restore)s.restore();
+      if(rect(s.focus))s.focus.focus({preventScroll:true});
+    });
+  }
+  if(modal){
+    new MutationObserver(()=>{
+      if(!modal.classList.contains('show')){
+        delete modal.dataset.flightProfile;
+        profileSession=null;
+      }
+    }).observe(modal,{attributes:true,attributeFilter:['class']});
+    modal.addEventListener('click',e=>{
+      if(!profileSession || (e.target!==modal && !e.target.closest('.user-profile-close')))return;
+      e.stopImmediatePropagation();e.preventDefault();dismissProfile();
+    },true);
+    window.addEventListener('keydown',e=>{
+      if(e.key!=='Escape'||!profileSession||document.querySelector('dialog[open]'))return;
+      e.stopImmediatePropagation();e.preventDefault();dismissProfile();
+    },true);
+  }
+  window.exstraFlight={rect,full,stop,profile};
 })();

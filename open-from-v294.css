@@ -28,3 +28,8 @@ html[data-flight]::view-transition-new(flight-face) {
 @keyframes flight-in {from{opacity:0}to{opacity:1}}
 .flight-shell {position:fixed;pointer-events:none;transform-origin:0 0;z-index:2147483600}
 [data-flight-target] {animation:none!important;transition:none!important}
+#user-profile-modal.show[data-flight-profile] {
+  background:rgba(0,0,0,.53)!important;
+  backdrop-filter:blur(7px)!important;
+  -webkit-backdrop-filter:blur(7px)!important;
+}

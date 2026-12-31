@@ -76,7 +76,11 @@
     card.querySelector('.pq-status').addEventListener('click',edit);
     card.querySelector('[data-pq="game"]').addEventListener('click',()=>{close();window.telechatGameStatusV151?.open();});
     card.querySelector('[data-pq="edit"]').addEventListener('click',edit);
-    card.querySelector('[data-pq="view"]').addEventListener('click',()=>{close();window.previewMyProfile?.();});
+    card.querySelector('[data-pq="view"]').addEventListener('click',event=>{
+      const show=()=>{close();window.previewMyProfile?.();};
+      if(!window.exstraFlight?.profile)return show();
+      window.exstraFlight.profile(card,show,{restore:open,focus:event.currentTarget});
+    });
     card.querySelector('[data-pq="pair"]').addEventListener('click',()=>{close();window.exstraPairV168?.open();});
     card.querySelector('[data-pq="switch"]').addEventListener('click',()=>{close();window.openLogoutDialogV76?.('switch');});
   }
