@@ -1,0 +1,30 @@
+/* The group has its final dimensions throughout: no UA size tween. */
+html[data-flight]::view-transition {pointer-events:none}
+html[data-flight]::view-transition-group(*) {pointer-events:none}
+html[data-flight]::view-transition-group(root) {animation:none}
+html[data-flight]::view-transition-old(root) {animation:flight-out 240ms both}
+html[data-flight]::view-transition-new(root) {animation:flight-in 280ms both;mix-blend-mode:normal}
+::view-transition-group(flight-box) {--a:var(--flight-box-a);--b:var(--flight-box-b)}
+::view-transition-group(flight-cover) {--a:var(--flight-cover-a);--b:var(--flight-cover-b);z-index:1}
+::view-transition-group(flight-face) {--a:var(--flight-face-a);--b:var(--flight-face-b);z-index:2}
+html[data-flight]::view-transition-group(flight-box),
+html[data-flight]::view-transition-group(flight-cover),
+html[data-flight]::view-transition-group(flight-face) {
+  animation:flight-move 410ms cubic-bezier(.22,1,.36,1) both;
+  transform-origin:0 0;will-change:transform;
+}
+html[data-flight]::view-transition-old(flight-box),
+html[data-flight]::view-transition-old(flight-cover),
+html[data-flight]::view-transition-old(flight-face) {
+  animation:flight-out 240ms both;height:100%;object-fit:cover;
+}
+html[data-flight]::view-transition-new(flight-box),
+html[data-flight]::view-transition-new(flight-cover),
+html[data-flight]::view-transition-new(flight-face) {
+  animation:flight-in 250ms 40ms both;mix-blend-mode:normal;
+}
+@keyframes flight-move {from{transform:var(--a)}to{transform:var(--b)}}
+@keyframes flight-out {to{opacity:0}}
+@keyframes flight-in {from{opacity:0}to{opacity:1}}
+.flight-shell {position:fixed;pointer-events:none;transform-origin:0 0;z-index:2147483600}
+[data-flight-target] {animation:none!important;transition:none!important}
