@@ -28,6 +28,16 @@ html[data-flight]::view-transition-new(flight-face) {
 @keyframes flight-in {from{opacity:0}to{opacity:1}}
 .flight-shell {position:fixed;pointer-events:none;transform-origin:0 0;z-index:2147483600}
 [data-flight-target] {animation:none!important;transition:none!important}
+html[data-flight-locked],html[data-flight-locked] body {overflow:hidden!important;overscroll-behavior:none}
+html[data-flight-locked] :is(#messages,#contacts-list) {overflow-y:hidden!important}
+html[data-flight-locked] :is(.user-profile-card,.story-card-v115,dialog) {overscroll-behavior:contain}
+html[data-flight-light] body :is(#user-profile-modal.show[data-flight-profile],#media-viewer,#story-viewer-v115),
+html[data-flight-light] dialog::backdrop {
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+@media(prefers-reduced-motion:reduce){
+  html body #user-profile-modal.show[data-flight-profile]{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}
 #flight-video {
   padding:0;border:0;max-width:none;max-height:none;width:100vw;height:100dvh;
   background:#030303;color:white;overflow:hidden;

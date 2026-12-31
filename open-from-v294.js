@@ -18,6 +18,34 @@
   const delta=(a,b)=>`translate(${a.x-b.x}px,${a.y-b.y}px) scale(${a.width/b.width},${a.height/b.height})`;
   const resolve=x=>typeof x==='function'?x():x;
   let active;
+  // Only active while moving a layer. Three slow frames disable backdrop blur for this session.
+  function monitor(run){
+    if(root.hasAttribute('data-flight-light')||!full())return;
+    let last=0,slow=0,id;
+    function sample(now){
+      if(run.done)return;
+      if(last && now-last>28 && ++slow===3){root.dataset.flightLight='';return;}
+      last=now;id=requestAnimationFrame(sample);
+    }
+    id=requestAnimationFrame(sample);
+    run.cleanup.push(()=>cancelAnimationFrame(id));
+  }
+  function refocus(el){
+    if(!rect(el)||el.closest('[inert]'))return;
+    const temporary=!el.hasAttribute('tabindex')&&el.tabIndex<0;
+    if(temporary)el.tabIndex=-1;
+    el.focus({preventScroll:true});
+    if(temporary)el.removeAttribute('tabindex');
+  }
+  const locks=new Set();
+  function lock(host){
+    locks.add(host);
+    root.dataset.flightLocked='';
+  }
+  function unlock(host){
+    locks.delete(host);
+    if(!locks.size)delete root.dataset.flightLocked;
+  }
   function finish(run){
     if(run.done)return;
     run.done=true;
@@ -61,10 +89,30 @@
         style(run,target,'transformOrigin',(a.x+a.width/2-b.x)+'px '+(a.y+a.height/2-b.y)+'px');
         transform='scale(.85)';
       }
-      play(run,target,[motion?{opacity:0,transform}:{opacity:0},motion?{opacity:1,transform:'none'}:{opacity:1}],motion?190:120);
+      const base=getComputedStyle(target).transform;
+      const from=base==='none'?transform:base+' '+transform;
+      play(run,target,[motion?{opacity:0,transform:from}:{opacity:0},motion?{opacity:1,transform:base}:{opacity:1}],motion?190:120);
       return;
     }
     const surface=document.createElement('div'),css=getComputedStyle(target);
+    const face=resolve(options.parts?.face?.[1]),dest=rect(face);
+    const startFace=back?rect(resolve(options.parts?.face?.[0])):run.face;
+    if(dest&&startFace){
+      const image=face.querySelector('img:not(.avatar-frame)')||face.querySelector('video');
+      const copy=document.createElement('div');
+      copy.className='flight-shell';
+      copy.setAttribute('aria-hidden','true');
+      Object.assign(copy.style,{width:dest.width+'px',height:dest.height+'px',left:dest.x+'px',top:dest.y+'px',
+        zIndex:2147483601,borderRadius:getComputedStyle(face).borderRadius,overflow:'hidden',
+        background:getComputedStyle(face).backgroundColor,display:'grid',placeItems:'center'});
+      const src=image?.poster||image?.currentSrc||image?.getAttribute('src');
+      if(src&&(!image.matches('video')||image.poster)){
+        const img=new Image();img.src=src;img.style.cssText='width:100%;height:100%;object-fit:cover';copy.append(img);
+      }else copy.textContent=face.textContent.slice(0,4);
+      document.body.append(copy);
+      run.cleanup.push(()=>copy.remove());
+      play(run,copy,[{transform:delta(startFace,dest),opacity:1},{transform:'none',opacity:1,offset:.85},{transform:'none',opacity:0}],410);
+    }
     surface.className='flight-shell';
     const radius=css.borderRadius||'20px';
     Object.assign(surface.style,{left:b.x+'px',top:b.y+'px',width:b.width+'px',height:b.height+'px',
@@ -144,13 +192,17 @@
       }
     };
     run.apply=apply;
+    monitor(run);
     const useNative=document.startViewTransition && !options.menu && !options.start && full() &&
       (back?rect(target)&&(rect(resolve(source))||options.restore):run.start);
     let ready;
     try{
       if(useNative)ready=native(run,apply);
       else{
-        if(!back)apply();
+        if(!back){
+          run.face=rect(resolve(options.parts?.face?.[0]));
+          apply();
+        }
         flip(run);
       }
     }catch(e){finish(run);throw e;}
@@ -195,22 +247,30 @@
       if(current!==s)return;
       current=null;
       s.observer?.disconnect();
+      unlock(s.host);
       if(s.kind==='photo')window.closeMediaViewer();
       else (button||s.host?.querySelector(s.close))?.click();
+      refocus(s.focus);
     });
   }
   function surface(kind,source,show){
     const [id,selector,close]=views[kind];
     if(!rect(source)||byId(id)?.open)return show();
-    const s={kind,source,close};
-    current?.observer?.disconnect();
+    const s={kind,source,close,focus:source.closest('button')||source.querySelector('button')||source};
+    if(current){
+      current.observer?.disconnect();
+      unlock(current.host);
+    }
     current=s;
     s.handle=openFrom(source,()=>{
       show();
       const host=s.host=byId(id);
       if(!host||!rect(host)){if(current===s)current=null;return;}
+      lock(host);
+      if(!host.contains(document.activeElement))refocus(host.querySelector('button')||host);
       s.observer=new MutationObserver(()=>{
         if(host.open||host.matches('.open-v115,.show'))return;
+        unlock(host);
         if(current===s)current=null;
         s.observer.disconnect();
       });
@@ -252,7 +312,7 @@
   function back(){
     const s=chat;if(!s)return;
     chat=null;
-    s.handle.close(()=>window.goBack());
+    s.handle.close(()=>{window.goBack();refocus(s.source());});
   }
   window.addEventListener('click',event=>{
     const el=event.target;
@@ -273,7 +333,13 @@
     }
   },true);
   window.addEventListener('keydown',e=>{
-    if(e.key!=='Escape'||!current||document.fullscreenElement)return;
+    if(e.key!=='Escape'||e.defaultPrevented||document.fullscreenElement)return;
+    if(!current){
+      if(chat&&!profileSession&&rect(byId('active-chat'))&&!document.querySelector('dialog[open],.modal-overlay.show,.side-panel.open,#emoji-picker.open,#ctx-menu.show,.chat-actions-v52.show,#attachment-menu-v141:not([hidden]),#chat-search-bar.show,#profile-quick-v91:not([hidden])') && !e.target.closest('input,textarea,[contenteditable]')){
+        e.stopImmediatePropagation();e.preventDefault();back();
+      }
+      return;
+    }
     if(document.querySelector('dialog[open]')&&!current.host?.open)return;
     e.preventDefault();e.stopImmediatePropagation();dismiss();
   },true);
@@ -313,6 +379,7 @@
       show();
       if(modal.classList.contains('show')){
         modal.dataset.flightProfile='';
+        lock(modal);
         modal.querySelector('.user-profile-close')?.focus({preventScroll:true});
       }
       return card;
@@ -327,7 +394,7 @@
       profileSession=null;
       window.closeUserProfile();
       if(s.restore)s.restore();
-      if(rect(s.focus))s.focus.focus({preventScroll:true});
+      refocus(s.focus);
     });
   }
   if(modal){
@@ -345,6 +412,7 @@
     },true);
     new MutationObserver(()=>{
       if(!modal.classList.contains('show')){
+        unlock(modal);
         delete modal.dataset.flightProfile;
         profileSession=null;
       }

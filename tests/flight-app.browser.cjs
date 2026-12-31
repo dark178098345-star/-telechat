@@ -27,12 +27,14 @@ const root=path.resolve(__dirname,'..');
   const view=p.locator('[data-pq="view"]');
   await view.click();
   await p.waitForSelector('#user-profile-modal.show[data-flight-profile]');
+  assert(await p.evaluate(()=>document.documentElement.hasAttribute('data-flight-locked')));
   await p.waitForFunction(()=>document.getAnimations().some(a=>a.animationName==='flight-move'));
   await p.waitForFunction(()=>!document.documentElement.hasAttribute('data-flight'));
   await p.keyboard.press('Escape');
   await view.waitFor();
   await p.waitForFunction(()=>!document.documentElement.hasAttribute('data-flight'));
   assert(await view.evaluate(e=>e===document.activeElement));
+  assert(!await p.evaluate(()=>document.documentElement.hasAttribute('data-flight-locked')));
   await p.locator('.pq-close').click();
   const row=p.locator('#contacts-list .contact[data-chat-kind="private"]').first();
   const checkProfile=async(source,close)=>{
@@ -86,6 +88,7 @@ const root=path.resolve(__dirname,'..');
   await settle();
   await p.locator('#active-chat .back-btn').click();
   await p.locator('#active-chat').waitFor({state:'hidden'});
+  assert(!await p.evaluate(()=>document.documentElement.hasAttribute('data-flight-locked')));
   assert.deepEqual(errors,[]);
   console.log('PASS: shared profile and return');
  }finally{await b.close()}

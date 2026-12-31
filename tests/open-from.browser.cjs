@@ -23,6 +23,16 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    await p.evaluate(()=>end());
    assert(await p.evaluate(()=>panel.hidden&&!document.querySelector('.flight-shell')));
   }
+  for(const mode of ['lite','off','full']){
+   await p.emulateMedia({reducedMotion:mode==='full'?'reduce':'no-preference'});
+   assert.equal(await p.evaluate(m=>{
+    document.body.dataset.uiMotionV184=m;start();
+    const anim=panel.getAnimations()[0];
+    return anim.effect.getTiming().duration;
+   },mode),120);
+   await p.evaluate(()=>handle.finished);
+   await p.evaluate(()=>end());
+  }
   assert.deepEqual(errors,[]);
   console.log('PASS: native + fallback, interrupt, close, cleanup');
  }finally{await b.close()}
