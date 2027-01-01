@@ -1,4 +1,4 @@
-const CACHE_NAME='telechat-shell-v304-sounds';
+const CACHE_NAME='telechat-shell-v305-send';
 const appBasePath=new URL('./',self.location.href).pathname;
 const APP_SHELL=[
   './open-from-v294.css?v=298',
@@ -242,7 +242,7 @@ const APP_SHELL=[
   './moderation-v19.js?v=269',
   './chat-reliability-v24.css',
   './transport-v172.js?v=190',
-  './chat-reliability-v24.js?v=244',
+  './chat-reliability-v24.js?v=305',
   './delivery-v72.css?v=72',
   './message-send-animation-v35.css?v=244',
   './message-send-animation-v35.js?v=244',
@@ -265,7 +265,7 @@ const APP_SHELL=[
   './chat-actions-v52.css?v=59',
   './chat-actions-v52.js?v=287',
   './sound-studio-v53.css?v=53',
-  './sound-studio-v53.js?v=304',
+  './sound-studio-v53.js?v=305',
   './chat-experience-v62.css?v=133',
   './chat-experience-v62.js?v=244',
   './chat-flow-v64.js?v=181',

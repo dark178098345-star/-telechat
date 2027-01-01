@@ -134,7 +134,6 @@
     window.telechatChatSpeedV51?.acceptSent?.(saved.row||item.row);
     window.telechatApplySidebarMessageV25?.(saved.row||item.row);
     Promise.resolve(renderContacts()).catch(()=>{});
-    if(!silent)playSendSound();
     setTimeout(()=>{const status=item.element?.querySelector('.v72-delivery'),read=status?.classList.contains('read')||(saved.row?.read_by||[]).some(n=>n!==item.row.from_nick);if(status){status.textContent=read?'✓✓':'✓';status.className='msg-check'+(read?' read':'');}liveRows.delete(item.clientId);},1800);
     return true;
   }
@@ -162,6 +161,8 @@
     const motionKind=media?.kind||(/^(?:__telechat_emoji_|\p{Extended_Pictographic}\uFE0F?$)/u.test(caption)?'sticker':'text');
     const clientId=crypto.randomUUID?.()||('m-'+Date.now()+'-'+Math.random().toString(16).slice(2));
     const item={clientId,state:'sending',createdAt:Date.now(),row:{chat_key:key,from_nick:me.nick,text,ts:nextTimestamp(),reply_text:reply?reply.text:null,read_by:[],deleted:false,client_id_v172:clientId}};
+    // Sound belongs to the user's action, never to confirmation or an outbox retry.
+    try{playSendSound();}catch(_){/* Audio must not interrupt sending. */}
     if(!direct){input.value='';input.style.height='';cancelReply();}cancelPendingMedia();
     window.dispatchEvent(new CustomEvent('telechat-chat-action-v155',{detail:{action:'send',owner:me.nick,key,text}}));
     try{sb.from('typing').delete().eq('chat_key',key).eq('nick',me.nick).then(()=>{}).catch(()=>{});}catch(error){}
