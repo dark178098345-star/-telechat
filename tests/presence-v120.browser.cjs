@@ -30,6 +30,56 @@ function init({nick,device}){
  const observer=await pageFor('observer'),pc=await pageFor('alice'),phone=await pageFor('alice','phone');
  const state=async wanted=>observer.waitForFunction(w=>telechatPresenceV120.state('alice').state===w,wanted);
  await state('online');await observer.waitForFunction(()=>document.querySelector('#chat-status-text').classList.contains('online'));
+ // Close after visibilitychange, while a previous track is still awaiting its ACK.
+ const exiting=await pageFor('exiting');
+ await observer.evaluate(async()=>{
+   currentChat=viewedProfileNickV5='exiting';
+   document.querySelector('.contact').dataset.contactNick='exiting';
+   await telechatPresenceV120.refresh(true,'exiting');
+ });
+ const uiState=state=>observer.waitForFunction(s=>{
+   const icons=['#chat-av','#view-profile-avatar','.contact .av'].map(id=>document.querySelector(id));
+   return telechatPresenceV120.state('exiting').state===s&&icons.every(el=>
+     el.classList.contains('av-online')===(s==='online')&&el.classList.contains('av-background-v101')===(s==='background'));
+ },state,{timeout:4000});
+ await uiState('online');
+ await exiting.evaluate(()=>{
+   const c=fixtureChannel,track=c.track;
+   c.track=async payload=>{await track(payload);return new Promise(resolve=>window.releaseAck=()=>resolve('ok'));};
+   setVisible(false);
+ });
+ await uiState('background');
+ await observer.evaluate(()=>telechatPresenceV120.refresh(true,'exiting'));
+ const exitStart=Date.now();
+ await exiting.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:false})));
+ await uiState('offline');
+ console.log('Background to page exit, ms:',Date.now()-exitStart);
+ await exiting.evaluate(()=>window.releaseAck?.());
+ // Existing desktop shell: hiding to tray does not change document.hidden.
+ await exiting.evaluate(()=>{
+   window.telechatDesktop={isDesktop:true};
+   document.body.insertAdjacentHTML('beforeend','<div id="telechat-desktop-close-dialog"><button class="telechat-close-background"></button><button class="telechat-close-quit"></button></div>');
+   setVisible(true);
+   window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));
+ });
+ await uiState('online');
+ await exiting.locator('.telechat-close-background').click();
+ await uiState('background');
+ await exiting.evaluate(()=>window.dispatchEvent(new Event('focus')));
+ await uiState('online');
+ await exiting.evaluate(()=>{
+   // Channel teardown alone may never reach the server when the process exits.
+   sb.removeChannel=async()=>{};
+   document.querySelector('.telechat-close-quit').click();
+ });
+ await uiState('offline');
+ assert.equal(clients.has(exiting),false,'Quit explicitly untracks the desktop session');
+ await observer.evaluate(async()=>{
+   currentChat=viewedProfileNickV5='alice';
+   document.querySelector('.contact').dataset.contactNick='alice';
+   await telechatPresenceV120.refresh(true,'alice');
+ });
+ await state('online');await observer.waitForFunction(()=>document.querySelector('#chat-status-text').classList.contains('online'));
  const music=async(page,playing)=>page.evaluate(playing=>window.dispatchEvent(new CustomEvent('telechat-music-state-v97',{detail:{playing,url:'https://private.test/secret-track.mp3',title:'Private title'}})),playing);
  await music(phone,true);
  await observer.waitForFunction(()=>document.querySelector('#view-profile-seen').textContent==='Слушает музыку');
@@ -91,7 +141,9 @@ function init({nick,device}){
  await observer.evaluate(()=>{blocked=true;updateStatusBar();});await observer.waitForFunction(()=>document.querySelector('#chat-status-text').textContent==='был давно');assert.equal(await observer.locator('#chat-av').evaluate(e=>e.classList.contains('av-background-v101')),false,'Privacy hides moon too');await observer.evaluate(()=>{blocked=false;updateStatusBar();});
  await phone.evaluate(()=>{window.dispatchEvent(new CustomEvent('telechat-native-visibility',{detail:{background:false}}));setVisible(true);});await state('online');await phone.evaluate(()=>window.dispatchEvent(new CustomEvent('telechat-native-visibility',{detail:{background:true}})));await state('background');
  await phone.evaluate(()=>window.dispatchEvent(new CustomEvent('telechat-native-visibility',{detail:{background:false}})));await state('online');
+ const logoutStart=Date.now();
  await phone.evaluate(()=>telechatPresenceV120.leave());await state('offline');await observer.waitForFunction(()=>document.querySelector('#chat-status-text').textContent.includes('только что'));
+ console.log('Logout, ms:',Date.now()-logoutStart);
  assert.match(await observer.locator('#chat-status-text').getAttribute('title'),/\d\d\.\d\d\.\d{4} \d\d:\d\d:\d\d/);
  await observer.evaluate(()=>{const row=document.querySelector('.contact');row.dataset.chatKind='private';row.dataset.nick=row.dataset.contactNick;delete row.dataset.contactNick;row.querySelector('.av').classList.add('av-online');telechatPresenceV120.paintContacts();});assert.equal(await observer.locator('.contact .av').evaluate(n=>n.classList.contains('av-online')),false,'Fast/legacy data-nick rows clear a stale green dot immediately with the same offline state as the header');
  failWrites=true;await phone.evaluate(()=>{telechatPresenceV120.wake();});await state('online');failWrites=false;await phone.evaluate(()=>window.dispatchEvent(new Event('online')));await phone.waitForTimeout(200);assert.equal([...db.values()].filter(r=>r.nick==='alice').some(r=>r.ts%10===1),true,'Reconnect republishes after transient storage failure');

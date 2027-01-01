@@ -91,7 +91,7 @@
     trackLatest();
   }
   async function trackLatest(){if(tracking||!connected||!channel)return;tracking=true;const ownChannel=channel;
-    try{while(pendingTrack&&connected&&ownChannel===channel){
+    try{while(pendingTrack&&connected&&!shutdown&&ownChannel===channel){
       const item=pendingTrack;pendingTrack=null;
       const result=await ownChannel.track({...item,fast:true});
       if(result!=='ok'&&ownChannel===channel){pendingTrack=pendingTrack||item;break;}
@@ -104,7 +104,8 @@
     if(force&&!changed&&now()-s.sentAt<250)return Promise.resolve();
     const leftActive=s.state==='online'&&kind!=='online';
     s.at=Math.max(Math.floor(now()),s.at+1);s.state=kind;s.listening=listening;s.musicUsed=s.musicUsed||listening;s.sentAt=now();const snapshot={key:s.key,nick:s.nick,device:s.device,state:kind,at:s.at,listening};
-    syncOwn({chat_key:s.key,nick:s.nick,ts:model.encode(s.at,kind)});pendingTrack=snapshot;trackLatest();
+    syncOwn({chat_key:s.key,nick:s.nick,ts:model.encode(s.at,kind)});
+    if(!shutdown){pendingTrack=snapshot;trackLatest();}
     if(s.musicUsed)syncOwn({chat_key:musicKey(s.key),nick:s.nick,ts:musicStamp(s.at,listening?kind:'offline')});
     return persist(s,{...snapshot,leftActive},document.hidden||shutdown);
   }
@@ -133,7 +134,13 @@
     for(const [key,old] of live){
       const item=next.get(key);
       // The time we noticed a dropped socket is not proof of activity.
-      if(!item){departed.set(key,{at:stamp,confirmed:old.at,state:old.state});changed=true;}
+      if(!item){
+        // An open background client stays tracked. Once its session is removed,
+        // a cached background row must not keep the moon visible for two minutes.
+        const state=old.fast&&old.state==='background'?'offline':old.state;
+        departed.set(key,{at:Math.max(stamp,old.at),confirmed:old.at,state});
+        changed=true;
+      }
       else if(item.at<old.at)next.set(key,old);
       else if(old.state==='online'&&item.state!=='online')seen.set(old.nick,Math.max(seen.get(old.nick)||0,item.at));
     }
@@ -255,7 +262,26 @@
     const quick=$('profile-quick-v91');if(quick&&!quick.hidden){const own=value(account()),activity=navigator.onLine!==false&&['online','background'].includes(own.state)?window.telechatGameStatusV151?.get(account()):null,label=navigator.onLine===false?'Нет соединения':activity?window.telechatGameStatusV151.label(activity):own.state==='online'?'В сети':own.state==='background'?'В фоне':'Подключение…',node=quick.querySelector('.pq-online');if(node&&node.dataset.presenceLabel!==label){node.dataset.presenceLabel=label;node.textContent=label;node.classList.toggle('gaming-v151',!!activity);const dot=document.createElement('i');dot.setAttribute('aria-hidden','true');dot.style.background=own.state==='online'?'var(--green)':own.state==='background'?'#e6c981':'var(--text3)';node.prepend(activity?window.telechatGameStatusV151.icon(activity.kind):dot);quick.querySelector('.pq-dot')?.style.setProperty('background',dot.style.background);}}
   }
   function wake(){shutdown=false;ensureAccount();if(connectionFailed)disconnect();if(session&&!channel)connect();publish(true);refresh(true);armExpiry();}
-  function leave(){if(!session)return Promise.resolve();shutdown=true;clearTimeout(retryTimer);clearTimeout(reconnectTimer);const job=publish(true);disconnect();return job;}
+  let leaving;
+  function leave(){
+    if(!session)return Promise.resolve();
+    if(shutdown&&leaving)return leaving;
+    shutdown=true;
+    clearTimeout(retryTimer);clearTimeout(reconnectTimer);clearTimeout(expiryTimer);
+    const exiting=channel;
+    pendingTrack=null;
+    // Send the leave frame synchronously, outside the serialized track queue.
+    // pagehide may be the last turn of the event loop. Persist in parallel.
+    let ack;
+    try{if(connected)ack=exiting?.untrack();}catch(_){/* Socket already gone. */}
+    const sent=new Promise(resolve=>{
+      const timer=setTimeout(resolve,350);
+      const done=()=>{clearTimeout(timer);resolve();};
+      Promise.resolve(ack).then(done,done);
+    }).then(()=>{if(shutdown&&channel===exiting)disconnect();});
+    leaving=Promise.all([publish(true),sent]);
+    return leaving;
+  }
   const oldStatus=window.updateStatusBar;
   window.updateStatusBar=function(){if(!chat()){avatar($('chat-av'),{state:'offline'});return oldStatus?.apply(this,arguments);}paintHeader();return refresh(false,chat()).then(()=>paintHeader());};
   window.updateOnline=()=>publish();
@@ -272,10 +298,23 @@
   });
   window.addEventListener('telechat-game-status-v151',schedulePaint);
   document.addEventListener('visibilitychange',()=>{publish(true);if(!document.hidden)wake();});
-  window.addEventListener('pagehide',event=>{if(event.persisted){nativeHidden=true;publish(true);}else leave();},{passive:true});
+  window.addEventListener('pagehide',leave,{passive:true});
   window.addEventListener('pageshow',()=>{nativeHidden=false;wake();},{passive:true});
   window.addEventListener('online',wake,{passive:true});window.addEventListener('offline',()=>{publish(true);schedulePaint();},{passive:true});
-  window.addEventListener('focus',()=>{if(!document.hidden){publish();refresh();}},{passive:true});
+  // Installed Electron builds can hide to tray without a visibilitychange event.
+  let inTray=false;
+  window.addEventListener('click',event=>{
+    if(!window.telechatDesktop?.isDesktop||!event.target.closest?.('#telechat-desktop-close-dialog'))return;
+    if(event.target.closest('.telechat-close-quit'))leave();
+    else if(event.target.closest('.telechat-close-background')){
+      inTray=nativeHidden=true;
+      publish(true);
+    }
+  },true);
+  window.addEventListener('focus',()=>{
+    if(inTray)inTray=nativeHidden=false;
+    if(!document.hidden&&!shutdown){publish();refresh();}
+  },{passive:true});
   window.addEventListener('telechat-native-visibility',event=>{nativeHidden=event.detail?.background===true;publish(true);if(!nativeHidden)wake();});
   document.addEventListener('freeze',()=>{nativeHidden=true;publish(true);});document.addEventListener('resume',()=>{nativeHidden=false;wake();});
   document.addEventListener('click',event=>{if(event.target.closest?.('[data-nav="profile"]'))schedulePaint();},{passive:true});
