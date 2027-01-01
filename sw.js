@@ -1,9 +1,9 @@
-const CACHE_NAME='telechat-shell-v311-phone';
+const CACHE_NAME='telechat-shell-v312-phone';
 const appBasePath=new URL('./',self.location.href).pathname;
 const APP_SHELL=[
   './open-from-v294.css?v=298',
   './open-from-v294.js?v=300',
-  './phone-midnight-v308.css?v=311',
+  './phone-midnight-v308.css?v=312',
   './phone-midnight-v308.js?v=311',
   './prism-v273.css?v=274',
   './graphite-v275.css?v=292',
