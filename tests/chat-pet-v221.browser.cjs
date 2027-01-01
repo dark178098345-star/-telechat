@@ -4,7 +4,7 @@ const {fixtureClient,musicWav}=require('./runtime-v180.browser.cjs');
 const root=path.resolve(__dirname,'..'),read=file=>fs.readFileSync(path.join(root,file),'utf8');
 const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png'};
 for(const file of ['chat-pet-v221.js','chat-pet-v221.css','pixel-eyes-v155.js','nimb-flight-v222.js','nimb-3d-v223.js','nimb-drag-v224.js','whats-new-v181.js']){
- const version=['chat-pet-v221.js','pixel-eyes-v155.js'].includes(file)?268:file==='whats-new-v181.js'?233:224;
+ const version=['chat-pet-v221.js','pixel-eyes-v155.js'].includes(file)?315:file==='whats-new-v181.js'?233:224;
  for(const shell of ['index.html','sw.js'])assert(read(shell).includes('./'+file+'?v='+version),file+' in '+shell);
 }
 function mockVoice(){
@@ -62,6 +62,7 @@ function mockVoice(){
    assert.equal((await state()).style,'cat','Existing eye style is preserved');assert(await pet.isVisible(),'Nimb is the default companion');
    const sizes=()=>p.evaluate(()=>['pixel-eyes-stage-v155','messages'].map(id=>{const node=document.getElementById(id);return [node.offsetTop,node.offsetWidth,node.offsetHeight];}));
    const originalSizes=await sizes();
+   const audioBeforeSelection=await audio(); // Sound Studio unlocks on the first page interaction.
    await stage.locator('.pe-character-v155').click();
    assert(await preview.isVisible());assert(!(await dialog.locator('#pe-pet-sound-v221').isChecked()),'The new default is silent unless the user enables sound');
    assert(await dialog.locator('#pe-pet-flight-v222').isChecked());
@@ -82,7 +83,7 @@ function mockVoice(){
    assert.equal(await preview.locator('.nimb-current .nimb-beads circle').count(),8,'Beads are inside the clipped liquid layer');
    assert.equal(await preview.locator('.nimb-refraction').evaluate(el=>getComputedStyle(el).animationName),'none','Shell highlights are separate from the liquid movement');
    assert.equal((await state()).running,false,'Pet does not run the canvas animation loop');
-   assert.equal((await audio()).contexts,0,'Selecting the pet does not start audio');
+   assert.deepEqual(await audio(),audioBeforeSelection,'Selecting the pet does not start audio');
    assert(!(await dialog.locator('.pe-catalog-v155').isVisible()));
    await dialog.locator('#pe-pet-sound-v221').check();
    await dialog.locator('#pe-demo-sound-v221').click();assert.equal((await audio()).starts,1);

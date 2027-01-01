@@ -244,8 +244,12 @@
   if(!prefs.aura){stageAura?.setAttribute('hidden','');previewAura?.setAttribute('hidden','');}
   if(key!==conversation())resetConversation();
   const phoneSuppressed=document.body.classList.contains('telechat-phone-v159')&&(document.body.classList.contains('telechat-mobile-cramped-v159')||musicOpen);
-  const visible=!!owner&&prefs.enabled&&!phoneSuppressed&&!(pet&&musicOpen)&&!window.telechatComfortV167?.isFocused()&&!document.hidden&&!nativeHidden&&$('chat-screen')?.classList.contains('active')&&active.getClientRects().length>0&&!!conversation();
-  const wasHidden=stage.hidden;stage.hidden=!visible;if(visible&&(wasHidden||welcomePending)){welcomePending=false;scheduleScan();react('welcome',800);}
+  // During history hydration each row can schedule a scan. Desktop navigation
+  // sets display explicitly, so don't flush the layout of a partially built chat.
+  const visible=!!owner&&prefs.enabled&&!phoneSuppressed&&!(pet&&musicOpen)&&!window.telechatComfortV167?.isFocused()&&!document.hidden&&!nativeHidden&&$('chat-screen')?.classList.contains('active')&&!!conversation()&&
+   !active.hidden&&active.style.display!=='none'&&(!document.body.classList.contains('telechat-phone-v159')||active.getClientRects().length>0);
+  const wasHidden=stage.hidden;if(wasHidden===visible)stage.hidden=!visible;
+  if(visible&&(wasHidden||welcomePending)){welcomePending=false;scheduleScan();react('welcome',800);}
   if(!visible||!prefs.speech)clearSpeech();
   const shouldRun=!pet&&!document.hidden&&!nativeHidden&&(visible||dialog?.open);
   if(shouldRun&&!running){running=true;frame=requestAnimationFrame(tick);}

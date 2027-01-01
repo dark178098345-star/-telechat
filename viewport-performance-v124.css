@@ -2,3 +2,6 @@
    scroll geometry on every wheel step as short text/media became visible.
    Media loading/playback optimizations remain in viewport-performance-v124.js. */
 #messages>.msg{content-visibility:visible;contain-intrinsic-block-size:none}
+html[data-desktop-paused] :is(#winter-snowfall-v225 .winter-flake-v225,#pixel-eyes-stage-v155 .nimb-v221 *){
+ animation-play-state:paused!important
+}

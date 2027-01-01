@@ -8,7 +8,11 @@
   // frames on screen; a profile opened mid-scroll never waits for this queue.
   const queues=new Map(),warm=new Set();
   const iphone=document.documentElement.classList.contains('iphone-webkit');
-  const warmLimit=iphone?4:16;
+  const desktop=!iphone&&!/Android|iPad|Mobile/i.test(navigator.userAgent)&&
+    (!!window.telechatDesktop||matchMedia('(any-pointer:fine)').matches);
+  const economical=desktop&&((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4);
+  const warmLimit=iphone?4:economical?6:16;
+  let blurred=false,lastScroll=-Infinity,lastInput=performance.now();
   function release(video){
     warm.delete(video);
     video.removeAttribute('src');
@@ -17,7 +21,7 @@
   for(const root of document.querySelectorAll('#contacts-list,#messages')){
     const queue={pending:new Set(),timer:0,lastScroll:-Infinity};
     queues.set(root,queue);
-    root.addEventListener('scroll',()=>{queue.lastScroll=performance.now();},{passive:true});
+    root.addEventListener('scroll',()=>{lastScroll=queue.lastScroll=performance.now();},{passive:true});
   }
   function flush(queue){
     queue.timer=0;
@@ -34,13 +38,13 @@
     state.queue?.pending.delete(video);
     if(!video.paused)video.pause();
     if(!state.queue||!video.dataset.profileSrc||!video.hasAttribute('src'))return;
-    if(iphone&&state.inside&&document.hidden)return; // Keep the last visible frame on return.
+    if(state.inside&&(blurred||((iphone||desktop)&&document.hidden)))return;
     // Retain a short back-scroll buffer, not a decoder for every past row.
     warm.add(video);
     if(warm.size>warmLimit)release(warm.values().next().value);
   }
   try{nativeHidden=window.TelechatAndroid?.isInBackground?.()===true;}catch(_){}
-  function visible(video,state){return state.inside&&!document.hidden&&!nativeHidden&&video.isConnected;}
+  function visible(video,state){return state.inside&&!blurred&&!document.hidden&&!nativeHidden&&video.isConnected;}
   function sync(video,state){
     if(!visible(video,state)){park(video,state);return;}
     warm.delete(video);
@@ -103,10 +107,39 @@
     }
   }).observe(document.body,{childList:true,subtree:true});
   const syncAll=()=>{for(const [video,state] of tracked)sync(video,state);};
+  // Electron keeps background timers active for calls. Suspend only decorations.
+  if(desktop){
+    const setBlurred=value=>{
+      if(blurred===value)return;
+      blurred=value;
+      if(!blurred)lastInput=performance.now();
+      document.documentElement.toggleAttribute('data-desktop-paused',blurred);
+      syncAll();
+      if(blurred)for(const video of warm)release(video);
+      window.dispatchEvent(new Event('exstra-ambient-v315'));
+    };
+    window.addEventListener('blur',()=>setBlurred(true));
+    window.addEventListener('focus',()=>setBlurred(false));
+    const wake=()=>{
+      const now=performance.now(),idle=now-lastInput>8000;
+      lastInput=now;
+      if(idle&&!blurred)window.dispatchEvent(new Event('exstra-ambient-v315'));
+    };
+    for(const type of ['pointerdown','keydown','wheel'])window.addEventListener(type,wake,{passive:true,capture:true});
+  }
   document.addEventListener('visibilitychange',()=>{
     syncAll();
-    if(iphone&&document.hidden)for(const video of warm)release(video);
+    if((iphone||desktop)&&document.hidden)for(const video of warm)release(video);
   },{passive:true});
   window.addEventListener('telechat-native-visibility',event=>{nativeHidden=event.detail?.background===true;syncAll();});
-  window.telechatViewportV124={deferMedia:true,refresh:syncAll,info:()=>({tracked:tracked.size,visible:[...tracked].filter(([video,state])=>visible(video,state)).length})};
+  // Only the idle glass shader uses this budget. Pointer feedback stays immediate.
+  function ambientBudget(){
+    if(!desktop)return 'full';
+    if(blurred||document.hidden)return 'paused';
+    const now=performance.now();
+    if(now-lastInput>8000)return 'idle';
+    if(now-lastScroll<140)return 'scroll';
+    return economical?'economy':'full';
+  }
+  window.telechatViewportV124={deferMedia:true,refresh:syncAll,ambientBudget,info:()=>({tracked:tracked.size,visible:[...tracked].filter(([video,state])=>visible(video,state)).length})};
 })();

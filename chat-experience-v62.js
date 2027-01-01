@@ -88,7 +88,9 @@
   function loadDraftV62(key = activeKeyV62()) {
     if (!inputV62 || !key) return;
     inputV62.value = String(draftsV62[key]?.text || '');
-    try { if (typeof autoResize === 'function') autoResize(inputV62); } catch (error) {}
+    // Empty drafts already fit the single-row textarea; avoid a synchronous layout.
+    if (!inputV62.value) inputV62.style.removeProperty('height');
+    else try { if (typeof autoResize === 'function') autoResize(inputV62); } catch (error) {}
     decorateSidebarV62();
   }
 

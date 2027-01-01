@@ -438,7 +438,7 @@ body[data-ui-motion-v184=off] #startup-loader{transition:none}
 <link rel="stylesheet" href="./stories-v115.css?v=153">
 <link rel="stylesheet" href="./music-hub-v117.css?v=217">
 <link rel="stylesheet" href="./chat-wallpaper-v119.css?v=119">
-<link rel="stylesheet" href="./viewport-performance-v124.css?v=135">
+<link rel="stylesheet" href="./viewport-performance-v124.css?v=315">
 <link rel="stylesheet" href="./activity-stats-v124.css?v=124">
 <link rel="stylesheet" href="./ui-icons-v125.css?v=299">
 <link rel="stylesheet" href="./reactions-v126.css?v=213">
@@ -1353,7 +1353,16 @@ function searchInChat(){
 // MESSAGES
 function chatKey(a,b){return [a,b].sort().join('_');}
 function makeTimeStr(ts){const d=new Date(ts);return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');}
-function makeDateStr(ts){return new Date(ts).toLocaleDateString('ru',{day:'numeric',month:'long'});}
+// History rows are ordered by day. Reuse the label without assuming 24-hour days.
+let lastDayKeyV315,lastDayLabelV315;
+function makeDateStr(ts){
+  const date=new Date(ts),key=date.getFullYear()*512+date.getMonth()*32+date.getDate();
+  if(key!==lastDayKeyV315){
+    lastDayLabelV315=date.toLocaleDateString('ru',{day:'numeric',month:'long'});
+    lastDayKeyV315=key;
+  }
+  return lastDayLabelV315;
+}
 
 function scrollToBottom(){
   const box=document.getElementById('messages');
@@ -2442,7 +2451,7 @@ openChat=async function(nick){const value=await openChatBeforeVerified(nick);enh
 <script src="./chat-speed-v51.js?v=276"></script>
 <script src="./chat-actions-v52.js?v=287"></script>
 <script src="./sound-studio-v53.js?v=306"></script>
-<script src="./chat-experience-v62.js?v=244"></script>
+<script src="./chat-experience-v62.js?v=315"></script>
 <script src="./chat-flow-v64.js?v=181"></script>
 <script src="./interaction-v65.js?v=301"></script>
 <script src="./saved-accounts-v75.js?v=272"></script>
@@ -2471,7 +2480,7 @@ openChat=async function(nick){const value=await openChatBeforeVerified(nick);enh
 <script src="./chat-wallpaper-v119.js?v=124"></script>
 <script src="./presence-model-v120.js?v=302"></script>
 <script src="./presence-v120.js?v=303"></script>
-<script src="./viewport-performance-v124.js?v=314"></script>
+<script src="./viewport-performance-v124.js?v=315"></script>
 <script src="./activity-model-v124.js?v=124"></script>
 <script src="./activity-stats-v124.js?v=187"></script>
 <script src="./ui-icons-v125.js?v=159"></script>
@@ -2507,10 +2516,10 @@ openChat=async function(nick){const value=await openChatBeforeVerified(nick);enh
 <link rel="stylesheet" href="./chat-pet-v221.css?v=224">
 <script src="./nimb-3d-v223.js?v=224"></script>
 <script src="./pixel-emotions-v163.js?v=166"></script>
-<script src="./chat-pet-v221.js?v=268"></script>
+<script src="./chat-pet-v221.js?v=315"></script>
 <script src="./nimb-flight-v222.js?v=224"></script>
 <script src="./nimb-drag-v224.js?v=224"></script>
-<script src="./pixel-eyes-v155.js?v=268"></script>
+<script src="./pixel-eyes-v155.js?v=315"></script>
 <link rel="stylesheet" href="./phone-shell-v159.css?v=307">
 <script src="./phone-shell-v159.js?v=314"></script>
 <link rel="stylesheet" href="./settings-navigation-v160.css?v=226">
