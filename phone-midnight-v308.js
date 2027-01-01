@@ -4,6 +4,43 @@
  const screen=$('chat-screen');
  if(!screen)return;
  const mobile=()=>document.body.classList.contains('telechat-phone-v159');
+ function filterMotion(head,list){
+  const tabs=head.querySelector('.sidebar-tabs');
+  if(!tabs)return;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  const canMove=()=>!reduce.matches&&document.body.dataset.uiMotionV184==='full';
+  let from;
+  // Capture the old position before setSidebarFilter changes the active tab.
+  tabs.addEventListener('click',e=>{
+   from=null;
+   const tab=e.target.closest('.sidebar-tab');
+   if(!mobile()||!tab)return;
+   if(tab.classList.contains('active')){
+    if(list.scrollTop>0){
+     e.stopPropagation();
+     list.scrollTo({top:0,behavior:canMove()?'smooth':'instant'});
+    }
+   }else if(canMove()){
+    from=tabs.querySelector('.sidebar-tab.active')?.getBoundingClientRect();
+   }
+  },true);
+  tabs.addEventListener('click',e=>{
+   const tab=e.target.closest('.sidebar-tab.active');
+   if(!from||!tab)return;
+   const to=tab.getBoundingClientRect();
+   if(!to.width||!from.width)return;
+   // Animate the plate, never the label or the list itself.
+   const plate=document.createElement('span');
+   plate.className='filter-glide';plate.setAttribute('aria-hidden','true');
+   tab.append(plate);
+   const dx=from.left-to.left+(from.width-to.width)/2;
+   const slide=plate.animate([
+    {transform:'translateX('+dx+'px) scaleX('+from.width/to.width+')'},
+    {transform:'translateX(0) scaleX(1)'}
+   ],{duration:280,easing:'cubic-bezier(.2,.86,.26,1.08)'});
+   slide.onfinish=slide.oncancel=()=>plate.remove();
+  });
+ }
  // Use the existing tab buttons so switching sections preserves the shell's history.
  function sectionPicker(nav,head,profile){
   const cover=document.createElement('div');
@@ -111,6 +148,7 @@
 
   const list=$('contacts-list'),search=head.querySelector('[aria-label="Быстрый переход"]');
   if(!search||!list)return;
+  filterMotion(head,list);
   const input=$('search-inp');
   const edit=document.createElement('button');
   edit.type='button';edit.className='phone-edit-chats';
