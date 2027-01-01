@@ -951,8 +951,18 @@
     }catch(error){}
   }
 
-  function startRingtoneV32(){stopRingtoneV32();playRingToneV32();ringTimer=setInterval(playRingToneV32,1050);}
-  function stopRingtoneV32(){clearInterval(ringTimer);ringTimer=null;}
+  function startRingtoneV32(){
+    stopRingtoneV32();
+    function ring(){
+      playRingToneV32();
+      ringTimer=setTimeout(ring,window.telechatRingPeriodV53?.()||1050);
+    }
+    ring();
+  }
+  function stopRingtoneV32(){
+    clearTimeout(ringTimer);ringTimer=null;
+    window.telechatStopSoundV53?.('call');
+  }
 
 
   async function startCallV32(peerOverride){

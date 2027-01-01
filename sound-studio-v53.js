@@ -3,9 +3,44 @@
   'use strict';
 
   const STORAGE_KEY = 'telechat.sound-studio.v53';
-  const DEFAULTS = { call: 'orbit', send: 'soft', incoming: 'cosmos' };
+  const DEFAULTS = { call: 'harbor', send: 'lift', incoming: 'dew' };
+  // A rounded fundamental and a quieter, shorter overtone. No sample downloads.
+  const bell = (f, at, d, g, partial = 2) => [
+    { f, at, d, g, attack: .012 },
+    { f: f * partial, at, d: d * .48, g: g * .17, attack: .006 }
+  ];
+  const glide = (f, to, at, d, g) => ({ f, to, at, d, g, attack: .009 });
   const PRESETS = {
     call: [
+      { id: 'harbor', name: 'Гавань', period: 3000, notes: [
+        ...bell(330, 0, .84, .042), ...bell(494, .21, .78, .037),
+        ...bell(587, .48, .9, .032), ...bell(440, 1.04, .92, .037)
+      ] },
+      { id: 'opal', name: 'Опал', period: 2600, notes: [
+        ...bell(523, 0, .46, .038, 2.4), ...bell(784, .14, .6, .032, 2.4),
+        ...bell(659, .62, .5, .034, 2.4), ...bell(523, .81, .82, .028, 2.4)
+      ] },
+      { id: 'swell', name: 'Прибой', period: 3200, notes: [
+        { f: 277, to: 294, at: 0, d: 1.12, g: .044, attack: .08 },
+        { f: 415, to: 440, at: .08, d: .92, g: .026, attack: .09 },
+        { f: 330, to: 370, at: .96, d: 1.2, g: .042, attack: .08 },
+        { f: 494, to: 554, at: 1.04, d: 1.05, g: .027, attack: .09 }
+      ] },
+      { id: 'wood', name: 'Бамбук', period: 2200, notes: [
+        ...bell(392, 0, .3, .052, 3), ...bell(587, .17, .26, .042, 3),
+        ...bell(494, .36, .31, .044, 3), ...bell(330, .78, .53, .047, 3)
+      ] },
+      { id: 'echo', name: 'Эхо', period: 2650, notes: [
+        ...[0, .42, .84].flatMap((at, i) => [
+          glide(420, 490, at, .33, .048 * .68 ** i),
+          glide(630, 735, at + .11, .39, .038 * .68 ** i)
+        ])
+      ] },
+      { id: 'dawn', name: 'Рассвет', period: 3400, notes: [
+        ...bell(262, 0, 1.1, .042), ...bell(392, .28, .88, .037),
+        ...bell(494, .52, .84, .032), ...bell(659, .78, .74, .03),
+        ...bell(587, 1.26, 1.1, .034), ...bell(294, 1.26, 1.16, .024)
+      ] },
       { id: 'orbit', name: 'Орбита', notes: [
         { f: 392, to: 440, at: 0, d: .24, g: .038, type: 'sine' },
         { f: 494, to: 554, at: .16, d: .28, g: .033, type: 'sine' },
@@ -22,6 +57,18 @@
       { id: 'none', name: 'Без звука', notes: [] }
     ],
     send: [
+      { id: 'lift', name: 'Взлёт', notes: [
+        glide(620, 990, 0, .14, .034), glide(830, 1220, .046, .12, .016)
+      ] },
+      { id: 'silk', name: 'Шёлк', notes: [glide(350, 570, 0, .19, .037)] },
+      { id: 'tap', name: 'Стучок', notes: [...bell(440, 0, .105, .046, 2.7)] },
+      { id: 'wing', name: 'Крыло', notes: [
+        glide(490, 365, 0, .082, .031), glide(600, 860, .052, .16, .032)
+      ] },
+      { id: 'pearl', name: 'Жемчуг', notes: [
+        ...bell(587, 0, .12, .034), ...bell(880, .064, .19, .026)
+      ] },
+      { id: 'puff', name: 'Пух', notes: [glide(520, 236, 0, .125, .041)] },
       { id: 'soft', name: 'Мягкий', notes: [
         { f: 620, to: 700, at: 0, d: .1, g: .038, type: 'sine' },
         { f: 920, to: 1040, at: .065, d: .16, g: .047, type: 'sine' }
@@ -37,6 +84,22 @@
       { id: 'none', name: 'Без звука', notes: [] }
     ],
     incoming: [
+      { id: 'dew', name: 'Роса', notes: [
+        ...bell(660, 0, .32, .043), ...bell(880, .105, .43, .033)
+      ] },
+      { id: 'velvet', name: 'Бархат', notes: [
+        ...bell(392, 0, .47, .043), ...bell(494, .084, .51, .027)
+      ] },
+      { id: 'glass', name: 'Хрусталь', notes: [...bell(988, 0, .56, .034, 2.48)] },
+      { id: 'ripple', name: 'Волна', notes: [
+        glide(690, 440, 0, .27, .038), glide(490, 660, .125, .34, .035)
+      ] },
+      { id: 'lark', name: 'Щебет', notes: [
+        glide(750, 1140, 0, .12, .029), glide(840, 1260, .118, .17, .03)
+      ] },
+      { id: 'amber', name: 'Янтарь', notes: [
+        ...bell(554, 0, .29, .038, 3), ...bell(415, .15, .4, .043, 3)
+      ] },
       { id: 'cosmos', name: 'Космос', notes: [
         { f: 660, to: 720, at: 0, d: .16, g: .05, type: 'sine' },
         { f: 940, to: 1040, at: .115, d: .24, g: .045, type: 'sine' }
@@ -55,7 +118,8 @@
 
   let settings = readSettings();
   let audioContext = null;
-  let lastPlay = { call: 0, send: 0, incoming: 0 };
+  const lastPlay = { call: -Infinity, send: -Infinity, incoming: -Infinity };
+  const voices = new Set();
 
   function readSettings() {
     try {
@@ -91,8 +155,21 @@
     return audioContext;
   }
 
-  function scheduleNote(context, note) {
-    const start = context.currentTime + .018 + Number(note.at || 0);
+  function stop(category) {
+    for (const voice of voices) {
+      if (category && voice.category !== category) continue;
+      const time = voice.context.currentTime;
+      const level = voice.output.gain;
+      level.setValueAtTime(1, time);
+      level.exponentialRampToValueAtTime(.0001, time + .015);
+      for (const oscillator of voice.sources) oscillator.stop(time + .016);
+      voices.delete(voice);
+    }
+  }
+
+  function scheduleNote(voice, note) {
+    const { context } = voice;
+    const start = voice.start + Number(note.at || 0);
     const duration = Math.max(.045, Number(note.d || .15));
     const oscillator = context.createOscillator();
     const gain = context.createGain();
@@ -100,13 +177,19 @@
     oscillator.frequency.setValueAtTime(Number(note.f || 440), start);
     if (note.to) oscillator.frequency.exponentialRampToValueAtTime(Number(note.to), start + duration);
     gain.gain.setValueAtTime(.0001, start);
-    gain.gain.exponentialRampToValueAtTime(Math.max(.001, Number(note.g || .035)), start + Math.min(.022, duration / 3));
+    gain.gain.exponentialRampToValueAtTime(Math.max(.001, Number(note.g || .035)), start + Math.min(note.attack || .022, duration / 3));
     gain.gain.exponentialRampToValueAtTime(.0001, start + duration);
     oscillator.connect(gain);
-    gain.connect(context.destination);
+    gain.connect(voice.output);
+    voice.sources.add(oscillator);
     oscillator.start(start);
     oscillator.stop(start + duration + .025);
     oscillator.addEventListener('ended', () => {
+      voice.sources.delete(oscillator);
+      if (!voice.sources.size) {
+        voices.delete(voice);
+        voice.output.disconnect();
+      }
       try { oscillator.disconnect(); gain.disconnect(); } catch (error) {}
     }, { once: true });
   }
@@ -118,7 +201,7 @@
     const now = performance.now();
     const throttle = category === 'incoming' ? 240 : category === 'send' ? 90 : 160;
     if (!options.preview && now - lastPlay[category] < throttle) return false;
-    lastPlay[category] = now;
+    if (options.preview) stop('preview');
     const chatKey = typeof options.chatKey === 'string' ? options.chatKey : '';
     const override = category === 'incoming' && chatKey ? window.exstraChatPreferencesV181?.soundFor(chatKey) : '';
     const preset = PRESETS[category].find(item => item.id === (override || settings[category])) || PRESETS[category][0];
@@ -126,7 +209,15 @@
     try {
       const context = contextV53();
       if (!context) return false;
-      preset.notes.forEach(note => scheduleNote(context, note));
+      if (!options.preview) {
+        lastPlay[category] = now;
+        stop(category);
+      }
+      const voice = { category: options.preview ? 'preview' : category, context,
+        output: context.createGain(), start: context.currentTime + .012, sources: new Set() };
+      voice.output.connect(context.destination);
+      voices.add(voice);
+      preset.notes.forEach(note => scheduleNote(voice, note));
       return true;
     } catch (error) {
       return false;
@@ -153,6 +244,7 @@
   function refreshMutedState() {
     const studio = document.getElementById('sound-studio-v53');
     const enabled = soundsEnabled();
+    if (!enabled) stop();
     if (studio) studio.classList.toggle('muted-v53', !enabled);
     const masterNote = document.getElementById('sound-master-note-v53');
     if (masterNote) masterNote.textContent = enabled ? 'Настрой каждый сигнал отдельно' : 'Все сигналы выключены';
@@ -171,7 +263,7 @@
     studio.id = 'sound-studio-v53';
     studio.className = 'sound-studio-v53';
     studio.innerHTML =
-      soundRow('call', '☎', 'Звонок', 'Входящий вызов') +
+      soundRow('call', '☎', 'Звонок', 'Входящие и исходящие') +
       soundRow('send', '➤', 'Отправка', 'Твоё сообщение') +
       soundRow('incoming', '✦', 'Входящие', 'Новое сообщение');
     masterRow.insertAdjacentElement('afterend', studio);
@@ -195,10 +287,27 @@
       setTimeout(() => button.classList.remove('playing-v53'), 420);
     });
     toggle.addEventListener('change', refreshMutedState);
+    // Unlock the same context that will later receive asynchronous events on mobile.
+    const unlock = () => {
+      if (!soundsEnabled()) return;
+      try {
+        const context = contextV53();
+        if (!context) return;
+        const silence = context.createBufferSource();
+        silence.buffer = context.createBuffer(1, 1, context.sampleRate);
+        silence.connect(context.destination);
+        silence.start();
+        document.removeEventListener('click', unlock, true);
+      } catch (_) {}
+    };
+    document.addEventListener('click', unlock, true);
     refreshMutedState();
   }
 
   window.telechatPlaySoundV53 = play;
+  window.telechatStopSoundV53 = stop;
+  window.telechatRingPeriodV53 = () => PRESETS.call.find(item => item.id === settings.call)?.period || 1050;
+  window.telechatIncomingSoundsV53 = Object.freeze(Object.fromEntries(PRESETS.incoming.map(item => [item.id, item.name])));
   window.telechatSoundSettingsV53 = () => ({ ...settings });
   try {
     playPing = (options = {}) => play('incoming', options);
