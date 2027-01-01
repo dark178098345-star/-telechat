@@ -56,31 +56,17 @@
       ] },
       { id: 'none', name: 'Без звука', notes: [] }
     ],
+    // One oscillator and one attack per send, including previously saved presets.
     send: [
-      { id: 'lift', name: 'Взлёт', notes: [
-        glide(620, 990, 0, .14, .034)
-      ] },
+      { id: 'lift', name: 'Взлёт', notes: [glide(620, 990, 0, .14, .034)] },
       { id: 'silk', name: 'Шёлк', notes: [glide(350, 570, 0, .19, .037)] },
-      { id: 'tap', name: 'Стучок', notes: [...bell(440, 0, .105, .046, 2.7)] },
-      { id: 'wing', name: 'Крыло', notes: [
-        glide(490, 365, 0, .082, .031), glide(600, 860, .052, .16, .032)
-      ] },
-      { id: 'pearl', name: 'Жемчуг', notes: [
-        ...bell(587, 0, .12, .034), ...bell(880, .064, .19, .026)
-      ] },
+      { id: 'tap', name: 'Стучок', notes: [glide(440, 398, 0, .105, .046)] },
+      { id: 'wing', name: 'Крыло', notes: [glide(490, 860, 0, .16, .032)] },
+      { id: 'pearl', name: 'Жемчуг', notes: [glide(820, 880, 0, .19, .032)] },
       { id: 'puff', name: 'Пух', notes: [glide(520, 236, 0, .125, .041)] },
-      { id: 'soft', name: 'Мягкий', notes: [
-        { f: 620, to: 700, at: 0, d: .1, g: .038, type: 'sine' },
-        { f: 920, to: 1040, at: .065, d: .16, g: .047, type: 'sine' }
-      ] },
-      { id: 'drop', name: 'Капля', notes: [
-        { f: 1080, to: 680, at: 0, d: .2, g: .044, type: 'sine' }
-      ] },
-      { id: 'spark', name: 'Искра', notes: [
-        { f: 760, at: 0, d: .075, g: .035, type: 'triangle' },
-        { f: 1120, at: .055, d: .12, g: .039, type: 'sine' },
-        { f: 1420, at: .12, d: .1, g: .023, type: 'sine' }
-      ] },
+      { id: 'soft', name: 'Мягкий', notes: [glide(620, 700, 0, .15, .038)] },
+      { id: 'drop', name: 'Капля', notes: [glide(1080, 680, 0, .2, .044)] },
+      { id: 'spark', name: 'Искра', notes: [glide(1020, 1360, 0, .115, .032)] },
       { id: 'none', name: 'Без звука', notes: [] }
     ],
     incoming: [

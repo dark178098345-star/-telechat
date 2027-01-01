@@ -23,12 +23,21 @@ const assert = require('node:assert/strict');
     }
     const levels = await page.evaluate(async () => {
       const levels = [];
+      let starts = 0;
+      const start = OscillatorNode.prototype.start;
+      OscillatorNode.prototype.start = function (...args) {
+        starts++;
+        return start.apply(this, args);
+      };
       for(const select of document.querySelectorAll('[data-sound-category-v53]')){
         const category = select.dataset.soundCategoryV53;
         for(const option of select.options){
           const previous = window.render;
+          starts = 0;
           select.value = option.value;
           select.dispatchEvent(new Event('change',{bubbles:true}));
+          if(category==='send' && starts!==(option.value==='none'?0:1))
+            throw Error('Unexpected send tone count: '+select.value+' '+starts);
           if(category==='incoming' && exstraChatPreferencesModelV181.clean({sound:select.value}).sound!==select.value)
             throw Error('Chat sound not selectable: '+select.value);
           if(option.value==='none'){

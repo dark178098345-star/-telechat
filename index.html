@@ -964,8 +964,7 @@ function playSendSound(){
   if(!document.getElementById('sound-toggle').checked)return;
   try{
     const ctx=getSoundContext();if(!ctx)return;
-    playTone(ctx,620,0,.11,.075,'sine');
-    playTone(ctx,920,.075,.16,.095,'sine');
+    playTone(ctx,620,0,.14,.038,'sine');
   }catch(e){}
 }
 
@@ -1465,6 +1464,7 @@ async function sendMsg(){
   const text=inp.value.trim();
   if(!text||!currentChat)return;
   const key=chatKey(me.nick,currentChat);
+  playSendSound();
   const reply_text=replyTo?replyTo.text:null;
   const ts=Date.now();
   inp.value='';inp.style.height='';
@@ -1474,8 +1474,7 @@ async function sendMsg(){
   // render immediately
   appendMessage({from_nick:me.nick,text,ts,reply_text,read_by:[],deleted:false});
   renderContacts();
-  const {error}=await sb.from('messages').insert({chat_key:key,from_nick:me.nick,text,ts,reply_text,read_by:[],deleted:false});
-  if(!error)playSendSound();
+  await sb.from('messages').insert({chat_key:key,from_nick:me.nick,text,ts,reply_text,read_by:[],deleted:false});
 }
 
 async function clearChat(){
@@ -1932,9 +1931,10 @@ ctxPin=async function(){document.getElementById('ctx-menu').classList.remove('sh
 
 sendMsg=async function(){
   const inp=document.getElementById('msg-input'),caption=inp.value.trim(),key=conversationKey();if(!key||(!caption&&!pendingMedia))return;if(!canWriteCurrent()){showToast('Писать в канал может только владелец');return;}
+  playSendSound();
   const text=pendingMedia?packMedia(pendingMedia.kind,pendingMedia.data,caption,pendingMedia.duration):caption,reply_text=replyTo?replyTo.text:null,now=Date.now(),ts=Math.max(now,lastSentMessageTsV111+1);lastSentMessageTsV111=ts;
   inp.value='';inp.style.height='';cancelReply();cancelPendingMedia();await sb.from('typing').delete().eq('chat_key',key).eq('nick',me.nick);appendMessage({from_nick:me.nick,text,ts,reply_text,read_by:[],deleted:false});renderContacts();
-  const {error}=await sb.from('messages').insert({chat_key:key,from_nick:me.nick,text,ts,reply_text,read_by:[],deleted:false});if(error)showToast('Не удалось отправить сообщение');else {playSendSound();window.telechatChatSpeedV51?.refreshActive?.();}
+  const {error}=await sb.from('messages').insert({chat_key:key,from_nick:me.nick,text,ts,reply_text,read_by:[],deleted:false});if(error)showToast('Не удалось отправить сообщение');else window.telechatChatSpeedV51?.refreshActive?.();
 };
 clearChat=async function(){
   const key=conversationKey(),actor=me?.nick;if(!key||!actor)return;if(currentRoom&&currentRoom.owner_nick!==actor){showToast('Очистить пространство может только владелец');return;}
@@ -2441,7 +2441,7 @@ openChat=async function(nick){const value=await openChatBeforeVerified(nick);enh
 <script src="./chat-open-loader-v44.js?v=300"></script>
 <script src="./chat-speed-v51.js?v=276"></script>
 <script src="./chat-actions-v52.js?v=287"></script>
-<script src="./sound-studio-v53.js?v=305"></script>
+<script src="./sound-studio-v53.js?v=306"></script>
 <script src="./chat-experience-v62.js?v=244"></script>
 <script src="./chat-flow-v64.js?v=181"></script>
 <script src="./interaction-v65.js?v=301"></script>
