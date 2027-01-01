@@ -81,6 +81,12 @@
   }
   function flip(run){
     const {target,options,back}=run;
+    // The desktop pane is already beside the list. Moving it from the row
+    // shifts the whole conversation by hundreds of pixels as history arrives.
+    if(options.fixedPane){
+      play(run,target,[{opacity:0},{opacity:1}],full()?165:120);
+      return;
+    }
     const a=back?rect(resolve(run.source)):run.start,b=rect(target);
     if(!b)return;
     const motion=full();
@@ -194,7 +200,7 @@
     };
     run.apply=apply;
     monitor(run);
-    const useNative=document.startViewTransition && !options.menu && !options.start && !options.alreadyOpen && full() &&
+    const useNative=document.startViewTransition && !options.menu && !options.fixedPane && !options.start && !options.alreadyOpen && full() &&
       (back?rect(target)&&(rect(resolve(source))||options.restore):run.start);
     let ready;
     try{
@@ -319,7 +325,8 @@
     const source=()=>row.isConnected&&row.dataset.chatKey===key?row:
       key&&document.querySelector('#contacts-list [data-chat-key="'+CSS.escape(key)+'"]');
     // Switching conversations reuses a visible pane. Only animate entry from the list.
-    const handle=openFrom(source,()=>host,{alreadyOpen:wasOpen,start:press.start,blocks:'.chat-header,#messages,.composer-shell'});
+    const fixedPane=innerWidth>640&&!document.body.classList.contains('telechat-phone-v159');
+    const handle=openFrom(source,()=>host,{alreadyOpen:wasOpen,fixedPane,start:press.start,blocks:'.chat-header,#messages,.composer-shell'});
     chat={source,handle};
     return true;
   }

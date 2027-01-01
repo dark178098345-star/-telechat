@@ -62,7 +62,13 @@
   if(own&&token===generation&&key===window.conversationKey?.()&&startIntent===intent)bottom(true);
   return result;
  };
- const observed=new Set(),resize=typeof ResizeObserver==='function'?new ResizeObserver(entries=>{if(entries.some(entry=>entry.target===box))positionDirty=true;schedule();}):null;
+ const observed=new Set(),resize=typeof ResizeObserver==='function'?new ResizeObserver(entries=>{
+  if(entries.some(entry=>entry.target===box))positionDirty=true;
+  // ResizeObserver runs after layout, before paint. Waiting for the next rAF
+  // exposes one frame of the old scroll position when media or the header grows.
+  if(pinned&&!glide&&box.clientHeight&&distance()>0)box.scrollTop=box.scrollHeight;
+  schedule();
+ }):null;
  function observe(child){if(child.nodeType!==1||observed.has(child))return;observed.add(child);resize?.observe(child);}
  resize?.observe(box);for(const child of box.children)observe(child);
  new MutationObserver(records=>{

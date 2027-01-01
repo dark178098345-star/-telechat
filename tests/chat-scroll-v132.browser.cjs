@@ -4,6 +4,14 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  await p.addStyleTag({content:read('graphite-v275.css')});
  await p.evaluate(()=>openChat('alice'));
  await p.waitForFunction(()=>{const b=document.getElementById('messages');return b.scrollHeight-b.scrollTop-b.clientHeight<3;},{},{timeout:3000});
+ const firstFrameGap=await p.evaluate(async()=>{
+  const box=document.getElementById('messages'),last=box.lastElementChild;
+  await new Promise(requestAnimationFrame);
+  last.style.height='192px';
+  await new Promise(requestAnimationFrame);
+  return box.scrollHeight-box.scrollTop-box.clientHeight;
+ });
+ assert(firstFrameGap<2,'Late content keeps the last message pinned before the next frame');
  await p.locator('#messages').evaluate(b=>b.scrollTop=100);
  await p.waitForSelector('.chat-bottom-v132');
  await p.evaluate(()=>{
