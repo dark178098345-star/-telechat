@@ -30,6 +30,21 @@
   const list=$('contacts-list'),search=head.querySelector('[aria-label="Быстрый переход"]');
   if(!search||!list)return;
   const input=$('search-inp');
+  const edit=document.createElement('button');
+  edit.type='button';edit.className='phone-edit-chats';
+  function editing(on){
+   list.classList.toggle('editing-chats',on);
+   edit.textContent=on?'Готово':'Править';
+   edit.setAttribute('aria-pressed',String(on));
+  }
+  editing(false);
+  edit.onclick=()=>editing(!list.classList.contains('editing-chats'));
+  head.querySelector('.phone-home-row-v159').prepend(edit);
+  const compose=head.querySelector('.create-room-btn');
+  if(compose)compose.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-7M18 3l3 3-10 10-4 1 1-4z"/></svg>';
+  input.addEventListener('focus',()=>{
+   if(mobile()&&!head.classList.contains('searching'))toggle(true);
+  });
   const cancel=document.createElement('button');
   cancel.type='button';cancel.className='midnight-cancel';cancel.textContent='Отмена';
   cancel.onclick=()=>toggle(false);
@@ -37,7 +52,7 @@
   function toggle(show){
    head.classList.toggle('searching',show);
    search.setAttribute('aria-expanded',String(show));
-   if(show)head.classList.remove('compact');
+   if(show){head.classList.remove('compact');editing(false);}
    if(show)input.focus({preventScroll:true});
    else{
     if(input.value){input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));}
@@ -51,6 +66,7 @@
   input.addEventListener('keydown',e=>{if(e.key==='Escape'&&mobile())toggle(false)});
   list.addEventListener('scroll',()=>{
    if(!mobile())return;
+   if(head.classList.contains('searching'))return;
    if(list.scrollTop<=2)head.classList.remove('compact');
    else if(list.scrollTop>72&&list.scrollHeight-list.clientHeight>($('stories-strip-v115')?.offsetHeight||0)+80)head.classList.add('compact');
   },{passive:true});
