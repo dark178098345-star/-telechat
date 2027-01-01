@@ -4,6 +4,87 @@
  const screen=$('chat-screen');
  if(!screen)return;
  const mobile=()=>document.body.classList.contains('telechat-phone-v159');
+ // Use the existing tab buttons so switching sections preserves the shell's history.
+ function sectionPicker(nav,head,profile){
+  const cover=document.createElement('div');
+  cover.className='section-shade';cover.hidden=true;
+  nav.before(cover);
+  let origin=null,drag=null,hovered=null;
+  function highlight(next){
+   if(next===hovered)return;
+   hovered?.classList.remove('aimed');
+   hovered=next;
+   hovered?.classList.add('aimed');
+  }
+  function close(){
+   origin?.setAttribute('aria-expanded','false');
+   origin=drag=null;highlight(null);
+   cover.hidden=true;
+   nav.classList.remove('sections-open','sections-tracking');
+  }
+  function open(button){
+   origin=button;button.setAttribute('aria-expanded','true');
+   const anchor=button.getBoundingClientRect(),bounds=screen.getBoundingClientRect();
+   nav.style.setProperty('--sections-top',Math.round(anchor.bottom-bounds.top+4)+'px');
+   cover.hidden=false;
+   nav.classList.toggle('sections-tracking',!!drag);
+   nav.classList.add('sections-open');
+  }
+  for(const title of [head,profile,$('phone-more-v159')].map(node=>node.querySelector('h1'))){
+   const button=document.createElement('button');
+   button.type='button';button.className='section-switch';
+   button.textContent=title.textContent;
+   button.setAttribute('aria-label',button.textContent+' · Выбрать раздел');
+   button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls',nav.id);
+   title.replaceChildren(button);
+   let picked=false;
+   button.onclick=e=>{
+    if(picked&&e.detail){picked=false;return;}
+    if(origin){close();return;}
+    open(button);
+    if(!e.detail)(nav.querySelector('button.active')||nav.querySelector('button'))?.focus({preventScroll:true});
+   };
+   button.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0)return;
+    picked=false;
+    drag={id:e.pointerId,y:e.clientY};button.setPointerCapture(e.pointerId);
+   };
+   button.onpointermove=e=>{
+    if(drag?.id!==e.pointerId)return;
+    if(!origin&&e.clientY-drag.y>9)open(button);
+    if(!origin)return;
+    const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-phone-tab]');
+    highlight(target&&nav.contains(target)?target:null);
+   };
+   button.onpointerup=e=>{
+    if(drag?.id!==e.pointerId)return;
+    drag=null;
+    // Ignore only the compatibility click belonging to this drag.
+    if(origin&&hovered){
+     picked=true;
+     hovered.click();
+    }
+   };
+   button.onpointercancel=close;
+  }
+  const back=document.createElement('button');
+  back.type='button';back.className='phone-to-chats';back.textContent='Чаты';
+  back.onclick=()=>window.telechatPhoneV159.open('chats');
+  profile.querySelector('header').prepend(back);
+  cover.onclick=close;
+  nav.addEventListener('click',close,true);
+  document.addEventListener('keydown',e=>{
+   if(!origin||e.key!=='Escape')return;
+   e.preventDefault();e.stopImmediatePropagation();origin.focus({preventScroll:true});close();
+  },true);
+  document.addEventListener('focusin',e=>{
+   if(origin&&!nav.contains(e.target)&&origin!==e.target)close();
+  });
+  window.addEventListener('resize',close);
+  window.addEventListener('popstate',close);
+  new MutationObserver(()=>{if(nav.hidden)close()}).observe(nav,{attributes:true,attributeFilter:['hidden']});
+  screen.classList.add('phone-sections');
+ }
  function mount(){
   const nav=$('phone-nav-v159'),profile=$('phone-you-v159'),head=$('phone-home-head-v159');
   if(!nav||!profile||!head||!window.exstraShopV263)return;
@@ -26,6 +107,7 @@
   back.type='button';back.className='phone-profile-settings-v159';back.textContent='‹ Профиль';
   back.onclick=()=>window.telechatPhoneV159.open('you');
   $('phone-more-v159').querySelector('header').append(back);
+  sectionPicker(nav,head,profile);
 
   const list=$('contacts-list'),search=head.querySelector('[aria-label="Быстрый переход"]');
   if(!search||!list)return;
