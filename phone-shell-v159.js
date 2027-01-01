@@ -99,6 +99,9 @@
  }
  function sync(){
   const enabled=phoneMode();klass(document.body,'telechat-phone-v159',enabled);
+  const input=$('msg-input');
+  klass(active,'phone-direct',enabled&&typeof currentChat!=='undefined'&&!!currentChat&&!(typeof currentRoom!=='undefined'&&currentRoom));
+  if(input?.placeholder===(enabled?'написать сообщение...':'Сообщение…'))input.placeholder=enabled?'Сообщение…':'написать сообщение...';
   if(!enabled){if(phone)restore();phone=false;return;}phone=true;
   const user=self();if(!user){if(created){pauseAccount();for(const node of [head,nav,you,more])node.hidden=true;main.hidden=false;}owner='';accountMark='';return;}
   ensure();arrange();prepareMusic();head.hidden=false;
@@ -110,6 +113,13 @@
   const view=[page,chatOpen,nav.hidden,document.body.classList.contains('telechat-mobile-keyboard-v100'),document.body.classList.contains('telechat-mobile-cramped-v159')].join(':');if(view!==lastView){lastView=view;nav.querySelectorAll('[data-phone-tab]').forEach(node=>{const selected=node.dataset.phoneTab===page;node.classList.toggle('active',selected);node.setAttribute('aria-current',selected?'page':'false');});window.telechatPixelEyesV155?.refresh?.();}
   if(page==='you')paintAccount();updateBackGuard();
  }
+ // Keep the native keyboard session alive. Leave click (including keyboard activation) to sendMsg.
+ function keepComposerFocus(event){
+  if(event.button===0&&phoneMode()&&document.activeElement===$('msg-input'))event.preventDefault();
+ }
+ const sendButton=document.querySelector('#input-area .send-btn');
+ sendButton?.addEventListener('pointerdown',keepComposerFocus);
+ sendButton?.addEventListener('mousedown',keepComposerFocus);
  function inputValue(){return $('msg-input')?.value.trim()||'';}
  function schedule(){if(frame)return;frame=requestAnimationFrame(()=>{frame=0;sync();});}
  if(typeof beforeNavigate==='function')window.telechatNavigate=function(target,...args){if(phoneMode()&&self()){if(target==='profile'){setPage('you');return;}if(target==='chats'){setPage('chats');return;}if(target==='settings'){call(()=>window.openPanel?.('settings-panel'));return;}}return beforeNavigate.apply(this,[target,...args]);};

@@ -5,6 +5,16 @@ const root=path.resolve(__dirname,'..'),read=file=>fs.readFileSync(path.join(roo
  await p.evaluate(()=>{const box=document.getElementById('messages');for(let i=0;i<35;i++){const n=document.createElement('div');n.className='msg '+(i%2?'me':'them');n.innerHTML='<div class="msg-bubble">Длинное сообщение для проверки клавиатуры. Вторая строка, третья строка и немного текста.</div><div class="msg-meta">12:30</div>';box.append(n);}scrollToBottom(true);});await p.waitForTimeout(100);
  const fullHeight=await p.locator('#messages>.msg').last().evaluate(n=>n.getBoundingClientRect().height);
  const headerBefore=await p.locator('.chat-header').evaluate(n=>{const r=n.getBoundingClientRect();return {height:r.height,top:r.top,avatar:n.querySelector('.av').getBoundingClientRect().height};});
+ const field=p.locator('#msg-input');
+ await field.tap();
+ await field.evaluate(el=>{window.composerBlurs=0;el.addEventListener('blur',()=>window.composerBlurs++);});
+ for(const text of ['Первое','Второе']){
+  await p.keyboard.insertText(text);
+  await p.locator('#input-area .send-btn').tap();
+  await p.waitForFunction(()=>document.getElementById('msg-input').value==='');
+  assert(await field.evaluate(el=>document.activeElement===el&&window.composerBlurs===0),'Tap sends without interrupting the keyboard');
+ }
+ assert.deepEqual(await p.evaluate(()=>calls.filter(x=>x.startsWith('send:'))),['send:Первое','send:Второе']);
  await p.locator('#msg-input').fill(Array(20).fill('Пишу длинное сообщение').join('\n'));await p.evaluate(()=>{document.getElementById('msg-input').style.height='100px';const v=new EventTarget();v.height=420;v.offsetTop=0;Object.defineProperty(window,'visualViewport',{value:v,configurable:true});window.dispatchEvent(new Event('resize'));});await p.waitForTimeout(120);
  await p.waitForFunction(()=>document.body.classList.contains('telechat-mobile-keyboard-v100'));assert(Math.abs(await p.locator('#messages>.msg').last().evaluate(n=>n.getBoundingClientRect().height)-fullHeight)<1,'Keyboard does not squash message rows');
  const headerAfter=await p.locator('.chat-header').evaluate(n=>{const r=n.getBoundingClientRect();return {height:r.height,top:r.top,avatar:n.querySelector('.av').getBoundingClientRect().height};});assert.deepEqual(headerAfter,headerBefore,'Keyboard changes reading viewport, not header size, top or avatar');

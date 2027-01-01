@@ -251,3 +251,59 @@ html body.telechat-phone-v159.telechat-mobile-keyboard-v100 #pending-media img{h
 html body.telechat-phone-v159.telechat-mobile-keyboard-v100:has(#voice-call-mini.show){--phone-call-space:48px}
 html body.telechat-phone-v159.telechat-mobile-keyboard-v100 #voice-call-mini{height:48px!important;min-height:48px!important;padding-top:3px!important;padding-bottom:3px!important}
 html body.telechat-phone-v159.telechat-mobile-keyboard-v100 #messages{padding-top:8px!important;padding-bottom:8px!important}
+
+/* Phone: one row of filters, generous touch targets and a quieter reading area. */
+html body.telechat-phone-v159 #chat-screen.active #sidebar #phone-home-head-v159 .phone-home-actions-v159 button{
+ border-radius:50%!important;box-shadow:none!important
+}
+html body.telechat-phone-v159 #chat-screen.active #sidebar #phone-home-head-v159 #search-inp{
+ border-radius:22px!important;padding-left:42px!important
+}
+@media(min-height:471px){
+ html body.telechat-phone-v159 #chat-screen.active #sidebar #phone-home-head-v159 .search-wrap{margin-bottom:8px!important}
+}
+html body.telechat-phone-v159 #chat-screen.active #sidebar #phone-home-head-v159 .sidebar-tabs{
+ border:0!important;background:none!important;box-shadow:none!important;padding:0!important;gap:4px!important
+}
+html body.telechat-phone-v159 #chat-screen.active #sidebar #phone-home-head-v159 .sidebar-tab{
+ height:40px;min-height:40px;padding:0 4px!important;border-radius:20px!important;
+ font-size:clamp(11.5px,3.45vw,14px)!important;box-shadow:none!important
+}
+html body.telechat-phone-v159 #chat-screen.active #sidebar #contacts-list .contact{
+ min-height:76px!important;gap:12px!important
+}
+html body.telechat-phone-v159 #chat-screen.active #sidebar #contacts-list .contact .contact-name{font-size:16px!important;font-weight:700!important}
+html body.telechat-phone-v159 #chat-screen.active #sidebar #contacts-list .contact :is(.contact-last,.contact-preview){font-size:14px!important;margin-top:3px!important}
+html body.telechat-phone-v159 #chat-screen.active #phone-nav-v159 button[data-phone-tab]{
+ font-size:11.5px!important;font-weight:600;gap:3px;border-radius:16px!important
+}
+html body.telechat-phone-v159 #chat-screen.active #active-chat .chat-header .chat-status-text{font-size:clamp(11px,3.2vw,12px)!important}
+@media(max-width:360px){
+ html body.telechat-phone-v159 #chat-screen.active #active-chat .chat-header{gap:2px!important;padding-inline:5px!important}
+ html body.telechat-phone-v159 #chat-screen.active #active-chat .chat-identity{gap:7px}
+}
+html body.telechat-phone-v159 #chat-screen.active #active-chat .chat-header .chat-name{font-size:16px!important}
+html body.telechat-phone-v159 #chat-screen.active #active-chat .chat-header .back-btn{
+ position:relative;padding:0;font-size:0!important;line-height:0
+}
+html body.telechat-phone-v159 #chat-screen.active #active-chat .chat-header .back-btn::before{
+ content:"";position:absolute;top:50%;left:50%;width:11px;height:11px;border:solid currentColor;
+ border-width:0 0 2px 2px;transform:translate(-35%,-50%) rotate(45deg)
+}
+html body.telechat-phone-v159 #active-chat.phone-direct #messages>.msg.them>.msg-sender-name,
+html body.telechat-phone-v159 #active-chat #messages>.msg.me>.message-avatar-v189{display:none!important}
+html body.telechat-phone-v159 #active-chat #messages>.msg.me.has-avatar-v189{
+ margin-right:0!important;max-width:min(84%,calc(100% - 38px))!important
+}
+html body.telechat-phone-v159 #active-chat #messages>.msg>.msg-meta{font-size:10.5px;line-height:1.35}
+html body.telechat-phone-v159 #chat-screen.active #active-chat #input-area .composer-shell,
+html body.telechat-phone-v159 #chat-screen.active #active-chat #input-area #msg-input{border-radius:24px!important}
+html body.telechat-phone-v159 #chat-screen.active #active-chat #input-area :is(.send-btn,#record-btn){
+ width:46px!important;flex-basis:46px!important;border-radius:50%!important;margin-bottom:1px!important
+}
+html body.telechat-phone-v159 #chat-screen.active #active-chat #input-area .send-btn{
+ background:var(--phone-accent)!important;color:var(--phone-bg)!important;font-size:21px!important;box-shadow:none!important
+}
+html body.telechat-phone-v159.telechat-mobile-keyboard-v100 #chat-screen.active #active-chat #pixel-eyes-stage-v155{
+ display:none!important
+}
