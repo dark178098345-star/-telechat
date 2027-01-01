@@ -30,9 +30,14 @@
   const list=$('contacts-list'),search=head.querySelector('[aria-label="Быстрый переход"]');
   if(!search||!list)return;
   const input=$('search-inp');
+  const cancel=document.createElement('button');
+  cancel.type='button';cancel.className='midnight-cancel';cancel.textContent='Отмена';
+  cancel.onclick=()=>toggle(false);
+  head.append(cancel);
   function toggle(show){
    head.classList.toggle('searching',show);
    search.setAttribute('aria-expanded',String(show));
+   if(show)head.classList.remove('compact');
    if(show)input.focus({preventScroll:true});
    else{
     if(input.value){input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));}

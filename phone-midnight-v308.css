@@ -87,3 +87,75 @@ body.telechat-phone-v159 #exstra-wallet-v197 [data-owned-gifts]:has(> :nth-child
  gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:6px 0 12px
 }
 body.telechat-phone-v159 #exstra-wallet-v197 [data-owned-gifts]>*{scroll-snap-align:start}
+
+/* A narrow screen and a short visual viewport need different layouts. */
+html body.telechat-phone-v159 #chat-screen.active{
+ --edge-l:env(safe-area-inset-left,0px);--edge-r:env(safe-area-inset-right,0px)
+}
+html body.telechat-phone-v159 #chat-screen.active #sidebar #phone-home-head-v159 .sidebar-tabs{
+ min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none
+}
+html body.telechat-phone-v159 #chat-screen.active #sidebar #phone-home-head-v159 .sidebar-tab{
+ min-height:44px!important;white-space:nowrap
+}
+html body.telechat-phone-v159 #chat-screen.active #sidebar #phone-home-head-v159.searching .phone-home-row-v159{display:none}
+html body.telechat-phone-v159 #chat-screen.active #sidebar #phone-home-head-v159.searching{
+ display:flex;align-items:center;gap:6px;padding-bottom:8px
+}
+html body.telechat-phone-v159 #chat-screen.active #sidebar #phone-home-head-v159.searching .phone-search-slot-v159{flex:1;min-width:0}
+html body.telechat-phone-v159 #chat-screen.active #sidebar #phone-home-head-v159.searching .search-wrap{margin:0!important}
+body.telechat-phone-v159 .midnight-cancel{display:none}
+body.telechat-phone-v159 #phone-home-head-v159.searching .midnight-cancel{
+ display:block;min-height:44px;padding:0 4px;color:var(--phone-text);background:none;border:0;font:inherit;font-size:14px
+}
+html body.telechat-phone-v159 #chat-screen.active #phone-you-v159 .phone-self-tools-v159 .phone-action-v159{
+ min-height:54px;display:flex;flex-wrap:nowrap;gap:8px;padding:10px;min-width:0
+}
+body.telechat-phone-v159 #phone-you-v159 .phone-self-tools-v159 :is(small,b){display:none}
+body.telechat-phone-v159 #phone-you-v159 .phone-self-tools-v159 strong{font-size:13px}
+html body.telechat-phone-v159 #chat-screen.active #active-chat .chat-header :is(.back-btn,.hdr-btn){width:44px!important;min-width:44px!important;flex-basis:44px!important}
+html body.telechat-phone-v159 #chat-screen.active #active-chat #messages>.msg>.msg-meta .msg-time{font-size:11px;font-variant-numeric:tabular-nums}
+html body.telechat-phone-v159 #chat-screen.active #active-chat #messages>.msg.has-avatar-v189{max-width:calc(100% - 48px)!important}
+html body.telechat-phone-v159 #chat-screen.active #active-chat #messages>.msg.them.has-avatar-v189{margin-right:8px!important}
+@media(max-width:360px){
+ html body.telechat-phone-v159 #chat-screen.active #sidebar #phone-home-head-v159{padding-inline:9px}
+ html body.telechat-phone-v159 #chat-screen.active #sidebar #phone-home-head-v159 .sidebar-tabs{gap:1px!important}
+ html body.telechat-phone-v159 #chat-screen.active #sidebar #phone-home-head-v159 .sidebar-tab{padding-inline:3px!important;font-size:12px!important}
+ html body.telechat-phone-v159 #chat-screen.active #phone-nav-v159{left:5px;right:5px}
+ html body.telechat-phone-v159 #chat-screen.active #phone-nav-v159 button[data-phone-tab]{padding-inline:0!important}
+ html body.telechat-phone-v159 #chat-screen.active #active-chat #input-area{gap:2px!important;padding-inline:3px!important}
+ html body.telechat-phone-v159 #chat-screen.active #active-chat #input-area #msg-input{padding-inline:11px 42px!important}
+}
+@media(max-height:670px){
+ html body.telechat-phone-v159 #chat-screen.active .phone-page-head-v159{padding:calc(6px + env(safe-area-inset-top,0px)) 14px 6px}
+ body.telechat-phone-v159 #chat-screen .phone-page-head-v159 h1{font-size:23px;margin:0}
+ html body.telechat-phone-v159 #chat-screen.active #phone-you-v159 .phone-self-cover-v159{height:110px!important}
+ html body.telechat-phone-v159 #chat-screen.active #active-chat .chat-header{min-height:54px!important;padding-block:calc(3px + env(safe-area-inset-top,0px)) 3px!important}
+}
+@media(min-width:600px) and (max-height:520px){
+ html body.telechat-phone-v159{--phone-nav:60px}
+ html body.telechat-phone-v159 #chat-screen.active #sidebar,
+ html body.telechat-phone-v159 #chat-screen.active :is(#active-chat,.phone-page-v159){
+  box-sizing:border-box;padding-left:var(--edge-l)!important;padding-right:var(--edge-r)!important
+ }
+ html body.telechat-phone-v159 #chat-screen.active #sidebar #phone-home-head-v159:not(.searching){
+  display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;padding:5px 12px
+ }
+ body.telechat-phone-v159 #phone-home-head-v159:not(.searching) .phone-search-slot-v159{display:none}
+ body.telechat-phone-v159 #phone-home-head-v159 .phone-filter-slot-v159{grid-column:2;min-width:0}
+ html body.telechat-phone-v159 #sidebar #phone-home-head-v159 .phone-home-row-v159{margin:0}
+ html body.telechat-phone-v159 #sidebar #phone-home-head-v159 h1{font-size:23px}
+ html body.telechat-phone-v159 #chat-screen.active #phone-nav-v159{
+  left:max(12vw,var(--edge-l));right:max(12vw,var(--edge-r));height:50px!important
+ }
+ html body.telechat-phone-v159 #chat-screen.active #phone-nav-v159 button[data-phone-tab]{
+  flex-direction:row;gap:8px;min-height:40px;padding:0!important
+ }
+ html body.telechat-phone-v159 #chat-screen.active #phone-you-v159 .phone-page-scroll-v159{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 16px;align-content:start;align-items:start
+ }
+ body.telechat-phone-v159 #phone-you-v159 .phone-self-card-v159{grid-row:1/3}
+ body.telechat-phone-v159 #phone-you-v159 :is(.phone-self-links-v159,.phone-self-tools-v159){grid-column:2;margin:0}
+ html body.telechat-phone-v159 #chat-screen.active #active-chat #pixel-eyes-stage-v155{display:none!important}
+ html body.telechat-phone-v159 #chat-screen.active #active-chat #messages>.msg.has-avatar-v189{max-width:76%!important}
+}
