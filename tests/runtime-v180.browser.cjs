@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
-const { chromium } = require('playwright');
+const { chromium, webkit, devices } = require('playwright');
 const root = path.resolve(__dirname, '..');
 function musicWav(){const b=Buffer.alloc(44+320000);b.write('RIFF');b.writeUInt32LE(b.length-8,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(8000,24);b.writeUInt32LE(16000,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(b.length-44,40);return b;}
 
@@ -63,11 +63,49 @@ function fixtureClient(options) {
   window.supabase = { createClient: () => client };
 }
 
+// Playwright WebKit has no onscreen keyboard. Simulate Safari viewport events
+// against the real composer, including the stale offset after dismissal.
+async function checkIPhone(p) {
+  const input = p.locator('#msg-input');
+  assert.match(await p.locator('meta[name=viewport]').getAttribute('content'), /viewport-fit=cover/);
+  assert.equal(await input.evaluate(el => getComputedStyle(el).backdropFilter), 'none');
+  const height = await p.evaluate(() => {
+    const v = Object.assign(new EventTarget(), {height:innerHeight, offsetTop:0, scale:1});
+    Object.defineProperty(window, 'visualViewport', {value:v, configurable:true});
+    return innerHeight;
+  });
+  async function resize(h, offsetTop, scale, keyboard, bottom) {
+    await p.evaluate(values => {
+      Object.assign(visualViewport, values);
+      window.dispatchEvent(new Event('resize'));
+      visualViewport.dispatchEvent(new Event('resize'));
+      visualViewport.dispatchEvent(new Event('scroll'));
+      return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    }, {height:h,offsetTop,scale});
+    await p.waitForFunction(({keyboard,bottom}) =>
+      document.body.classList.contains('telechat-mobile-keyboard-v100') === keyboard &&
+      Math.abs(document.querySelector('#input-area').getBoundingClientRect().bottom - bottom) <= 1,
+      {keyboard,bottom}, {timeout:3000});
+  }
+  await resize(height-62, 0, 1, false, height-62);
+  await input.tap();
+  await resize(height-250, 48, 1, true, height-202);
+  await input.fill('Проверка Safari');
+  await p.locator('#input-area .send-btn').tap();
+  await p.waitForFunction(() => document.activeElement.id === 'msg-input' && !document.activeElement.value, null, {timeout:3000});
+  await input.blur();
+  await resize(height, 14, 1, false, height);
+  await resize(height/2, 90, 2, false, height);
+  await resize(height, 0, 1, false, height);
+}
 async function run() {
-  const browser = await chromium.launch({ channel: 'msedge', headless: true });
+  const iphone = process.argv.includes('--iphone');
+  const browser = iphone ? await webkit.launch() : await chromium.launch({ channel: 'msedge', headless: true });
   try {
-    for (const width of [390, 1440]) {
-      const context = await browser.newContext({ viewport: { width, height: 900 }, isMobile: width < 600, hasTouch: width < 600, serviceWorkers: 'block' });
+    for (const width of iphone ? [320,390] : [390,1440]) {
+      const device = iphone ? devices[width===320?'iPhone SE':'iPhone 13'] :
+        {viewport:{width,height:900},isMobile:width<600,hasTouch:width<600};
+      const context = await browser.newContext({ ...device, serviceWorkers: 'block' });
       await context.addInitScript(fixtureClient);
       await context.route('**/*', route => {
         const url = new URL(route.request().url());
@@ -93,6 +131,12 @@ async function run() {
       await p.locator('#whats-new-v181 button[data-close]').last().click();
       await p.evaluate(() => openChat('bob'));
       await p.waitForFunction(() => document.querySelectorAll('#messages .msg').length >= 20);
+      if(iphone){
+        await checkIPhone(p);
+        assert.deepEqual(errors, []);
+        await context.close();
+        continue;
+      }
       await p.screenshot({path:path.join(root,'outputs/interface-v200-runtime-'+width+'.png')});
       await p.locator('#msg-input').fill('Runtime v180 send');
       await p.evaluate(() => sendMsg());
@@ -265,7 +309,8 @@ async function run() {
       assert.deepEqual(errors, [], 'All production scripts work together at ' + width);
       await context.close();
     }
-    console.log('PASS full production stack: isolated login, chat/history, optimistic send, profile, real music playback/close, idle DOM work and composer at 390/1440px');
+    console.log(iphone ? 'PASS WebKit: iPhone toolbar, keyboard, send, dismissal and zoom' :
+      'PASS full production stack: isolated login, chat/history, optimistic send, profile, real music playback/close, idle DOM work and composer at 390/1440px');
   } finally { await browser.close(); }
 }
 if(require.main===module)run().catch(error => { console.error(error); process.exitCode = 1; });

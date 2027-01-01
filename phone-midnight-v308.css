@@ -309,3 +309,39 @@ html body.telechat-phone-v159 #chat-screen.active{
  html body.telechat-phone-v159 #chat-screen.active #sidebar #phone-home-head-v159:not(.searching) [aria-controls="search-inp"]{display:grid!important}
  html body.telechat-phone-v159 #chat-screen.active #sidebar #phone-home-head-v159 .phone-home-row-v159{gap:10px;grid-template-columns:auto auto auto}
 }
+
+/* WebKit on iPhone: keep the scrollers native and the keyboard above the home indicator. */
+html.iphone-webkit body.telechat-phone-v159{
+ --iphone-top:env(safe-area-inset-top,0px);
+ --iphone-bottom:env(safe-area-inset-bottom,0px);
+}
+html.iphone-webkit body.telechat-mobile-keyboard-v100{--iphone-bottom:0px}
+html.iphone-webkit body.telechat-phone-v159:has(#voice-call-mini.show){--iphone-top:0px}
+html.iphone-webkit body.telechat-phone-v159 #chat-screen.active :is(#sidebar,#active-chat,.phone-page-v159){
+ box-sizing:border-box;padding-inline:var(--edge-l) var(--edge-r)!important
+}
+html.iphone-webkit body.telechat-phone-v159 #chat-screen.active #active-chat .chat-header{
+ padding-top:calc(4px + var(--iphone-top))!important
+}
+html.iphone-webkit body.telechat-phone-v159 #chat-screen.active #sidebar #phone-home-head-v159,
+html.iphone-webkit body.telechat-phone-v159 #chat-screen.active .phone-page-head-v159{
+ padding-top:calc(4px + var(--iphone-top))!important
+}
+html.iphone-webkit body.telechat-phone-v159 #chat-screen.active #active-chat #input-area{
+ padding-bottom:calc(6px + var(--iphone-bottom))!important
+}
+html.iphone-webkit body.telechat-phone-v159 #chat-screen.active #active-chat #input-area :is(.composer-shell,#msg-input),
+html.iphone-webkit body.telechat-phone-v159 #chat-screen.active #sidebar #phone-home-head-v159 #search-inp{
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important
+}
+html.iphone-webkit body.telechat-phone-v159 :is(#auth-screen,#settings-panel,#profile-panel,#music-hub-v117,#active-chat,#sidebar)
+ :is(input:not([type]),input[type=text],input[type=search],input[type=email],input[type=url],input[type=password],textarea){
+ font-size:16px!important
+}
+html.iphone-webkit body.telechat-phone-v159 #chat-screen.active #sidebar #contacts-list .contact{
+ contain-intrinsic-block-size:auto 60px
+}
+html.iphone-webkit body.telechat-phone-v159 #chat-screen.active :is(#contacts-list,#messages,.phone-page-scroll-v159){
+ overscroll-behavior-y:contain;scroll-padding-bottom:8px
+}
+html.iphone-webkit body.telechat-phone-v159 #chat-screen.active :is(.send-btn,.hdr-btn,.contact){touch-action:manipulation}

@@ -7,6 +7,13 @@
   // Only defer newcomers in the scroller that is moving. Keep the current
   // frames on screen; a profile opened mid-scroll never waits for this queue.
   const queues=new Map(),warm=new Set();
+  const iphone=document.documentElement.classList.contains('iphone-webkit');
+  const warmLimit=iphone?4:16;
+  function release(video){
+    warm.delete(video);
+    video.removeAttribute('src');
+    video.load();
+  }
   for(const root of document.querySelectorAll('#contacts-list,#messages')){
     const queue={pending:new Set(),timer:0,lastScroll:-Infinity};
     queues.set(root,queue);
@@ -27,14 +34,10 @@
     state.queue?.pending.delete(video);
     if(!video.paused)video.pause();
     if(!state.queue||!video.dataset.profileSrc||!video.hasAttribute('src'))return;
+    if(iphone&&state.inside&&document.hidden)return; // Keep the last visible frame on return.
     // Retain a short back-scroll buffer, not a decoder for every past row.
     warm.add(video);
-    if(warm.size>16){
-      const oldest=warm.values().next().value;
-      warm.delete(oldest);
-      oldest.removeAttribute('src');
-      oldest.load();
-    }
+    if(warm.size>warmLimit)release(warm.values().next().value);
   }
   try{nativeHidden=window.TelechatAndroid?.isInBackground?.()===true;}catch(_){}
   function visible(video,state){return state.inside&&!document.hidden&&!nativeHidden&&video.isConnected;}
@@ -71,7 +74,11 @@
     state.onPlay=()=>{if(!visible(video,state))video.pause();else state.resume=true;};
     video.addEventListener('play',state.onPlay);sync(video,state);observer.observe(video);
   }
-  function scan(node){if(node.nodeType!==1&&node!==document)return;if(node.matches?.(selector))add(node);node.querySelectorAll?.(selector).forEach(add);}
+  function scan(node){
+    if(node.nodeType!==1&&node!==document)return;
+    if(node.tagName==='VIDEO'&&node.matches(selector))add(node);
+    if(node.childElementCount)node.querySelectorAll(selector).forEach(add);
+  }
   function detach(video){
     const state=tracked.get(video);
     if(!state||video.isConnected)return;
@@ -82,7 +89,7 @@
   new MutationObserver(records=>{
     const added=new Set();
     for(const record of records){
-      for(const node of record.addedNodes)if(node.nodeType===1)added.add(node);
+      for(const node of record.addedNodes)if(node.nodeType===1&&(node.childElementCount||node.tagName==='VIDEO'))added.add(node);
       if(tracked.size)for(const node of record.removedNodes){
         if(node.nodeType!==1)continue;
         if(node.tagName==='VIDEO')detach(node);
@@ -96,7 +103,10 @@
     }
   }).observe(document.body,{childList:true,subtree:true});
   const syncAll=()=>{for(const [video,state] of tracked)sync(video,state);};
-  document.addEventListener('visibilitychange',syncAll,{passive:true});
+  document.addEventListener('visibilitychange',()=>{
+    syncAll();
+    if(iphone&&document.hidden)for(const video of warm)release(video);
+  },{passive:true});
   window.addEventListener('telechat-native-visibility',event=>{nativeHidden=event.detail?.background===true;syncAll();});
   window.telechatViewportV124={deferMedia:true,refresh:syncAll,info:()=>({tracked:tracked.size,visible:[...tracked].filter(([video,state])=>visible(video,state)).length})};
 })();

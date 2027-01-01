@@ -118,7 +118,8 @@
   if(event.button===0&&phoneMode()&&document.activeElement===$('msg-input'))event.preventDefault();
  }
  const sendButton=document.querySelector('#input-area .send-btn');
- sendButton?.addEventListener('pointerdown',keepComposerFocus);
+ // On iPhone cancelling pointerdown can suppress click. Guard focus on mousedown instead.
+ if(!document.documentElement.classList.contains('iphone-webkit'))sendButton?.addEventListener('pointerdown',keepComposerFocus);
  sendButton?.addEventListener('mousedown',keepComposerFocus);
  function inputValue(){return $('msg-input')?.value.trim()||'';}
  function schedule(){if(frame)return;frame=requestAnimationFrame(()=>{frame=0;sync();});}
